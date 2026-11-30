@@ -8,7 +8,7 @@ const sent = { ddb: [], ses: [], s3: [] };
 const store = {};                                   // tabla simulada: id -> item
 const fake = {
   '@aws-sdk/client-dynamodb': {
-    DynamoDBClient: class { send(c) { if (c.kind === 'getitem') return { Item: store[c.Key.id.S] }; sent.ddb.push(c); if (c.Item) store[c.Item.id.S] = c.Item; return {}; } },
+    DynamoDBClient: class { send(c) { if (c.kind === 'getitem') return { Item: store[c.Key.id.S] }; if (c.ConditionExpression && c.Item && store[c.Item.id.S]) { const e = new Error('condición'); e.name = 'ConditionalCheckFailedException'; throw e; } sent.ddb.push(c); if (c.Item) store[c.Item.id.S] = c.Item; return {}; } },
     PutItemCommand: class { constructor(i) { Object.assign(this, i); } },
     GetItemCommand: class { constructor(i) { Object.assign(this, i, { kind: 'getitem' }); } },
   },
@@ -121,5 +121,21 @@ const ev = (b) => ({ body: JSON.stringify(b) });
   b = JSON.parse(r.body); assert.strictEqual(r.statusCode, 200, r.body); assert.strictEqual(b.emailed, true); assert.strictEqual(sent.ses.length, antesE + 1);
   const eItem = sent.ddb[sent.ddb.length - 1].Item; assert.strictEqual(eItem.type.S, 'encuesta'); assert.strictEqual(JSON.parse(eItem.values.S).publicar, 'anonimo');
   r = await m.submit(ev({ type: 'encuesta', values: { proyecto: 'encargo', publicar: 'no', correo: 'mal' } })); assert.deepStrictEqual(JSON.parse(r.body).fields, ['correo']);
+  // boletín semanal de /mty: solo correo, consentimiento obligatorio, un registro por correo, sin SES
+  r = await m.submit(ev({ type: 'boletin', lang: 'es', values: { correo: 'mal', consent: '' } }));
+  b = JSON.parse(r.body); assert.strictEqual(r.statusCode, 400); assert.deepStrictEqual(b.fields.sort(), ['consent', 'correo']);
+  r = await m.submit(ev({ type: 'boletin', values: { correo: 'ana@correo.com' } })); assert.deepStrictEqual(JSON.parse(r.body).fields, ['consent']);
+  const ddbB = sent.ddb.length, sesB = sent.ses.length;
+  r = await m.submit(ev({ type: 'boletin', website: 'http://spam', values: { correo: 'bot@spam.com', consent: 'on' } })); assert.strictEqual(r.statusCode, 200); assert.strictEqual(sent.ddb.length, ddbB);   // señuelo de bots: no guarda
+  r = await m.submit(ev({ type: 'boletin', lang: 'en', values: { correo: '  Ana.Lopez@Correo.COM ', consent: 'on', nombre: 'no se guarda', fuente: 'mty' } }));
+  b = JSON.parse(r.body); assert.strictEqual(r.statusCode, 200, r.body); assert.deepStrictEqual(b, { ok: true });
+  assert.strictEqual(sent.ddb.length, ddbB + 1); assert.strictEqual(sent.ses.length, sesB);                       // sin correo de aviso
+  const bi = sent.ddb[ddbB].Item; assert.strictEqual(bi.type.S, 'boletin'); assert.strictEqual(bi.lang.S, 'en'); assert.strictEqual(bi.policyVersion.S, '2026-11-30');
+  assert.deepStrictEqual(Object.keys(JSON.parse(bi.values.S)), ['correo']); assert.strictEqual(JSON.parse(bi.values.S).correo, 'ana.lopez@correo.com');
+  assert(/^boletin-[0-9a-f]{64}$/.test(bi.id.S)); assert(!('summary' in bi) && !('files' in bi));
+  const alta0 = bi.createdAt.S;
+  r = await m.submit(ev({ type: 'boletin', lang: 'es', values: { correo: 'ANA.LOPEZ@correo.com', consent: 'on' } }));   // mismo correo (otra capitalización): no duplica ni cambia la fecha
+  b = JSON.parse(r.body); assert.strictEqual(r.statusCode, 200); assert.deepStrictEqual(b, { ok: true });
+  assert.strictEqual(sent.ddb.length, ddbB + 1); assert.strictEqual(store[bi.id.S].createdAt.S, alta0); assert.strictEqual(store[bi.id.S].lang.S, 'en');
   console.log('OK: todas las pruebas pasaron');
 })().catch((e) => { console.error('FALLÓ:', e.message); process.exit(1); });

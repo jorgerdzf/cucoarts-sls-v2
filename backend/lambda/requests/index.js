@@ -16,7 +16,7 @@ const TABLE = process.env.REQUESTS_TABLE;
 const BUCKET = process.env.UPLOADS_BUCKET;
 const NOTIFY_TO = process.env.NOTIFY_TO;
 const NOTIFY_FROM = process.env.NOTIFY_FROM;
-const POLICY_VERSION = '2026-10-05';
+const POLICY_VERSION = '2026-11-30';   // versión del aviso de privacidad vigente (incluye el boletín semanal de eventos)
 
 const MAX_FILES = 4;
 const MAX_FILE = 5 * 1024 * 1024;       // 5 MB por archivo
@@ -123,6 +123,12 @@ function validate(type, v) {
     if (out.tel && out.tel.replace(/\D/g, '').length < 10) errs.push('tel');
     if (!out.correo && !out.tel) errs.push('contacto');
     opt('datos', 120000, true);                      // respuestas completas en JSON, para armar el perfil después
+  } else if (type === 'boletin') {
+    // suscripción al boletín semanal de /mty: SOLO el correo (minúsculas) y el consentimiento explícito
+    const correo = oneLine(v.correo, 200).toLowerCase();
+    if (!emailOk(correo)) errs.push('correo');
+    if (v.consent !== 'on') errs.push('consent');
+    return { errs, out: { correo } };
   } else if (type === 'encuesta') {
     // encuesta de satisfacción (cucoarts.com/encuesta?p=tienda|encargo&o=<pedido>): nombre y contacto son opcionales; el permiso de publicar es lo único obligatorio
     if (!['tienda', 'encargo'].includes(v.proyecto)) errs.push('proyecto'); else out.proyecto = v.proyecto;
@@ -196,13 +202,33 @@ function emailText({ id, type, lang, values, summary, files, notAttached }) {
   return L.join('\n');
 }
 
+/* ---------- boletín semanal de /mty (POST /requests, type 'boletin') ----------
+ *  Guarda SOLO: correo, idioma, fecha de alta y versión de política. Sin archivos y SIN correo de aviso (SES) por cada alta.
+ *  Una sola fila por correo: id = 'boletin-' + sha256(correo en minúsculas). Si ya existe, no se toca (conserva la fecha de alta original)
+ *  y se responde igual que en un alta nueva, para no revelar quién está en la lista. El correo no se escribe en los registros (logs). */
+async function boletinSubscribe(body) {
+  const { errs, out } = validate('boletin', body.values || {});
+  if (errs.length) return reply(400, { ok: false, error: 'validation', fields: errs });
+  const item = {
+    id: { S: 'boletin-' + sha256(out.correo) }, type: { S: 'boletin' }, status: { S: 'activo' }, createdAt: { S: new Date().toISOString() },
+    lang: { S: body.lang === 'en' ? 'en' : 'es' }, policyVersion: { S: POLICY_VERSION }, values: { S: JSON.stringify({ correo: out.correo }) },
+  };
+  try { await ddb.send(new PutItemCommand({ TableName: TABLE, Item: item, ConditionExpression: 'attribute_not_exists(id)' })); }
+  catch (e) {
+    if (e && e.name === 'ConditionalCheckFailedException') return reply(200, { ok: true });
+    console.error('dynamodb boletin', e && e.name); return reply(500, { ok: false, error: 'storage' });
+  }
+  return reply(200, { ok: true });
+}
+
 /* ---------- POST /requests ---------- */
 async function submit(event) {
   const body = parse(event);
   if (!body) return reply(400, { ok: false, error: 'json' });
   if (body.website) return reply(200, { ok: true, id: 'ok' });                  // trampa para bots: se ignora en silencio
-  const type = ['sell', 'quote', 'rob', 'perfil', 'encuesta'].includes(body.type) ? body.type : null;
+  const type = ['sell', 'quote', 'rob', 'perfil', 'encuesta', 'boletin'].includes(body.type) ? body.type : null;
   if (!type) return reply(400, { ok: false, error: 'type' });
+  if (type === 'boletin') return boletinSubscribe(body);
   const { errs, out } = validate(type, body.values || {});
   if (errs.length) return reply(400, { ok: false, error: 'validation', fields: errs });
 

@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>window.MTY_RO=true;window.MTY_API={"base":"https://7q2ymxv5k8.execute-api.us-east-2.amazonaws.com/dev","key":"rRMCj4FK1k6nOXjxSPPRE2G1OtouQDIFaLjbmSVD"};</script>
+<script>window.MTY_RO=true;window.RFX_DEFAULT_ON=true;window.MTY_API={"base":"https://7q2ymxv5k8.execute-api.us-east-2.amazonaws.com/dev","key":"rRMCj4FK1k6nOXjxSPPRE2G1OtouQDIFaLjbmSVD"};window.MTY_BOLETIN="live";window.MTY_BOLETIN_URL="https://7q2ymxv5k8.execute-api.us-east-2.amazonaws.com/dev/requests";</script>
 <script>/* Google Analytics 4 (mismo identificador que cucoarts.com). Solo en el sitio real, nunca en pruebas locales, y no se carga si la persona activó "no rastrear" o Global Privacy Control. */
 (function(){var h=location.hostname;if(h!=='cucoarts.com'&&h!=='www.cucoarts.com')return;if(navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.globalPrivacyControl===true)return;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-D2Z3H4FNSQ';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D2Z3H4FNSQ',{send_page_view:false})})();</script>
 <style>
@@ -1781,6 +1781,269 @@ footer.cf{border:0;margin-top:40px;padding:clamp(36px,6vw,64px) 0 28px;backgroun
 #visitD>summary h2,#comunidadD>summary h2,.fercoll>summary h2{grid-column:1;grid-row:1}
 #visitD>summary .collsub,#comunidadD>summary .collsub,.fercoll>summary .collsub{grid-column:1;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 #visitD>summary::after,#comunidadD>summary::after,.fercoll>summary::after{grid-column:2;grid-row:1/span 2;margin:0}
+/* ===== Fila de acciones de la portada (30-nov-2026): Compartir | RIPPLE | Boletín en UNA línea; RIPPLE y Boletín abren la ventanita de los filtros ===== */
+.hrow{flex:0 0 100%;display:flex;flex-wrap:nowrap;gap:8px;margin:0;align-items:stretch}
+.hb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;padding:6px 18px;border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);font:800 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;color:#232322}
+.hb svg{width:17px;height:17px;flex:none}
+.hb>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hb-share{background:var(--ink);color:var(--bg)}
+.hb-rip{background:#EA663D}
+.hb-news{background:#F7D649}
+.hb:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.hb:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+.hb[aria-expanded=true]{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+@media(max-width:560px){.hrow{gap:6px}.hb{flex:1 1 0;min-width:0;padding:6px 6px;gap:6px;font-size:11px;letter-spacing:.04em}.hb svg{width:16px;height:16px}}
+@media(max-width:350px){.hb{font-size:10px;letter-spacing:.02em}}
+@media(prefers-reduced-motion:reduce){.hb:hover{transform:none}}
+/* contenido de las ventanitas RIPPLE y Boletín (dentro de .popbox, fondo crema) */
+.hp-rip{display:grid;gap:12px;justify-items:start}
+.hp-rip .hp-ic{font-size:34px;line-height:1}
+.hp-rip p{margin:0;font-size:15px;line-height:1.4}
+.hp-go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;background:#EA663D;color:#232322;border:2.5px solid #232322;border-radius:999px;box-shadow:3px 3px 0 #232322;font:800 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.hp-go:hover,.hp-go:focus-visible{background:#232322;color:#FFE7CF}
+.bol-hook{margin:0 0 4px;font-size:16px;line-height:1.35;font-weight:600}
+.bol-row{display:flex;gap:8px}
+.bol-row input[type=email]{flex:1 1 auto;min-width:0;box-sizing:border-box;min-height:48px;border:2.5px solid #232322;border-radius:12px;background:#fff;color:#232322;padding:8px 12px;font:inherit;font-size:16px}
+.bol-go{flex:none;min-height:48px;padding:8px 16px;background:#232322;color:#F7D649;border:2.5px solid #232322;border-radius:999px;font:800 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.bol-go:hover{background:#F7D649;color:#232322}
+.bol-go:disabled{opacity:.6;cursor:wait}
+.bol-go:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+.bol-cons{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:13px;line-height:1.35;cursor:pointer}
+.bol-cons input{flex:none;width:22px;height:22px;margin:0;accent-color:#232322}
+.bol-cons a{color:#232322;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.bol-err{margin-top:10px;padding:6px 10px;background:#fff;border:2px solid #B3170A;border-radius:10px;color:#B3170A;font-size:13px;font-weight:700}
+.bol-err[hidden],.bol-form[hidden],.bol-done[hidden]{display:none}
+.bol-off{margin:10px 0 0;font:12px/1.35 var(--mono);opacity:.8}
+.bol-done{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:6px 0}
+.bol-done b{font-size:20px}
+.bol-tick{width:40px;height:40px;border-radius:50%;background:#232322;color:#F7D649;display:grid;place-items:center;font-size:22px;font-weight:800}
+.bol-sim{margin-top:8px;padding:4px 10px;border:2px dashed #232322;border-radius:8px;font:800 11px/1.3 var(--mono);letter-spacing:.06em;font-style:normal}
+@media(max-width:420px){.bol-row{flex-direction:column}.bol-go{width:100%}}
+
+/* ===== Próximas inauguraciones (30-nov-2026): patrón carrusel de X: tarjetas cuadradas, título corto arriba, etiqueta abajo, la siguiente asoma, flechas en escritorio ===== */
+.pxwrap{position:relative}
+.pxrow{scroll-padding-inline:2px}
+.pxrow:focus-visible{outline:3px solid #067DFF;outline-offset:2px;border-radius:12px}
+.pxc{flex:0 0 clamp(200px,62vw,232px)}
+@media(min-width:900px){.pxc{flex:0 0 232px}}
+@media(max-width:899px){.pxc:nth-child(n+6){display:flex}}
+.pxim{aspect-ratio:1/1}
+.pxim img{object-fit:contain}
+.pxt{position:absolute;left:0;right:0;top:0;z-index:1;margin:0;padding:8px 10px 9px;background:#F7D649;color:#232322;border-bottom:3px solid #232322;font-size:14px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2.3em + 17px)}
+.pxph{position:absolute;inset:0;display:grid;place-items:center;padding-top:44px;background:var(--c,#C1C68F);font-size:56px}
+.pxwhen{font-size:11.5px}
+.pxnav{display:none;position:absolute;top:122px;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:3px solid #232322;background:#F7D649;color:#232322;font:800 22px/1 var(--sans,inherit);cursor:pointer;box-shadow:3px 3px 0 #232322;place-items:center;padding:0}
+.pxnav.prev{left:-8px}.pxnav.next{right:-8px}
+.pxnav:hover,.pxnav:focus-visible{background:#232322;color:#F7D649}
+.pxnav:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.pxnav{display:grid}.pxnav[hidden]{display:none}}
+.pxph{align-content:center;justify-items:center;gap:0;padding-top:36px;background:var(--c,#E2E0E0);color:#232322}
+.pxph b{font:800 64px/1 var(--sans,inherit);letter-spacing:-.04em}
+.pxph i{font:800 16px/1 var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase}
+
+/* ===== Tarjetas de próximos eventos v2 (30-nov-2026): solo imagen; punto/indicador con el color de la ZONA; fecha + etiqueta en una fila; flechas semitransparentes ===== */
+.pxrow{gap:16px;padding-bottom:18px}
+.pxc{gap:0;--zc:#E2E0E0;--zo:#232322}
+.pxim{border-color:#232322;box-shadow:5px 5px 0 var(--zc);transition:transform .22s cubic-bezier(.3,1.3,.5,1),box-shadow .22s}
+.pxim img{transition:transform .35s ease}
+.pxc:hover .pxim,.pxc:focus-visible .pxim{transform:translate(-2px,-3px);box-shadow:8px 8px 0 var(--zc)}
+.pxc:hover .pxim img,.pxc:focus-visible .pxim img{transform:scale(1.04)}
+.pxc:active .pxim{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--zc)}
+.pxph em{position:absolute;left:10px;right:10px;bottom:10px;font:700 13px/1.2 var(--sans,inherit);font-style:normal;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pxph{padding-top:0}
+/* indicador «ver»: punto de la zona con onda; al enfocar/pasar se expande a píldora */
+.pxgo{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:0;height:34px;min-width:34px;padding:0 0;border-radius:999px;background:var(--zc);color:var(--zo);border:2.5px solid #232322;overflow:visible;box-sizing:border-box;justify-content:center;transition:padding .2s,gap .2s}
+.pxgo::before{content:"";position:absolute;inset:-2.5px;border-radius:999px;border:2.5px solid var(--zc);opacity:0;animation:pxring 2.6s ease-out infinite;pointer-events:none}
+.pxgo b{font:800 16px/1 var(--sans,inherit)}
+.pxgot{max-width:0;overflow:hidden;white-space:nowrap;font:800 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:max-width .22s}
+.pxc:hover .pxgo,.pxc:focus-visible .pxgo{padding:0 12px;gap:7px}
+.pxc:hover .pxgot,.pxc:focus-visible .pxgot{max-width:60px}
+@keyframes pxring{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(1.9);opacity:0}}
+.pxc:nth-child(2n) .pxgo::before{animation-delay:.9s}.pxc:nth-child(3n) .pxgo::before{animation-delay:1.7s}
+@media(prefers-reduced-motion:reduce){.pxgo::before{animation:none;opacity:.5}.pxim,.pxim img{transition:none}.pxc:hover .pxim img{transform:none}}
+/* fecha + etiqueta de clasificación, juntas y con aire */
+.pxmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-top:14px}
+.pxd{display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:var(--zc);color:var(--zo);border:2px solid #232322;font:800 11.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.pxmeta .cat{align-self:center;max-width:100%}
+.pxz{margin-top:7px;font:600 11.5px/1.3 var(--mono);letter-spacing:.04em;color:var(--ink);opacity:.8;display:flex;align-items:center;flex-wrap:wrap}
+.pxz .zdot{margin-right:6px}
+/* flechas: semitransparentes, se iluminan al 100 % */
+.pxnav{opacity:.5;transition:opacity .18s,background .18s,color .18s,transform .18s}
+.pxnav:hover,.pxnav:focus-visible,.pxnav:active{opacity:1}
+
+/* ===== RIPPLE en azul (30-nov-2026): botón y ventanita con la paleta azul de la marca del juego (#067DFF, #ABCFDD, #D5E8EF) ===== */
+.hb-rip{background:#ABCFDD;color:#232322}
+.hb-rip svg{width:20px;height:20px}
+.fpop.ripplemode .pophead{background:#067DFF;color:#fff;border-bottom-color:#232322}
+.fpop.ripplemode .popbox{background:#D5E8EF}
+.rp{position:relative;display:grid;gap:10px;justify-items:center;text-align:center}
+.rp-stage{position:relative;width:100%;height:112px;border:0;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center;overflow:hidden}
+.rp-stage .rg{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #067DFF;opacity:0}
+.rp-stage.go .rg{animation:rpwave 2.8s ease-out infinite}
+.rp-stage .r2{animation-delay:.45s!important}.rp-stage .r3{animation-delay:.9s!important}
+.rp-pin{position:relative;width:18px;height:18px;border-radius:50%;background:#EA663D;border:3px solid #232322;box-sizing:border-box}
+@keyframes rpwave{0%{transform:scale(.5);opacity:.9}100%{transform:scale(5.2);opacity:0}}
+.rp-stage:focus-visible,.rp-snd:focus-visible,.rp-more:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+.rp-snd{position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2.5px solid #232322;border-radius:999px;background:#fff;color:#232322;font:800 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.rp-snd svg{width:18px;height:18px}
+.rp-snd[aria-pressed=true]{background:#067DFF;color:#fff}
+.rp-card{background:#fff;border:2.5px solid #232322;border-radius:16px;padding:12px 14px;width:100%;box-sizing:border-box;text-align:left;box-shadow:3px 3px 0 #067DFF}
+.rp-card.flip{animation:rpflip .3s ease-out}
+@keyframes rpflip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rp-q{margin:0 0 4px;font:800 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#067DFF}
+.rp-fact{margin:0;font-size:17px;line-height:1.3;font-weight:700;color:#232322}
+.rp-src{margin:8px 0 0;font:11px/1.35 var(--mono);color:#232322;opacity:.75}
+.rp-src b{letter-spacing:.06em}
+.rp-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;width:100%}
+.rp .hp-go{background:#067DFF;color:#fff;box-shadow:3px 3px 0 #232322}
+.rp .hp-go:hover,.rp .hp-go:focus-visible{background:#232322;color:#D5E8EF}
+.rp-more{min-height:44px;padding:0 14px;border:2.5px solid #232322;border-radius:999px;background:transparent;color:#232322;font:800 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.rp-more:hover{background:#ABCFDD}
+@media(prefers-reduced-motion:reduce){.rp-stage.go .rg{animation:none;opacity:.35;transform:scale(2.4)}.rp-stage .r2{transform:scale(3.6)!important}.rp-stage .r3{transform:scale(4.8)!important}.rp-card.flip{animation:none}}
+@media(max-width:380px){.rp-act{justify-content:center}.rp-stage{height:96px}}
+.pxph em{right:56px;text-align:left}
+
+/* ===== Animación insignia de RIPPLE v3: el pin del GPS cae, toca el agua y nacen las ondas (el sonido va al impacto) ===== */
+.rp-stage{height:132px}
+.rp-stage .rg{margin:-15px 0 0 -15px;top:calc(50% + 22px)}
+.rp-stage.go .rg{animation:rpwave 2.6s ease-out 1 both}
+.rp-stage.go .r1{animation-delay:.52s!important}.rp-stage.go .r2{animation-delay:.92s!important}.rp-stage.go .r3{animation-delay:1.32s!important}
+.rp-stage .rg{animation:none;opacity:0}
+.rp-shadow{position:absolute;left:50%;top:calc(50% + 22px);width:26px;height:8px;margin:-4px 0 0 -13px;border-radius:50%;background:#232322;opacity:.0}
+.rp-stage.go .rp-shadow{animation:rpshadow .52s ease-in both}
+.rp-pin{position:absolute;left:50%;top:calc(50% + 22px - 38px);width:28px;height:39px;margin-left:-14px;transform-origin:50% 100%;filter:drop-shadow(2px 2px 0 rgba(35,35,34,.25))}
+.rp-stage.go .rp-pin{animation:rpdrop .52s cubic-bezier(.55,0,.85,.45) both,rpland .5s .52s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes rpdrop{0%{transform:translateY(-120px) rotate(-8deg);opacity:0}25%{opacity:1}100%{transform:translateY(0) rotate(0);opacity:1}}
+@keyframes rpland{0%{transform:scale(1.18,.72)}55%{transform:scale(.94,1.1)}100%{transform:scale(1,1)}}
+@keyframes rpshadow{0%{opacity:0;transform:scale(.3)}100%{opacity:.28;transform:scale(1.2)}}
+.rp-hint{margin:0;font:700 11px/1.3 var(--mono);color:#067DFF;text-align:center}
+.rp-hint[hidden]{display:none}
+.rp-inv{margin:6px 0 0;font:800 15px/1.3 var(--sans,inherit);color:#067DFF}
+.rp-fact{font-size:18px}
+@media(prefers-reduced-motion:reduce){.rp-stage.go .rp-pin,.rp-stage.go .rp-shadow{animation:none;opacity:1}.rp-stage.go .rg{animation:none;opacity:.35}.rp-stage.go .r1{transform:scale(2.2)}.rp-stage.go .r2{transform:scale(3.4)}.rp-stage.go .r3{transform:scale(4.6)}}
+@media(max-width:380px){.rp-stage{height:116px}}
+.rp-pin{background:none;border:0;border-radius:0;box-sizing:content-box}
+
+/* ===== Página de evento v2 (30-nov-2026): cartel primero y completo, pestañas fijas tipo X, publicaciones con proporción ===== */
+.evtop{--zc:#E2E0E0;--zo:#232322;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:10px}
+.evtop .evmedia{position:static}
+.evposter .main{border:3px solid #232322;border-radius:18px;background:#232322;box-shadow:6px 6px 0 var(--zc);cursor:zoom-in}
+.evposter .main img{max-height:min(74vh,720px);background:#232322;margin:0 auto;width:auto;max-width:100%}
+.evposter .main .zoom{background:var(--zc);color:var(--zo);border:2px solid #232322}
+.evinfo{min-width:0;display:flex;flex-direction:column;gap:10px}
+.evbadges{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.evinfo h1{font-size:clamp(32px,5.2vw,60px);letter-spacing:-.045em;line-height:.98;margin:2px 0}
+.evartist{font-size:19px}
+.evinfo .actions{margin:6px 0 0}
+.evinfo .hype-row{margin:4px 0 0}
+@media(max-width:820px){.evtop{grid-template-columns:1fr;gap:16px}.evposter .main img{max-height:62vh}}
+/* pestañas fijas: barra horizontal con scroll, pestaña activa subrayada con el color de la zona */
+.evtabs{position:sticky;top:0;z-index:40;margin:22px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);background:var(--bg);border-bottom:2px solid var(--ink)}
+.evtabs-in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;max-width:1120px;margin:0 auto}
+.evtabs-in::-webkit-scrollbar{display:none}
+.evtab{flex:0 0 auto;min-height:52px;padding:0 16px;border:0;background:transparent;color:var(--muted);font:700 15px/1 var(--sans,inherit);letter-spacing:-.01em;cursor:pointer;position:relative;white-space:nowrap}
+.evtab::after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:5px;border-radius:5px 5px 0 0;background:var(--zc,#232322);transform:scaleX(0);transition:transform .2s}
+.evtab.on{color:var(--ink)}
+.evtab.on::after{transform:scaleX(1)}
+.evtab:hover{color:var(--ink)}
+.evtab:focus-visible{outline:3px solid #067DFF;outline-offset:-3px}
+.evsec{padding:26px 0 8px;scroll-margin-top:70px}
+.evh{font-size:clamp(24px,3.4vw,34px);margin:0 0 12px}
+.evh2{font-size:20px;margin:22px 0 8px}
+@media(max-width:560px){.evtab{padding:0 13px;font-size:14px}}
+/* publicaciones: chips de creador en una sola línea con scroll, y publicaciones sin foto como filas compactas */
+.comu .co-head{align-items:center}
+.comu .co-head .sec{font-size:clamp(24px,3.4vw,34px)}
+.co-creators{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:6px 0 12px;gap:8px}
+.co-creators::-webkit-scrollbar{display:none}
+.co-cr{flex:0 0 auto;padding:3px 10px 3px 3px}
+.co-crmain{gap:8px}
+.co-crmain b{font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-crmain small{font-size:10.5px;white-space:nowrap}
+.co-crmain .cp-av{width:30px;height:30px;font-size:13px}
+.co-crlinks{display:none}
+.co-rows{display:grid;gap:10px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.co-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid #232322;border-left:8px solid var(--pc,#232322);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;transition:transform .18s,box-shadow .18s;min-width:0}
+.co-row:hover,.co-row:focus-visible{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--pc,#232322)}
+.co-row:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+.co-rmain{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.co-rtop{display:flex;align-items:center;gap:8px;min-width:0}
+.co-rtop .cp-av{width:26px;height:26px;font-size:12px;flex:none}
+.co-rtop b{font-size:14px;line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-rplat{font:800 10px/1 var(--mono);font-style:normal;letter-spacing:.08em;padding:3px 6px;border-radius:6px;background:var(--pc,#232322);color:#fff;flex:none}
+.co-rtop time{margin-left:auto;font:11px/1 var(--mono);color:var(--muted);white-space:nowrap;flex:none}
+.co-rtxt{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.co-rgo{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #232322;background:var(--pc,#F7D649);color:#fff;display:grid;place-items:center;font:800 16px/1 var(--sans,inherit)}
+.comu .sub{font-size:14px;margin:4px 0 8px}
+@media(max-width:560px){.co-rows{grid-template-columns:1fr}.comu .sub{display:none}}
+/* transición cartel: tarjeta -> página */
+::view-transition-group(evposter){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+::view-transition-old(evposter),::view-transition-new(evposter){height:100%;object-fit:contain}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}}
+
+/* ===== Una sola franja fija compacta en la página de evento (30-nov-2026): ‹ ⌂ + pestañas (+ título que sube al cartel); ruta corta junto al título ===== */
+.evtabs{margin-top:6px}
+.evtabs-in{display:flex;align-items:center;gap:6px;overflow:visible;max-width:1120px;margin:0 auto}
+.evib{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #232322;background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;text-decoration:none}
+.evib svg{width:19px;height:19px}
+.evib:hover,.evib:focus-visible{background:#232322;color:var(--bg)}
+.evib:focus-visible{outline:3px solid #067DFF;outline-offset:2px}
+.evtabs-sc{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;min-width:0;border-left:2px solid var(--line,#E2E0E0);margin-left:4px;padding-left:4px}
+.evtabs-sc::-webkit-scrollbar{display:none}
+.evtabs-sc .evtab{min-height:48px}
+.evtab.evtitle{max-width:180px;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:800}
+.evtab.evtitle[hidden]{display:none}
+.evtab.evtitle::after{display:none}
+.evcrumb{margin:0;font-size:12px;opacity:.85}
+.evtop{margin-top:12px}
+.evtop.menuopen::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:129}
+.evtop .sharemenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 32px));max-height:80vh;overflow:auto;z-index:130}
+.sharemenu{z-index:70}
+@media(max-width:560px){.evtabs{margin-top:2px}.evtabs-in{gap:4px}.evib{width:38px;height:38px}}
+
+/* franja v3: ‹ ⌂ | pestañas (la activa siempre centrada) | compartir + ¿Vas a ir? siempre a la vista */
+.evtabs-sc{position:relative}
+.evtab.evtitle{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.evtab.evtitle::after{display:block}
+.evtabs-act{flex:none;display:flex;align-items:center;gap:6px;padding-left:6px;border-left:2px solid var(--line,#E2E0E0)}
+.evgo{background:#F7D649;color:#232322}
+.evgo.done{background:var(--lime,#C7F74E)}
+.evgo span{font-size:18px;line-height:1}
+@media(max-width:560px){.evtabs-act{gap:4px;padding-left:4px}}
+
+/* ===== Título RIPPLE animado (componente único) en la ventana de la portada y en la invitación de cada evento ===== */
+.rp-title-wrap{width:100%;display:flex;justify-content:center;padding:6px 0 0}
+.rp-title{display:block;max-width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #EA663D);cursor:pointer;touch-action:manipulation}
+.rp-title:focus-visible{outline:4px solid #EA663D;outline-offset:2px}
+.rp .rp-snd{top:0}
+.rp-title-wrap+.rp-snd{position:absolute;right:0;top:0}
+.infopanel.game.rpl{flex-wrap:wrap;justify-content:center;text-align:center}
+.infopanel.game.rpl .ip-ic{flex:0 0 100%;display:flex;justify-content:center;font-size:0}
+.rp-title.mini{max-width:100%}
+.rp .rp-snd,.rp-title-wrap+.rp-snd{position:static}
+.rp-act{justify-content:center}
+.rp-act .hp-go{flex:1 1 100%;justify-content:center}
+.rp-act .rp-more,.rp-act .rp-snd{flex:1 1 0;justify-content:center}
+/* pin de GPS de la marca en «¿Vas a ir?» (botón grande y barra fija) */
+.pin-go{width:15px;height:21px;flex:none;vertical-align:-4px;margin-right:7px}
+.evgo .pin-go{width:17px;height:24px;margin:0}
+.evgo.done .pin-go path{fill:#232322}
+.hbtn:hover .pin-go,.hbtn:focus-visible .pin-go{filter:drop-shadow(0 0 0 #F7D649)}
+/* ferias con el diseño de las tarjetas del carrusel */
+.ferow.pxrow{gap:16px;padding-bottom:18px}
+.fx.pxc{flex:0 0 clamp(200px,62vw,232px)}
+@media(min-width:900px){.fx.pxc{flex:0 0 232px}}
+.fx .pxim.fimg{height:auto;aspect-ratio:1/1}
+.fx .pxim img{width:100%;height:100%;object-fit:contain}
+.fx.past .pxim img,.fx.past .pxph{opacity:.6}
+.fx .fon{position:absolute;left:10px;top:10px;z-index:2}
+.fx b{display:inline;font-size:inherit}
+.fx .pxph b{font:800 64px/1 var(--sans,inherit)}
+.ferwrap .pxnav{top:122px}
+.fx.past .pxim.fimg{opacity:1}
+.fx.past .pxim img,.fx.past .pxph{opacity:.78}
+/* categoría «Arquitectura y diseño» = #5B5F49 (verde olivo oscuro de la paleta): texto blanco (contraste 6.6:1, AA) en chips y bloques con su color */
+.cat[style*="#5B5F49"],.pxph[style*="#5B5F49"]{color:#fff}
 
 /* Menú de cucoarts.com para la página pública /mty. Mismo contenido y mismo comportamiento que SiteMenu.tsx de la landing. */
 .cl-menubtn{display:inline-flex;align-items:center;gap:10px;font:700 12px "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--ink);
@@ -4578,7 +4841,9 @@ const ZART={
 /* ============ CATEGORÍAS (artes visuales) ============ */
 const CATS = {
   pintura:     {e:'🎨',s:'Pintura',s_en:'Painting',n:'Pintura y dibujo',               n_en:'Painting and drawing',                  c:'#FF4B1F'},
-  escultura:   {e:'🏺',s:'Escultura',s_en:'Sculpture',n:'Escultura y cerámica',           n_en:'Sculpture and ceramics',                c:'#F7D649'},
+  escultura:   {e:'🗿',s:'Escultura',s_en:'Sculpture',n:'Escultura',           n_en:'Sculpture',                c:'#F7D649'},
+  ceramica:    {e:'🏺',s:'Cerámica',s_en:'Ceramics',n:'Cerámica',           n_en:'Ceramics',                c:'#F4A98A'},
+  arquitectura:{e:'🏛️',s:'Arquitectura',s_en:'Architecture',n:'Arquitectura y diseño',           n_en:'Architecture and design',                c:'#5B5F49'},
   foto:        {e:'📷',s:'Foto',s_en:'Photo',n:'Fotografía',                     n_en:'Photography',                           c:'#ABCFDD'},
   grafica:     {e:'✒️',s:'Gráfica',s_en:'Graphics',n:'Grabado, gráfica e ilustración', n_en:'Printmaking, graphics and illustration',c:'#B7A8FF'},
   urbano:      {e:'🏙️',s:'Urbano',s_en:'Street art',n:'Arte urbano y mural',            n_en:'Street art and murals',                 c:'#C7F74E'},
@@ -4586,7 +4851,7 @@ const CATS = {
   digital:     {e:'🖥️',s:'Digital',s_en:'Digital',n:'Arte digital y nuevos medios',   n_en:'Digital art and new media',             c:'#CDE8D8'},
   popular:     {e:'🪅',s:'Popular',s_en:'Folk art',n:'Arte popular y tradición',       n_en:'Folk art and tradition',                c:'#EA663D'},
   letras:      {e:'📚',s:'Letras',s_en:'Letters',n:'Libros y letras',                n_en:'Books and literature',                  c:'#D8C3F5'},
-  multi:       {e:'🎭',s:'Colectiva',s_en:'Group show',n:'Colectiva / multidisciplinar',   n_en:'Group show / multidisciplinary',        c:'#C1C68F'},
+  multi:       {e:'🎭',s:'Multi',s_en:'Multi',n:'Colectiva / multidisciplinar',   n_en:'Group show / multidisciplinary',        c:'#C1C68F'},
   pendiente:   {e:'❔',s:'Por clasificar',s_en:'Unclassified',n:'Por clasificar',                 n_en:'To be classified',                      c:'#E2E0E0'}
 };
 
@@ -5256,7 +5521,7 @@ const EVENTS = [
   {"id":"full-love-graffiti-2026","titulo":"Full Love Graffiti México · 2.ª edición","titulo_en":"Full Love Graffiti México · 2nd edition","artista":"Full Love Graffiti México","artista_en":"Full Love Graffiti México","lugar":"joyaseuropeas","inicio":"2026-11-14","hora":"Horario por confirmar · al aire libre","hora_en":"Hours to be confirmed · outdoors","fin":null,"finIncierto":true,"formato":"Festival de graffiti","formato_en":"Graffiti festival","cat":"urbano","catInf":false,"gratis":null,"imgs":['/mty/img/ev-full-love-graffiti.jpg'],"cal":{"todoDia":true},"resumen":"Tres días de graffiti en García con writers nacionales e internacionales: «Graffiti, unión, familia».","resumen_en":"Three days of graffiti in García with national and international writers: “Graffiti, unity, family.”","detalle":"**Full Love Graffiti México** vuelve con su **2.ª edición**, esta vez en **García, Nuevo León**: tres días de graffiti con artistas nacionales e internacionales. Sus organizadores lo describen así: «No es solo un festival, es nuestra forma de vivir y compartir».\n\nEl cartel enlista a más de 70 *writers* nacionales y a cinco internacionales: **Damone** y **Vizion** (Alemania), **Sabio** y **Rol** (España) y **Veck** (Nicaragua).\n\n==Del sábado 14 al lunes 16 de noviembre.== __Calle Joyas Europeas, entre Morelos y Joya del Carrizal, col. Joya del Carrizal, García, N.L.__\n\nLas piezas quedan en la calle, al aire libre, y la exposición permanece abierta por tiempo indefinido (dato de CUCO ARTS, 16-nov-2026).\n\nEl cartel incluye al Gobierno de García y a su Secretaría de Cultura y Turismo entre los logos, junto a Benditos Crew, Burner y Peluchería. La cuenta central del festival es @full_lovegraffiti, de España.","detalle_en":"**Full Love Graffiti México** returns with its **2nd edition**, this time in **García, Nuevo León**: three days of graffiti with national and international artists. Its organizers put it this way: “It is not just a festival, it is our way of living and sharing.”\n\nThe poster lists more than 70 national *writers* and five international ones: **Damone** and **Vizion** (Germany), **Sabio** and **Rol** (Spain) and **Veck** (Nicaragua).\n\n==From Saturday 14 to Monday 16 November.== __Calle Joyas Europeas, between Morelos and Joya del Carrizal, Joya del Carrizal neighborhood, García, N.L.__\n\nThe poster shows the Gobierno de García and its Secretaría de Cultura y Turismo among the logos, next to Benditos Crew, Burner and Peluchería. The festival’s central account is @full_lovegraffiti, from Spain.","fuente":"Instagram @full_lovegraffiti.mex (publicación del 8-sep-2026) y cartel con la lista de writers. Origen: CUCO ARTS. Horarios y costo por confirmar; la fecha de cierre sale del propio post","fuente_en":"Instagram @full_lovegraffiti.mex (post of 8 Sep 2026) and poster with the list of writers. Source: CUCO ARTS. Hours and cost to be confirmed","post":"https://www.instagram.com/p/DdBzcjRMZHd/","org":"full_lovegraffiti.mex","credito":"Cartel: @kdns_eprods · Mascota: @real.333","credito_en":"Poster: @kdns_eprods · Mascot: @real.333","youtube":null},
   {"cat":"multi","catInf":true,"gratis":null,"youtube":null,"id":"lucerito-subcenobitico","titulo":"Lucerito Subcenobítico","titulo_en":"Lucerito Subcenobítico","artista":"Hienas (Carolina Bollaín y Goitia, Georgia Longwater) y Simone Restifo Pilato","artista_en":"Hienas (Carolina Bollaín y Goitia, Georgia Longwater) and Simone Restifo Pilato","lugar":"gotxikoa","inicio":"2026-11-12","hora":"12:00 pm – 7:00 pm","hora_en":"12:00 pm – 7:00 pm","fin":"2027-02-07","formato":"Exposición","formato_en":"Exhibition",imgs:['/mty/img/ev-lucerito-subcenobitico.jpg'],"cal":{"h":"12:00","min":420},"resumen":"Exposición de Hienas y Simone Restifo Pilato en Galería Gotxikoa; abre el 12-nov y permanece hasta el 7-feb-2027.","resumen_en":"Exhibition by Hienas and Simone Restifo Pilato at Galería Gotxikoa; opens 12 Nov and stays until 7 Feb 2027.","detalle":"**Lucerito Subcenobítico** reúne a **Hienas** (Carolina Bollaín y Goitia y Georgia Longwater) y a **Simone Restifo Pilato** en Galería Gotxikoa.\n\nSe inauguró el jueves 12 de noviembre de 2026, de 12:00 a 7:00 pm, y permanece hasta el domingo 7 de febrero de 2027.\n\nVisitas: martes a viernes de 11:00 a 14:00 y de 15:00 a 18:00 hrs. Para agendar cita: escribir a galeria@casagotxikoa.mx. La publicación no indica costo ni técnica.","detalle_en":"**Lucerito Subcenobítico** brings together **Hienas** (Carolina Bollaín y Goitia and Georgia Longwater) and **Simone Restifo Pilato** at Galería Gotxikoa.\n\nIt opened on Thursday 12 November 2026, 12:00 to 7:00 pm, and stays until Sunday 7 February 2027.\n\nVisiting hours: Tuesday to Friday, 11:00 to 14:00 and 15:00 to 18:00. To book a visit: write to galeria@casagotxikoa.mx. The post does not give a price or medium.","fuente":"Instagram @still.life.mty (publicación del 12-nov-2026). Cuenta de la galería: @galeriagotxikoa. Origen: CUCO ARTS","fuente_en":"Instagram @still.life.mty (post of 12 Nov 2026). Gallery account: @galeriagotxikoa. Source: CUCO ARTS","post":"https://www.instagram.com/p/DfqSmF0O1BC/","org":"galeriagotxikoa","credito":"Cartel: @still.life.mty","credito_en":"Poster: @still.life.mty"},
   {"cat":"pintura","catInf":true,"gratis":null,"youtube":null,"id":"cachivache-gotxikoa","titulo":"Cachivache","titulo_en":"Cachivache","artista":"Exposición colectiva · 9 artistas","artista_en":"Group exhibition · 9 artists","lugar":"gotxikoa","inicio":"2026-11-12","hora":"7:00 pm – 11:00 pm (inauguración)","hora_en":"7:00 pm – 11:00 pm (opening)","fin":"2027-02-07","formato":"Exposición colectiva","formato_en":"Group exhibition",imgs:['/mty/img/ev-cachivache.jpg'],"cal":{"h":"19:00","min":240},"resumen":"Colectiva con Camila Izaguirre, Carlos Lara, Dr. Atl, Eder Salas, Emiliano de Ezkauriatza, Eugenio Landesio, José María Velasco, Larry Muñoz y Paulina Freifeld, en Galería Gotxikoa.","resumen_en":"Group show with Camila Izaguirre, Carlos Lara, Dr. Atl, Eder Salas, Emiliano de Ezkauriatza, Eugenio Landesio, José María Velasco, Larry Muñoz and Paulina Freifeld, at Galería Gotxikoa.","detalle":"**Cachivache** es una exposición colectiva en Galería Gotxikoa con obra de Camila Izaguirre, Carlos Lara, Dr. Atl, Eder Salas, Emiliano de Ezkauriatza, Eugenio Landesio, José María Velasco, Larry Muñoz y Paulina Freifeld.\n\nLa inauguración fue el jueves 12 de noviembre de 2026, de 7:00 a 11:00 pm (en el perfil de la galería aparece a las 19:00 hrs.). Permanece hasta el domingo 7 de febrero de 2027.\n\nVisitas: martes a viernes de 11:00 a 14:00 y de 15:00 a 18:00 hrs. Para agendar cita: galeria@casagotxikoa.mx.","detalle_en":"**Cachivache** is a group exhibition at Galería Gotxikoa with work by Camila Izaguirre, Carlos Lara, Dr. Atl, Eder Salas, Emiliano de Ezkauriatza, Eugenio Landesio, José María Velasco, Larry Muñoz and Paulina Freifeld.\n\nThe opening was on Thursday 12 November 2026, 7:00 to 11:00 pm (the gallery profile says 19:00). It stays until Sunday 7 February 2027.\n\nVisiting hours: Tuesday to Friday, 11:00 to 14:00 and 15:00 to 18:00. To book a visit: galeria@casagotxikoa.mx.","fuente":"Instagram @still.life.mty (publicación del 12-nov-2026) y perfil de @galeriagotxikoa. Categoría: CUCO ARTS (inferida por los nombres de paisajistas históricos). Origen: CUCO ARTS","fuente_en":"Instagram @still.life.mty (post of 12 Nov 2026) and the @galeriagotxikoa profile. Category: CUCO ARTS (inferred from the historical landscape painters). Source: CUCO ARTS","post":"https://www.instagram.com/p/DfqR3RohTnS/","org":"galeriagotxikoa","credito":"Cartel: @still.life.mty","credito_en":"Poster: @still.life.mty"},
-  {"cat":"multi","catInf":true,"gratis":null,"youtube":null,"id":"colectiva-tematica-libre-barro-2026","alta":"2026-11-26","anuncio":"2026-11-23","titulo":"Exposición colectiva de temática libre","titulo_en":"Open-theme group exhibition","artista":"Exposición colectiva · 34 artistas seleccionados por convocatoria","artista_en":"Group exhibition · 34 artists selected by open call","lugar":"barro","inicio":"2026-12-05","hora":"7:30 pm (inauguración)","hora_en":"7:30 pm (opening)","fin":"2027-02-07","formato":"Exposición colectiva","formato_en":"Group exhibition","imgs":["img/ev-barro-colectiva.jpg"],"cal":{"h":"19:30","min":120},"resumen":"Colectiva de 34 artistas seleccionados en la convocatoria de temática libre de Barro Galería, en el Barrio Antiguo.","resumen_en":"Group show by 34 artists selected through Barro Galería's open-theme call, in the Barrio Antiguo.","detalle":"Barro Galería anunció los **34 artistas seleccionados** de su convocatoria de temática libre para una exposición colectiva.\n\n==Inauguración: sábado 5 de diciembre de 2026, 7:30 pm. Abierta del 5 de diciembre de 2026 al 7 de febrero de 2027.==\n\n__Barro Galería, 2.º piso de Barro Restaurante, C. Diego de Montemayor 607, Barrio Antiguo, Monterrey.__\n\nArtistas seleccionados (cuentas según la publicación): @lex_h0, @watermelon.m.o, @vacio.y.plano, @diosesurbanos, @ok__ale_, @imabunny.lover, @geho2087, @conradojim, @maxyhb4, @osc.art.garza, @albertho.rs, @amandatrevinoart, @sarahsofia_studio, @loreli_arte, @ate_gomez, @soylindara, @j.q_cervantes, @anayelarte_, @crismal_arte_foto_mas, @ronaldopicoart, @flordelavanda.art, @jorgeignatz, @arttecito, @alejandra.gl.1705, @finestradik, @loveyouart1989, @dodo3_6_9, @sergio.gtza, @erhiicka_ce, @sommeil_art, @kitalito, @joseaguilerart, @zaulaloleo.","detalle_en":"Barro Galería announced the **34 artists selected** in its open-theme call for a group exhibition.\n\n==Opening: Saturday 5 December 2026, 7:30 pm. On view from 5 December 2026 to 7 February 2027.==\n\n__Barro Galería, 2nd floor of Barro Restaurante, C. Diego de Montemayor 607, Barrio Antiguo, Monterrey.__\n\nSelected artists (accounts as listed in the post): @lex_h0, @watermelon.m.o, @vacio.y.plano, @diosesurbanos, @ok__ale_, @imabunny.lover, @geho2087, @conradojim, @maxyhb4, @osc.art.garza, @albertho.rs, @amandatrevinoart, @sarahsofia_studio, @loreli_arte, @ate_gomez, @soylindara, @j.q_cervantes, @anayelarte_, @crismal_arte_foto_mas, @ronaldopicoart, @flordelavanda.art, @jorgeignatz, @arttecito, @alejandra.gl.1705, @finestradik, @loveyouart1989, @dodo3_6_9, @sergio.gtza, @erhiicka_ce, @sommeil_art, @kitalito, @joseaguilerart, @zaulaloleo.","fuente":"Instagram @barrrogaleria (publicación del 23-nov-2026). Título de la expo, curaduría y costo por confirmar; categoría inferida. Origen: CUCO ARTS","fuente_en":"Instagram @barrrogaleria (post of 23 Nov 2026). Exhibition title, curation and cost to be confirmed; category inferred. Source: CUCO ARTS","post":"https://www.instagram.com/p/DgHFLxggHUd/","org":"barrrogaleria","credito":"Cartel: Barro Galería","credito_en":"Poster: Barro Galería"},
+  {"cat":"multi","catInf":true,"gratis":null,"youtube":null,"id":"colectiva-tematica-libre-barro-2026","alta":"2026-11-26","anuncio":"2026-11-23","titulo":"Exposición colectiva de temática libre","titulo_en":"Open-theme group exhibition","artista":"Exposición colectiva · 34 artistas seleccionados por convocatoria","artista_en":"Group exhibition · 34 artists selected by open call","lugar":"barro","inicio":"2026-12-05","hora":"7:30 pm (inauguración)","hora_en":"7:30 pm (opening)","fin":"2027-02-07","formato":"Exposición colectiva","formato_en":"Group exhibition","imgs":['/mty/img/ev-barro-colectiva.jpg'],"cal":{"h":"19:30","min":120},"resumen":"Colectiva de 34 artistas seleccionados en la convocatoria de temática libre de Barro Galería, en el Barrio Antiguo.","resumen_en":"Group show by 34 artists selected through Barro Galería's open-theme call, in the Barrio Antiguo.","detalle":"Barro Galería anunció los **34 artistas seleccionados** de su convocatoria de temática libre para una exposición colectiva.\n\n==Inauguración: sábado 5 de diciembre de 2026, 7:30 pm. Abierta del 5 de diciembre de 2026 al 7 de febrero de 2027.==\n\n__Barro Galería, 2.º piso de Barro Restaurante, C. Diego de Montemayor 607, Barrio Antiguo, Monterrey.__\n\nArtistas seleccionados (cuentas según la publicación): @lex_h0, @watermelon.m.o, @vacio.y.plano, @diosesurbanos, @ok__ale_, @imabunny.lover, @geho2087, @conradojim, @maxyhb4, @osc.art.garza, @albertho.rs, @amandatrevinoart, @sarahsofia_studio, @loreli_arte, @ate_gomez, @soylindara, @j.q_cervantes, @anayelarte_, @crismal_arte_foto_mas, @ronaldopicoart, @flordelavanda.art, @jorgeignatz, @arttecito, @alejandra.gl.1705, @finestradik, @loveyouart1989, @dodo3_6_9, @sergio.gtza, @erhiicka_ce, @sommeil_art, @kitalito, @joseaguilerart, @zaulaloleo.","detalle_en":"Barro Galería announced the **34 artists selected** in its open-theme call for a group exhibition.\n\n==Opening: Saturday 5 December 2026, 7:30 pm. On view from 5 December 2026 to 7 February 2027.==\n\n__Barro Galería, 2nd floor of Barro Restaurante, C. Diego de Montemayor 607, Barrio Antiguo, Monterrey.__\n\nSelected artists (accounts as listed in the post): @lex_h0, @watermelon.m.o, @vacio.y.plano, @diosesurbanos, @ok__ale_, @imabunny.lover, @geho2087, @conradojim, @maxyhb4, @osc.art.garza, @albertho.rs, @amandatrevinoart, @sarahsofia_studio, @loreli_arte, @ate_gomez, @soylindara, @j.q_cervantes, @anayelarte_, @crismal_arte_foto_mas, @ronaldopicoart, @flordelavanda.art, @jorgeignatz, @arttecito, @alejandra.gl.1705, @finestradik, @loveyouart1989, @dodo3_6_9, @sergio.gtza, @erhiicka_ce, @sommeil_art, @kitalito, @joseaguilerart, @zaulaloleo.","fuente":"Instagram @barrrogaleria (publicación del 23-nov-2026). Título de la expo, curaduría y costo por confirmar; categoría inferida. Origen: CUCO ARTS","fuente_en":"Instagram @barrrogaleria (post of 23 Nov 2026). Exhibition title, curation and cost to be confirmed; category inferred. Source: CUCO ARTS","post":"https://www.instagram.com/p/DgHFLxggHUd/","org":"barrrogaleria","credito":"Cartel: Barro Galería","credito_en":"Poster: Barro Galería"},
   {"cat":"foto","catInf":false,"gratis":null,"youtube":null,"id":"pasajes-e-intersticios","titulo":"Pasajes e intersticios: Crónicas del extrañamiento cotidiano","titulo_en":"Pasajes e intersticios: Chronicles of everyday estrangement","artista":"Exposición colectiva · 8 artistas · curaduría de Veronica Mar","artista_en":"Group exhibition · 8 artists · curated by Veronica Mar","lugar":"casacultura","inicio":"2026-11-12","hora":"6:00 pm (inauguración)","hora_en":"6:00 pm (opening)","fin":"2026-11-26","formato":"Exposición colectiva","formato_en":"Group exhibition",imgs:['/mty/img/ev-pasajes-e-intersticios.jpg'],"cal":{"h":"18:00","min":120},"resumen":"Colectiva con Diego Auces, Luis Rugerio, Elisa Ávila Z., Melisa Céspedes Avendaño, Patricio Villalpando, Alan Garza, Fernando Domínguez y Carlos Alavez Murillo; hasta el 26-nov.","resumen_en":"Group show with Diego Auces, Luis Rugerio, Elisa Ávila Z., Melisa Céspedes Avendaño, Patricio Villalpando, Alan Garza, Fernando Domínguez and Carlos Alavez Murillo; until 26 Nov.","detalle":"**Pasajes e intersticios: Crónicas del extrañamiento cotidiano** reúne a Diego Auces, Luis Rugerio, Elisa Ávila Z., Melisa Céspedes Avendaño, Patricio Villalpando, Alan Garza, Fernando Domínguez y Carlos Alavez Murillo, con curaduría de **Veronica Mar**, en la Casa de la Cultura de Nuevo León.\n\nSe inauguró el jueves 12 de noviembre de 2026 a las 6:00 pm y permanece hasta el jueves 26 de noviembre. Visitas: martes a sábado de 10:00 am a 6:00 pm. La publicación no indica costo.\n\nLa muestra presenta los resultados del seminario **Ciudad Fortuita: Seminario de Prácticas Contemporáneas de Fotografía de Calle**, a cargo de Verónica Mar (según Latente NL). Fernando Domínguez participa con **Testigos Regios**, que describe como “un tablero de investigación en curso” (fotografía conceptual y falso documental); en la sala hay un código QR para ver más.","detalle_en":"**Pasajes e intersticios: Chronicles of everyday estrangement** brings together Diego Auces, Luis Rugerio, Elisa Ávila Z., Melisa Céspedes Avendaño, Patricio Villalpando, Alan Garza, Fernando Domínguez and Carlos Alavez Murillo, curated by **Veronica Mar**, at the Casa de la Cultura de Nuevo León.\n\nIt opened on Thursday 12 November 2026 at 6:00 pm and stays until Thursday 26 November. Visiting hours: Tuesday to Saturday, 10:00 am to 6:00 pm. The post does not give a price.\n\nThe show presents the results of the seminar **Ciudad Fortuita: Contemporary Street Photography Practices Seminar**, led by Verónica Mar (per Latente NL). Fernando Domínguez takes part with **Testigos Regios** (Regio Witnesses), which he describes as “an ongoing research board” (conceptual photography and mock documentary); there is a QR code in the room to see more.","fuente":"Instagram @still.life.mty (publicación del 12-nov-2026). Organiza: Casa de la Cultura NL (@casadlacultura_conarte). Detalles de la muestra: @latentenl (14-nov-2026) y @fer.domz (13-nov-2026). Origen: CUCO ARTS","fuente_en":"Instagram @still.life.mty (post of 12 Nov 2026). Organized by Casa de la Cultura NL (@casadlacultura_conarte). Show details: @latentenl (14 Nov 2026) and @fer.domz (13 Nov 2026). Source: CUCO ARTS","post":"https://www.instagram.com/p/DfqRP1NgCUt/","org":"casadlacultura_conarte","credito":"Cartel: @still.life.mty","credito_en":"Poster: @still.life.mty"},
   {"cat":"multi","catInf":true,"gratis":null,"youtube":null,"id":"dietmar-feichtinger-arquitectura-de-conexiones","titulo":"Dietmar Feichtinger · Arquitectura de conexiones","titulo_en":"Dietmar Feichtinger · Architecture of connections","artista":"Dietmar Feichtinger","artista_en":"Dietmar Feichtinger","lugar":"centroartes","inicio":"2026-11-12","hora":"8:00 pm – 10:00 pm (inauguración)","hora_en":"8:00 pm – 10:00 pm (opening)","fin":"2027-02-21","formato":"Exposición","formato_en":"Exhibition",imgs:['/mty/img/ev-dietmar-feichtinger.jpg'],"cal":{"h":"20:00","min":120},"resumen":"Exposición de arquitectura de Dietmar Feichtinger en Nave Generadores (Centro de las Artes); hasta el 21-feb-2027.","resumen_en":"Architecture exhibition by Dietmar Feichtinger at Nave Generadores (Centro de las Artes); until 21 Feb 2027.","detalle":"**Arquitectura de conexiones** es la exposición de **Dietmar Feichtinger** en Nave Generadores. La publicación etiqueta a CONARTE, al Centro de las Artes, a Dietmar Feichtinger Architectes, a la Escuela de Arquitectura, Arte y Diseño del Tec y al Laboratorio Arte AC.\n\nSe inauguró el jueves 12 de noviembre de 2026, de 8:00 a 10:00 pm, y permanece hasta el domingo 21 de febrero de 2027. Visitas: martes a jueves de 10 am a 6 pm; viernes a domingo de 10 am a 7 pm. La publicación no indica costo.\n\nNota: asociamos Nave Generadores al Centro de las Artes por las etiquetas de la publicación; falta confirmar la sede con CONARTE.","detalle_en":"**Architecture of connections** is the exhibition by **Dietmar Feichtinger** at Nave Generadores. The post tags CONARTE, the Centro de las Artes, Dietmar Feichtinger Architectes, the Tec School of Architecture, Art and Design and Laboratorio Arte AC.\n\nIt opened on Thursday 12 November 2026, 8:00 to 10:00 pm, and stays until Sunday 21 February 2027. Visiting hours: Tuesday to Thursday 10 am to 6 pm; Friday to Sunday 10 am to 7 pm. The post does not give a price.\n\nNote: we link Nave Generadores to the Centro de las Artes from the post tags; the venue is still to be confirmed with CONARTE.","fuente":"Instagram @still.life.mty (publicación del 12-nov-2026). Sede inferida por etiquetas (por confirmar). Origen: CUCO ARTS","fuente_en":"Instagram @still.life.mty (post of 12 Nov 2026). Venue inferred from tags (to be confirmed). Source: CUCO ARTS","post":"https://www.instagram.com/p/Dfp_5IBBf-1/","org":"conartenl","credito":"Cartel: @still.life.mty","credito_en":"Poster: @still.life.mty"},
   {"cat":"multi","catInf":true,"gratis":null,"youtube":null,"lugar":"marco","org":"museomarco","credito":"Imagen: MARCO","credito_en":"Image: MARCO","formato":"Exposición","formato_en":"Exhibition","cal":{"todoDia":true},"hora":"","hora_en":"","id":"cuerpo-performance-y-accion","titulo":"Cuerpo, performance y acción: obras de la colección Hirmas","titulo_en":"Body, Performance and Action: Works from the Hirmas Collection","artista":"Colección Hirmas · curaduría de Virginie Kästel","artista_en":"Hirmas Collection · curated by Virginie Kästel","inicio":"2026-11-07","fin":"2027-04-04",imgs:['/mty/img/ev-marco-cuerpo-performance-accion.jpg'],"resumen":"Seis décadas de acciones y performances en MARCO, con obras de la colección Hirmas; del 7-nov-2026 al 4-abr-2027.","resumen_en":"Six decades of actions and performances at MARCO, with works from the Hirmas collection; 7 Nov 2026 to 4 Apr 2027.","detalle":"**Cuerpo, performance y acción: obras de la colección Hirmas** revisa seis décadas de acciones y performances y examina las prácticas de algunas y algunos de sus máximos exponentes.\n\nSegún MARCO, la muestra atestigua cómo, desde mediados del siglo XX, el uso del cuerpo se convirtió en una práctica política capaz de cuestionar y transgredir las estructuras de poder y las convenciones sociales y estéticas.\n\nCuraduría: Virginie Kästel. Abre el 7 de noviembre de 2026 y permanece hasta el 4 de abril de 2027, en el Museo de Arte Contemporáneo de Monterrey (MARCO). Entre los artistas que menciona el museo: Alfredo Jaar, Ana Mendieta, Anthony McCall, Arnulf Rainer, Artur Żmijewski y Boris Mikhailov. Horario y costo: por confirmar con el museo.","detalle_en":"**Body, Performance and Action: Works from the Hirmas Collection** reviews six decades of actions and performances and examines the practices of some of their leading exponents.\n\nAccording to MARCO, the show testifies how, from the mid-20th century, using the body became a political practice able to question and transgress power structures and social and aesthetic conventions.\n\nCurator: Virginie Kästel. It opens on 7 November 2026 and stays until 4 April 2027, at the Museo de Arte Contemporáneo de Monterrey (MARCO). Artists named by the museum include Alfredo Jaar, Ana Mendieta, Anthony McCall, Arnulf Rainer, Artur Żmijewski and Boris Mikhailov. Hours and price: to be confirmed with the museum.","fuente":"Instagram @museomarco (publicaciones del 27-oct y 7-nov-2026). Categoría: CUCO ARTS (inferida). Origen: CUCO ARTS","fuente_en":"Instagram @museomarco (posts of 27 Oct and 7 Nov 2026). Category: CUCO ARTS (inferred). Source: CUCO ARTS","post":"https://www.instagram.com/museomarco/p/De-kaKEMEuV/"},
@@ -5282,6 +5547,15 @@ const EVENTS = [
   {"cat":"pendiente","catInf":true,"gratis":null,"imgs":[],"youtube":null,"alta":"2026-11-30","id":"el-origen-dem-ciclo-la-morrinha-sitio-2026","titulo":"El origen dem ciclo: La Morrinha","titulo_en":"El origen dem ciclo: La Morrinha","artista":"Tamara Gallegos","artista_en":"Tamara Gallegos","lugar":"sitio","inicio":"2026-12-04","hora":"7:00–11:00 pm (inauguración)","hora_en":"7:00–11:00 pm (opening)","fin":"2026-12-25","formato":"Exposición","formato_en":"Exhibition","formatoInf":true,"cal":{"h":"19:00","min":240},"resumen":"Proyecto de Tamara Gallegos en Sitio (Barrio Antiguo). Inauguración el viernes 4 de diciembre de 7:00 a 11:00 pm; permanece hasta el 25 de diciembre. La visita es con cita.","resumen_en":"Project by Tamara Gallegos at Sitio (Barrio Antiguo). Opening on Friday 4 December, 7:00–11:00 pm; on view until 25 December. Visits are by appointment.","detalle":"**«El origen dem ciclo: La Morrinha»** es un proyecto de **Tamara Gallegos**.\n\n==Inauguración: viernes 4 de diciembre de 2026, de 7:00 a 11:00 pm. Permanece hasta el 25 de diciembre.== La publicación indica «Agenda tu cita con @sitio_centro».\n\n__Sitio, Aramberri 708, Centro de Monterrey.__ La publicación no indica el costo, la técnica ni si es exposición (el formato se infiere de «inauguración» y «permanencia»).","detalle_en":"**“El origen dem ciclo: La Morrinha”** is a project by **Tamara Gallegos**.\n\n==Opening: Friday 4 December 2026, 7:00–11:00 pm. On view until 25 December.== The post says “book your appointment with @sitio_centro”.\n\n__Sitio, Aramberri 708, downtown Monterrey.__ The post does not state the cost, the technique, or whether it is an exhibition (the format is inferred from “opening” and “run”).","fuente":"Instagram @still.life.mty (publicación del 27-nov-2026). Origen: CUCO ARTS","fuente_en":"Instagram @still.life.mty (27 Nov 2026 post). Source: CUCO ARTS","post":"https://www.instagram.com/p/DgQmqNRhMp6/","org":"sitio_centro","credito":"Información: @still.life.mty","credito_en":"Information: @still.life.mty","anuncio":"2026-11-27"},
   {"cat":"pendiente","catInf":true,"gratis":null,"imgs":[],"youtube":null,"alta":"2026-11-30","id":"manual-de-vuelos-inesperados-sandra-leal-2026","titulo":"Manual de vuelos inesperados","titulo_en":"Manual de vuelos inesperados","artista":"Sandra Leal","artista_en":"Sandra Leal","lugar":"centroartes","inicio":"2026-12-05","hora":"11:00 am–12:30 pm","hora_en":"11:00 am–12:30 pm","fin":"2026-12-05","formato":"Actividad (tipo por confirmar)","formato_en":"Activity (type to be confirmed)","cal":{"h":"11:00","min":90},"resumen":"Actividad de Sandra Leal en la Nave Generadores del Centro de las Artes, el sábado 5 de diciembre de 11:00 am a 12:30 pm. La publicación no indica de qué tipo de actividad se trata.","resumen_en":"Activity by Sandra Leal at the Nave Generadores of the Centro de las Artes, on Saturday 5 December, 11:00 am–12:30 pm. The post does not say what type of activity it is.","detalle":"**«Manual de vuelos inesperados»**, de **Sandra Leal**, en la Nave Generadores del Centro de las Artes.\n\n==Sábado 5 de diciembre de 2026, de 11:00 am a 12:30 pm.==\n\n__Nave Generadores, Centro de las Artes (CONARTE), Parque Fundidora.__ La publicación no indica si es taller, recorrido, lectura u otra actividad, ni el costo: por confirmar.","detalle_en":"**“Manual de vuelos inesperados”**, by **Sandra Leal**, at the Nave Generadores of the Centro de las Artes.\n\n==Saturday 5 December 2026, 11:00 am–12:30 pm.==\n\n__Nave Generadores, Centro de las Artes (CONARTE), Parque Fundidora.__ The post does not say whether it is a workshop, tour, reading or another activity, nor the cost: to be confirmed.","fuente":"Instagram @still.life.mty (publicación del 27-nov-2026). Origen: CUCO ARTS","fuente_en":"Instagram @still.life.mty (27 Nov 2026 post). Source: CUCO ARTS","post":"https://www.instagram.com/p/DgQgwf3vYna/","org":"centrodelasartes_conarte","credito":"Información: @still.life.mty","credito_en":"Information: @still.life.mty","anuncio":"2026-11-27"},
 ];
+
+/* ===== CORRECCIONES DE CLASIFICACIÓN (30-nov-2026): auditoría contra el texto y la fuente guardados en cada evento. catInf:true = sigue siendo inferida del cartel. tipo: i = individual, c = colectiva, solo si el texto/fuente lo dice ===== */
+const CLASIF_FIX={"delirio-diario-2026":{"cat":"grafica","catInf":false,"nota":"Roberto (CUCO ARTS), 30-nov-2026: exposición individual de Darío Diario, estilo gráfico"},"color-calavera-2026":{"cat":"pintura","catInf":true,"nota":"Cartel e invitación de la Dirección de Cultura de Monterrey (28-oct-2026): obra de calaveras que combina pintura y piezas en relieve"},"abrazar-conducir-adriana-trevino-2026":{"cat":"escultura","catInf":true,"nota":"IG @adrianatrevinoceramics (cerámica); misma artista que «Ecos de un camino» (escultura y cerámica)"},"te-recuerdo-como-fui-2026":{"cat":"pendiente","catInf":true,"nota":"Exposición individual de Silvia Aguirre: la fuente no dice disciplina; estaba como Colectiva por error"},"transitos-de-la-materia":{"cat":"pendiente","catInf":true,"nota":"Exposición de Rogelio Manzo (IG @heitzartgallery): no dice disciplina; estaba como Colectiva por error"},"semilla-estelar":{"cat":"pendiente","catInf":true,"nota":"Exposición de Artemis de Plata en La Revo (IG @galerialarevo): no dice disciplina; incluye proyección"},"los-absurdos-de-esta-historia":{"cat":"pendiente","catInf":true,"nota":"IG @artesvisuales.uanl: técnica por confirmar; es de una sola artista (Herminia de Luna)"},"homeostasis-camila-rosso-2026":{"cat":"pendiente","catInf":true,"nota":"IG @lacooperativa_mty: exposición individual sobre cuerpo y emociones; no dice disciplina (shibari lo hace otra persona)"},"dario-escobar-pabellon":{"cat":"pendiente","catInf":true,"nota":"Agenda Santa Lucía 2026: exposición de un solo artista; el texto no dice disciplina"},"dietmar-feichtinger-arquitectura-de-conexiones":{"cat":"pendiente","catInf":true,"nota":"IG @still.life.mty: exposición de arquitectura de un solo autor; no hay categoría de arquitectura (ver propuesta)"}};
+const EV_TIPO={"estructuras-de-un-sueno-metro":"i","laberinto-de-puertas-metro":"i","fragil-ceiida-2026":"c","sors-fors-mirari-sacer-2026":"c","adaptacion-natural-vanessa-monsivais-2026":"i","cuerpo-inamovible-barro-2026":"c","series-regias-2026":"c","v-premio-de-las-artes":"c","visor-2025":"c","resolana-juan-jose-ceron":"i","la-asociacion-jaime-ruiz":"i","dario-escobar-pabellon":"i","hay-fantasmas-en-la-casa":"c","te-recuerdo-como-fui-2026":"i","si-esta-casa-pudiera-hablar":"i","ecos-de-un-camino":"i","transitos-de-la-materia":"i","muy-regios":"c","lucyland":"i","la-persistencia-de-la-forma":"c","latido-mexicano":"c","naturaleza-eterna":"i","habitar-pabellon-arquitectas":"c","escultores-en-nuevo-leon":"c","entre-miradas":"c","memoria-viva":"c","semilla-estelar":"i","defender-la-tierra":"c","maquinas-sensibles":"c","homenaje-porfirio-tamez":"c","axis-mundi-2026":"i","color-calavera-2026":"i","cumbres-de-monterrey":"c","esperando-el-impacto":"i","autorretrato-no-autorizado":"i","despues-del-silencio":"i","in-pulverem":"i","ya-paso-por-aqui":"i","antes-todo-esto-era-monte":"i","las-cosas-posibles":"i","las-ninas-de-barro":"i","eclipses":"i","suenos-a-color":"c","retratos":"i","asi-se-siente-mexico":"c","megaflat":"i","entre-costuras-apmty":"c","melancolia-bce-apmty":"c","la-muerte-y-mi-cocol":"c","manos-que-miran":"c","mas-alla-del-azul":"i","los-absurdos-de-esta-historia":"i","cachivache-gotxikoa":"c","colectiva-tematica-libre-barro-2026":"c","pasajes-e-intersticios":"c","dietmar-feichtinger-arquitectura-de-conexiones":"i","reclamando-la-silla-sitio-2026":"i","la-forma-de-la-ausencia-larevo-2026":"c","homeostasis-camila-rosso-2026":"i","delirio-diario-2026":"i","a-mi-tiempo-wayo-torres-2026":"i","arte-sin-barreras-barro-2026":"c","visperas-despiadadas-larevo-2026":"i","muestra-colectiva-rocio-castelo-akadem-2026":"c","rifarte-ardearte-2026":"c","abrazar-conducir-adriana-trevino-2026":"i","colonizacion-percepcion-monserrat-lucio-2026":"i","companeros-de-viaje-pergola-2026":"c","mexico-trabajo-lucha-memoria-ohiggins-2026":"i","el-origen-dem-ciclo-la-morrinha-sitio-2026":"i"};
+EVENTS.forEach(e=>{const f=CLASIF_FIX[e.id]; if(f){e.cat=f.cat;e.catInf=f.catInf} const t=EV_TIPO[e.id]; if(t)e.tipo=t});
+/* ===== CLASIFICACIÓN AUTOMÁTICA (30-nov-2026): generada por herramientas/clasificar_eventos.js; método en ese archivo. conf = confianza de la categoría; catInf=true = inferida; tec = técnica nombrada en la fuente ===== */
+const CLASIF_AUTO={"estructuras-de-un-sueno-metro":{"cat":"urbano","inf":true,"conf":"baja","base":"arte urbano"},"laberinto-de-puertas-metro":{"cat":"pintura","inf":true,"conf":"baja","base":"libro"},"eames-marco-2026":{"cat":"multi","inf":true,"conf":"baja","base":"arquitectur, (débil)"},"causartt-27-2026":{"cat":"multi","inf":true,"conf":"baja"},"fragil-ceiida-2026":{"cat":"multi","inf":true,"conf":"baja"},"capas-npc-2026":{"cat":"pintura","inf":false,"conf":"alta","base":"pictóric, pintur","tec":["pintura"]},"sors-fors-mirari-sacer-2026":{"cat":"grafica","inf":false,"conf":"alta","base":"estampa","tec":["aguafuerte"]},"dibujo-outfits-casa-motis-2026":{"cat":"pintura","inf":true,"conf":"baja","base":"(débil)","tec":["dibujo"]},"platica-ilustracion-vale-valencia-casa-motis-2026":{"cat":"grafica","inf":true,"conf":"baja","base":"ilustraci","tec":["ilustración"]},"origenes-destino-m1881-2026":{"cat":"multi","inf":true,"conf":"baja","base":"libro"},"teje-por-la-monarca-2026":{"cat":"instalacion","inf":false,"conf":"alta","base":"instalación","tec":["yarnbombing"]},"adaptacion-natural-vanessa-monsivais-2026":{"cat":"pintura","inf":true,"conf":"baja"},"cuerpo-inamovible-barro-2026":{"cat":"multi","inf":true,"conf":"baja"},"series-regias-2026":{"cat":"multi","inf":true,"conf":"baja","base":"lienzo"},"vagon-amarillo-halloween-2026":{"cat":"multi","inf":true,"conf":"baja"},"altar-comala":{"cat":"popular","inf":false,"conf":"alta","base":"altar"},"festival-santa-lucia":{"cat":"multi","inf":false,"conf":"alta"},"maser-into-the-grid":{"cat":"urbano","inf":false,"conf":"alta"},"ofrenda-entre-luces-y-almas":{"cat":"instalacion","inf":true,"conf":"baja","base":"escultur","tec":["escultura"]},"el-arte-de-ser":{"cat":"digital","inf":false,"conf":"alta","base":"inmersiv"},"natura-fisl-2026":{"cat":"instalacion","inf":false,"conf":"alta","base":"escultur","tec":["escultura"]},"v-premio-de-las-artes":{"cat":"multi","inf":false,"conf":"alta","base":"pintur","tec":["escultura","pintura"]},"visor-2025":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"resolana-juan-jose-ceron":{"cat":"foto","inf":false,"conf":"alta","base":"retrato"},"la-asociacion-jaime-ruiz":{"cat":"instalacion","inf":false,"conf":"alta","base":"intervención visual"},"dario-escobar-pabellon":{"cat":"pendiente","inf":true,"conf":"baja","base":"arquitectur"},"fama-fiesta-2026":{"cat":"multi","inf":true,"conf":"baja"},"hay-fantasmas-en-la-casa":{"cat":"multi","inf":true,"conf":"baja"},"te-recuerdo-como-fui-2026":{"cat":"pendiente","inf":true,"conf":"baja"},"si-esta-casa-pudiera-hablar":{"cat":"multi","inf":true,"conf":"baja","base":"poesía, poema"},"ecos-de-un-camino":{"cat":"ceramica","inf":true,"conf":"media","base":"IG @adrianatrevinoceramics (usuario de la artista, citado en la fuente de «Abrazar, conducir»)"},"transitos-de-la-materia":{"cat":"pendiente","inf":true,"conf":"baja"},"muy-regios":{"cat":"multi","inf":true,"conf":"baja"},"halloween-fav-2026":{"cat":"multi","inf":true,"conf":"baja"},"lucyland":{"cat":"pintura","inf":true,"conf":"media","base":"pintur, (débil)","tec":["collage","pintura","dibujo"]},"anos-luz":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"expo-estudiantil-fotografia-analoga-fav":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf","tec":["fotografía analógica"]},"taller-pintura-lgbt-identidad":{"cat":"pintura","inf":false,"conf":"alta","base":"pintur","tec":["pintura"]},"fuerza-irresistible":{"cat":"multi","inf":true,"conf":"baja","base":"pintur","tec":["escultura","pintura","textil"]},"la-persistencia-de-la-forma":{"cat":"ceramica","inf":false,"conf":"alta","base":"Fuente guardada: «Cerámica contemporánea que pone en diálogo la tradición artesanal…»","tec":["cerámica"]},"bazar-ilustracion-drink-and-draw-15":{"cat":"grafica","inf":true,"conf":"baja","base":"ilustraci","tec":["ilustración"]},"contagiemos-arte-performance-28":{"cat":"multi","inf":true,"conf":"baja","base":"caballete","tec":["pintura"]},"tisanicolas-gis-pastel":{"cat":"urbano","inf":false,"conf":"alta","base":"arte urbano","tec":["dibujo"]},"latido-mexicano":{"cat":"multi","inf":true,"conf":"baja","base":"zine"},"naturaleza-eterna":{"cat":"pintura","inf":true,"conf":"baja"},"habitar-pabellon-arquitectas":{"cat":"multi","inf":true,"conf":"baja"},"escultores-en-nuevo-leon":{"cat":"escultura","inf":false,"conf":"alta","base":"escultur","tec":["cerámica","escultura","textil"]},"entre-miradas":{"cat":"multi","inf":true,"conf":"baja"},"memoria-viva":{"cat":"multi","inf":true,"conf":"baja"},"semilla-estelar":{"cat":"pendiente","inf":true,"conf":"baja"},"defender-la-tierra":{"cat":"multi","inf":true,"conf":"baja"},"pesadilla-colectiva-2026":{"cat":"multi","inf":true,"conf":"baja"},"maquinas-sensibles":{"cat":"grafica","inf":false,"conf":"alta","base":"serigraf","tec":["serigrafía","risografía"]},"chochin-lab-2026":{"cat":"multi","inf":true,"conf":"baja"},"homenaje-porfirio-tamez":{"cat":"multi","inf":true,"conf":"baja"},"archivo-de-lo-cotidiano-2026":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"axis-mundi-2026":{"cat":"pintura","inf":true,"conf":"baja"},"color-calavera-2026":{"cat":"pintura","inf":false,"conf":"alta","base":"Cartel e invitación Dir. de Cultura (28-oct-2026)","tec":["pintura"]},"altares-de-los-nuestros-2026":{"cat":"escultura","inf":false,"conf":"alta","base":"escultur","tec":["escultura"]},"cumbres-de-monterrey":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"la-esperanza":{"cat":"pendiente","inf":false,"conf":"alta"},"esperando-el-impacto":{"cat":"foto","inf":true,"conf":"baja"},"autorretrato-no-autorizado":{"cat":"pintura","inf":true,"conf":"baja","base":"retrato","tec":["pintura"]},"sintonia-sonidera":{"cat":"popular","inf":true,"conf":"baja"},"despues-del-silencio":{"cat":"escultura","inf":true,"conf":"baja"},"in-pulverem":{"cat":"pintura","inf":false,"conf":"alta","base":"lienzo"},"ya-paso-por-aqui":{"cat":"foto","inf":true,"conf":"baja","base":"pintur","tec":["pintura"]},"antes-todo-esto-era-monte":{"cat":"pintura","inf":true,"conf":"baja","base":"pintur"},"cuadrante-2026":{"cat":"multi","inf":false,"conf":"alta","base":"arquitectur"},"las-cosas-posibles":{"cat":"pintura","inf":false,"conf":"alta","base":"pintur","tec":["pintura"]},"las-ninas-de-barro":{"cat":"escultura","inf":true,"conf":"baja"},"eclipses":{"cat":"pintura","inf":false,"conf":"alta"},"fama-26":{"cat":"multi","inf":false,"conf":"alta"},"taller-fotografia-analogica":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"suenos-a-color":{"cat":"pintura","inf":false,"conf":"alta","base":"pintur, pictóric","tec":["escultura","pintura"]},"retratos":{"cat":"pintura","inf":false,"conf":"alta","base":"retrato"},"florar-aridez":{"cat":"multi","inf":true,"conf":"baja"},"asi-se-siente-mexico":{"cat":"multi","inf":true,"conf":"baja"},"megaflat":{"cat":"pintura","inf":true,"conf":"baja"},"entre-costuras-apmty":{"cat":"multi","inf":true,"conf":"baja","tec":["textil"]},"melancolia-bce-apmty":{"cat":"multi","inf":true,"conf":"baja"},"la-muerte-y-mi-cocol":{"cat":"multi","inf":false,"conf":"alta"},"fil-monterrey-2026":{"cat":"letras","inf":false,"conf":"alta","base":"libro"},"husky-expo":{"cat":"multi","inf":false,"conf":"alta"},"mariposa-sara":{"cat":"letras","inf":false,"conf":"alta","base":"libro, novela"},"soft-focus":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"noreste-art-fair-2026":{"cat":"multi","inf":true,"conf":"baja"},"manos-que-miran":{"cat":"grafica","inf":false,"conf":"alta","base":"linograbado, grabado"},"constelaciones-graficas":{"cat":"grafica","inf":false,"conf":"alta","base":"grabado","tec":["grabado"]},"mas-alla-del-azul":{"cat":"pintura","inf":true,"conf":"baja"},"erratica-3":{"cat":"grafica","inf":true,"conf":"baja","base":"(débil)","tec":["dibujo"]},"los-absurdos-de-esta-historia":{"cat":"pendiente","inf":true,"conf":"baja"},"open-studio-tacho-2026-11-15":{"cat":"multi","inf":true,"conf":"baja"},"full-love-graffiti-2026":{"cat":"urbano","inf":false,"conf":"alta","base":"graffiti"},"lucerito-subcenobitico":{"cat":"multi","inf":true,"conf":"baja"},"cachivache-gotxikoa":{"cat":"pintura","inf":true,"conf":"baja"},"colectiva-tematica-libre-barro-2026":{"cat":"multi","inf":true,"conf":"baja","base":"oleo","tec":["óleo"]},"pasajes-e-intersticios":{"cat":"foto","inf":false,"conf":"alta","base":"fotograf"},"dietmar-feichtinger-arquitectura-de-conexiones":{"cat":"arquitectura","inf":false,"conf":"alta","base":"arquitectur"},"cuerpo-performance-y-accion":{"cat":"multi","inf":true,"conf":"baja"},"formas-de-estar-arte-educacion-y-diseno":{"cat":"multi","inf":true,"conf":"baja","base":"despachos de dise"},"palpito-8-olarte":{"cat":"multi","inf":true,"conf":"baja","base":"cerámic","tec":["cerámica"]},"trazando-caminos-conarte-2026":{"cat":"instalacion","inf":false,"conf":"alta","base":"instalación","tec":["textil"]},"reclamando-la-silla-sitio-2026":{"cat":"instalacion","inf":true,"conf":"baja","tec":["textil"]},"la-forma-de-la-ausencia-larevo-2026":{"cat":"multi","inf":true,"conf":"baja"},"visiblemente-kink-casamotis-2026":{"cat":"multi","inf":true,"conf":"baja"},"con-causa-estudio-28-2026":{"cat":"multi","inf":true,"conf":"baja","base":"mural"},"homeostasis-camila-rosso-2026":{"cat":"pendiente","inf":true,"conf":"baja"},"delirio-diario-2026":{"cat":"grafica","inf":false,"conf":"alta","base":"Roberto, 30-nov-2026"},"a-mi-tiempo-wayo-torres-2026":{"cat":"multi","inf":true,"conf":"baja","base":"escultur","tec":["escultura"]},"arte-sin-barreras-barro-2026":{"cat":"pintura","inf":false,"conf":"alta","base":"pintur","tec":["pintura"]},"de-cuero-y-hueso-cooperativa-2026":{"cat":"multi","inf":false,"conf":"media","base":"pintur, (débil)","tec":["pintura","dibujo"]},"visperas-despiadadas-larevo-2026":{"cat":"pintura","inf":false,"conf":"alta","base":"pintur","tec":["óleo","pintura"]},"muestra-colectiva-rocio-castelo-akadem-2026":{"cat":"multi","inf":true,"conf":"baja"},"cartoon-market-mty-2026":{"cat":"grafica","inf":false,"conf":"alta","base":"ilustraci","tec":["dibujo","ilustración"]},"rifarte-ardearte-2026":{"cat":"multi","inf":true,"conf":"baja"},"abrazar-conducir-adriana-trevino-2026":{"cat":"ceramica","inf":true,"conf":"media","base":"IG @adrianatrevinoceramics (cita en la fuente)","tec":["cerámica"]},"colonizacion-percepcion-monserrat-lucio-2026":{"cat":"pendiente","inf":true,"conf":"baja","base":"digital"},"companeros-de-viaje-pergola-2026":{"cat":"pendiente","inf":true,"conf":"baja"},"mexico-trabajo-lucha-memoria-ohiggins-2026":{"cat":"pendiente","inf":true,"conf":"baja"},"el-origen-dem-ciclo-la-morrinha-sitio-2026":{"cat":"pendiente","inf":true,"conf":"baja"},"manual-de-vuelos-inesperados-sandra-leal-2026":{"cat":"pendiente","inf":true,"conf":"baja"}};
+EVENTS.forEach(e=>{const c=CLASIF_AUTO[e.id]; if(c){e.cat=c.cat;e.catInf=c.inf;e.catConf=c.conf;if(c.tec)e.tec=c.tec}});
+/* ===== FIN CLASIFICACIÓN AUTOMÁTICA ===== */
 
 /* ============ FERIAS Y FESTIVALES (páginas propias, #/feria/<id>) ============
  * Solo datos con fuente. Lo que no se encontró queda como "pendiente". Fotos: de los organizadores o de medios, con crédito; se retiran si lo piden. */
@@ -5821,6 +6095,7 @@ const COMUNIDAD=[
   {id:'ig-parquearboledamx-df8cgtrnqav',ev:'teje-por-la-monarca-2026',tipo:'reel',red:'instagram',creador:'@parquearboledamx',user:'parquearboledamx',url:'https://www.instagram.com/reel/Df8cgtrNQav/',texto:'Parque Arboleda presenta la pieza colectiva de crochet hecha con @lanadesastre y @battus.publicaciones para celebrar la migración de la mariposa Monarca; organizada con @famamonterrey y expuesta en el pasillo del Mezzanine de OUM.',fecha:'2026-11-20',permiso:'enlace',socio:true},
   {id:'fb-milenio-a-mi-tiempo',ev:'a-mi-tiempo-wayo-torres-2026',tipo:'foto',red:'facebook',creador:'Milenio Monterrey',user:null,url:'https://www.facebook.com/share/p/1FahuWa7qq/',texto:'Milenio Monterrey reporta la primera exposición individual de Wayo Torres en Querencia Galería, con 44 obras abstractas y esculturas.',fecha:'2026-11-21',permiso:'enlace'},
   {id:'fb-gobsn-delirio',ev:'delirio-diario-2026',tipo:'foto',red:'facebook',creador:'Gobierno de San Nicolás de los Garza',user:null,url:'https://www.facebook.com/photo/?fbid=1459371753041172&set=a.296117122699980',texto:'El Gobierno de San Nicolás invita a la exposición «Delirio» de Diario, el 2 de diciembre a las 7:30 p. m. en el Centro Cultural Manuel L. Barragán.',fecha:'2026-11-23',permiso:'enlace',socio:true},
+  {id:'ig-dario-delirio-reel',ev:'delirio-diario-2026',tipo:'reel',red:'instagram',creador:'Darío Diario',user:'dario.diario',url:'https://www.instagram.com/p/DgGLt2Uv3MA/',texto:'Darío invita a su exposición el miércoles 2 de diciembre en San Nicolás de los Garza y va subiendo pequeñas muestras de lo que expondrá.',texto_en:'Darío invites everyone to his exhibition on Wednesday, December 2, in San Nicolás de los Garza, and is sharing small previews of the work.',fecha:'2026-11-23',permiso:'enlace'},
   {id:'ig-wayo.torresart-dfpoqjaxrpc',ev:'a-mi-tiempo-wayo-torres-2026',tipo:'reel',red:'instagram',creador:'@wayo.torresart',user:'wayo.torresart',url:'https://www.instagram.com/reel/DfpoQjaxrpC/',texto:'Reel de Wayo Torres sobre la inauguración de «A mi tiempo» y una pieza sobre la familia.',fecha:'2026-11-12',permiso:'enlace'},
   {id:'ig-wayo.torresart-dfnsapqpo-u',ev:'a-mi-tiempo-wayo-torres-2026',tipo:'reel',red:'instagram',creador:'@wayo.torresart',user:'wayo.torresart',url:'https://www.instagram.com/reel/DfnsApqPO-u/',texto:'Reel de Wayo Torres el día de la inauguración (11:11) con agradecimiento a Querencia Galería (#ahorametocaami).',fecha:'2026-11-11',permiso:'enlace'},
   {id:'ig-wayo.torresart-dfn-p6jjyy5',ev:'a-mi-tiempo-wayo-torres-2026',tipo:'reel',red:'instagram',creador:'@wayo.torresart',user:'wayo.torresart',url:'https://www.instagram.com/reel/Dfn-p6Jjyy5/',texto:'Reel de Wayo Torres con pie «11.11» (fecha de inauguración); relación por confirmar.',fecha:'2026-11-12',permiso:'enlace'},
@@ -6044,7 +6319,7 @@ es:{
  zone_artists:'Artistas de CUCO ARTS en esta zona', zone_no_artists:'Aún sin artistas de la tienda registrados en esta zona.', support:'Apóyalos en la tienda',
  zone_no_places:'Aún no hemos cargado espacios en esta zona. ¿Conoces alguno?', tell_us:'Cuéntanos', see_events:'Ver eventos de esta zona ↓', event_one:'evento', event_many:'eventos',
  ev_h:'Eventos', ev_h_zone:'Eventos en {0}', filters:'Filtros', f_when:'Cuándo', f_cat:'Categoría', f_all:'Todos', f_all_f:'Todas', f_today:'Hoy', f_tomorrow:'Mañana', f_week:'Esta semana', f_curso:'En curso', f_month:'Este mes', f_mes_h:'Mes', f_archive:'Archivo', g_archive:'Archivo: lo que ya pasó', place_video:'Video de este espacio', send_err:'No pudimos enviarlo ahora. Revisa tu conexión e inténtalo de nuevo.', dup_err:'Ya registraste tu experiencia en este evento o lugar. ¡Gracias!', rec_dup:'Esta recomendación ya fue enviada. ¡Gracias!', sending:'Enviando…', rec_consent:'Acepto que CUCO ARTS guarde mi recomendación y, después de revisarla, la publique con mi alias.', cuco_tag:'Un evento de CUCO ARTS', soon_h:'Muy pronto', soon_p:'Estamos preparando los check-ins, las calificaciones y las recomendaciones de la comunidad. Mientras tanto, mira qué hay y planea tu visita.', suggest_mail:'Sugerir una edición', suggest_subj:'Sugerencia para /mty', play:'Reproducir video', watch_yt:'Ver en YouTube ↗', photo_maps:'Foto: perfil de Google Maps (por sus colaboradores)', ex_month_h:'O elige un mes', f_year:'Año', f_zone:'Zona: {0}', remove_filter:'Quitar filtro',
- g_today:'Hoy', g_tomorrow:'Mañana', g_week:'Esta semana', g_curso:'En curso ahora', g_month:'Este mes', g_year:'Más adelante', none_filter:'No hay eventos con estos filtros.', free:'Entrada libre', prox_h:'Próximas inauguraciones', prox_all:'Ver todas', prox_d1:'Mañana', prox_dn:'En {0} días', fer_cur:'En curso', fer_past1:'1 edición pasada', fer_pastn:'{0} ediciones pasadas', cur_h:'En curso ahora',
+ g_today:'Hoy', g_tomorrow:'Mañana', g_week:'Esta semana', g_curso:'En curso ahora', g_month:'Este mes', g_year:'Más adelante', none_filter:'No hay eventos con estos filtros.', free:'Entrada libre', prox_h:'Próximas inauguraciones', prox_all:'Ver todas', prox_see:'Ver', evt_nav:'Secciones del evento', evt_top:'Evento', evt_desc:'Descripción', evt_where:'Dónde', evt_pub:'Publicaciones', evt_eval:'Evaluaciones', evt_tec:'Técnica', evt_disc:'Disciplina', evt_inf:'(inferida del cartel)', evt_inf_low:'(por confirmar: poca evidencia en la fuente)', tipo_i:'Individual', tipo_c:'Colectiva', prox_prev:'Anteriores', prox_next:'Siguientes', prox_d1:'Mañana', prox_dn:'En {0} días', fer_cur:'En curso', fer_past1:'1 edición pasada', fer_pastn:'{0} ediciones pasadas', cur_h:'En curso ahora',
  b_hoy:'HOY', b_manana:'Mañana', b_semana:'Esta semana', b_mes:'Este mes', b_ano:'Este año', b_mas:'Más adelante', b_curso:'En curso', b_archivo:'Archivo',
  back:'Volver', share:'Compartir', share_copy:'Copiar enlace', copied:'¡Copiado!', share_more:'Más…', share_note:'El enlace funcionará cuando /mty esté publicado.', share_thanks:'Cuéntale a alguien',
  cal_add:'Agregar a Google Calendar', directions:'Cómo llegar', src_post:'Ver publicación original ↗', src_art:'Leer la reseña ↗', src_org:'Instagram del organizador ↗',
@@ -6056,7 +6331,7 @@ es:{
  checkin:'Check in ✱', checkin_opens:'El check-in se abre cuando empieza el evento ({0}).',
  co_photos:'fotos', co_post:'publicación', co_posts:'publicaciones', co_tagged:'Etiquetados:', co_posted_on:'Publicado en {0}', co_part_more:'Cuentas tomadas de la publicación del evento.', co_gal_open:'Ver galería ({0} fotos)', co_h:'La comunidad lo vivió', co_sub:'Fotos, reels y videos de quienes estuvieron ahí: cada pieza con su creador, la red donde la subió y el enlace a la publicación original. Es el registro de lo que hacemos como ciudad.', co_creator:'creador', co_creators:'creadores', co_piece:'pieza', co_pieces:'piezas', co_event:'evento', co_events:'eventos', co_place:'lugar', co_places:'lugares', co_zone:'zona', co_zones:'zonas', co_tipo_foto:'Foto', co_tipo_reel:'Reel', co_tipo_video:'Video', co_tipo_carrusel:'Carrusel', co_tipo_historia:'Historia', co_tipo_post:'Publicación', co_view_on:'Ver en {0} ↗', co_note:'Cada pieza es de su autor y se muestra con crédito y enlace al original.', co_takedown:'¿Quieres que la quitemos?', co_more:'Mandar más contenido', co_empty_h:'Nadie ha subido contenido de este evento… todavía', co_empty_p:'Si estuviste ahí, mándanos la liga de tu publicación o tus archivos. Aparecerás aquí con tu nombre y la red donde lo publicaste.', co_ask_btn:'Mandar mi contenido', co_pl_h:'La comunidad en este lugar', co_pl_sub:'Lo que la gente ha creado en este espacio, a partir de los eventos que han pasado por aquí.', co_pl_evs:'Eventos con contenido', co_pl_empty_h:'Este lugar aún no tiene contenido de la comunidad', co_pl_empty_p:'Si hiciste fotos, un reel o un video aquí, mándanoslo: tu pieza queda en el registro del lugar y del evento, con tu crédito.', co_cr:'Creador', co_cr_sub:'Lo que {0} ha creado y compartido sobre el arte de Monterrey. Su registro en la ciudad.', co_year:'Registro {0}',
  sh_tab_agenda:'Agenda', sh_tab_hoy:'Hoy', sh_tab_semana:'Esta semana', sh_tab_buscar:'Un evento', sh_tab_lunes:'Lunes: en curso', sh_tab_lunesc:'Lunes: comunidad', sh_title_lunes:'Resumen del lunes', sh_title_lunesc:'La comunidad de la semana', sh_tab_lunesx:'Lunes: participa', sh_tab_lunesu:'Lunes: novedades', sh_title_lunesu:'Novedades de la semana', sh_tab_lunesv:'Lunes: leer puntos', sh_title_lunesv:'Cómo leer los puntos', sh_title_lunesx:'Invita a participar', sh_tab_lunesm:'Lunes: mes', sh_title_lunesm:'RIPPLE del mes', sh_tab_lunesj:'Lunes: cómo jugar', sh_title_lunesj:'Cómo se juega', sh_title_hoy:'Comparte lo de hoy', sh_title_semana:'Comparte la semana', sh_title_buscar:'Comparte un evento', sh_find_ph:'Busca un evento, artista o lugar', sh_find_special:'Ferias y eventos especiales', sh_find_next:'Próximos eventos', sh_find_none:'No encontramos eventos con eso. Prueba con otro nombre o lugar.', sh_copy_text:'📝 Copiar texto', sh_text_copied:'Texto copiado: pégalo en tu publicación o chat.',
- story_ig:'Historia de Instagram', story_title:'Compártelo en tu historia', story_title_agenda:'Comparte la agenda', qr_btn:'▦ QR para impresos', qr_color:'Color del marco', qr_cn:['Amarillo','Lima','Celeste','Menta','Naranja','Azul','Violeta','Gris'], qr_title:'Código QR para impresos', qr_camp:'Nombre de la campaña', qr_camp_ph:'ej. cartel expo noviembre', qr_hint:'Cada escaneo se registra en Google Analytics como campaña con ese nombre (fuente “qr”, medio “print”). Usa un nombre distinto para cada impreso.', qr_size:'Para imprimir: mínimo 2.5 cm por lado y deja el margen blanco alrededor.', qr_dl:'⬇ PNG sin marco (alta calidad)', qr_dlf:'⬇ PNG con marco CUCO ARTS', qr_copy:'🔗 Copiar liga con medición', qr_copied:'Liga copiada.', qr_saved:'Imagen guardada.', qr_scan_agenda:'ESCANEA · AGENDA VIVA DE ARTES VISUALES', qr_scan_event:'ESCANEA PARA VER EL EVENTO', ag_btn:'📲 Compartir', ag_shuffle:'🔀 Otro diseño', ag_invite_h:'Invita a tu comunidad', ag_invite_p:'Si eres artista, organizas o vas a ir: comparte la agenda, lo de hoy, lo de la semana o un evento en tu historia. Las ferias y los eventos especiales salen destacados.', story_share:'📲 Compartir', st_share_s:'Compartir', mt_h:'Explora el arte por barrio', mt_s:'{0} eventos hoy en {1} zonas · toca el mapa', mt_s0:'{0} zonas culturales · toca y descubre', mt_go:'Abrir mapa', st_back_img:'Volver', st_prev:'Atrás', st_next:'Siguiente', st_step:'Paso', st_info:'Info', qr_dl_s:'Sin marco', qr_dlf_s:'Con marco', qr_copy_s:'Liga', st_dl_s:'Guardar', st_copy_s:'Liga', st_text_s:'Texto', st_shuffle_s:'Otro', st_qr_s:'QR', st_how_s:'📖 Paso a paso', st_how_back_s:'🖼️ Volver a la imagen', st_zoom:'Ver a detalle', st_zoom_hint:'Toca la imagen para verla a detalle', st_back:'Volver', st_zoom_in:'Acercar', st_zoom_out:'Alejar', st_zoom_reset:'Tamaño completo', st_done:'¡Listo!', story_dl:'⬇ Descargar', story_copy:'🔗 Copiar liga', story_how:'📖 ¿Cómo la comparto? Paso a paso', story_how_back:'🖼️ Volver a la imagen', sg_h:'Compártela en 5 pasos', sg_s1_h:'Mándala a Instagram', sg_s1_m:'Toca <b>COMPARTIR</b> y elige <b>Instagram › Tu historia</b>. ¿No aparece? Toca <b>DESCARGAR</b>, abre Instagram, desliza a la derecha y elige la imagen de tu galería.', sg_s1_d:'Desde la computadora: toca <b>DESCARGAR</b> y pásala a tu celular (AirDrop, WhatsApp o correo); luego ábrela en Instagram.', sg_s2_h:'Pon el enlace al evento', sg_s2_m:'Toca el sticker de la carita y elige <b>ENLACE</b>. Pega la liga (ya quedó copiada; si no, toca <b>COPIAR LIGA</b>) y acomódalo en el recuadro punteado. Así quien la vea llega directo a este evento.', sg_s3_h:'Agrega música', sg_s3_m:'Sticker de la carita › <b>MÚSICA</b>. Busca una canción y elige el fragmento que quieras.', sg_s4_h:'Etiquétanos', sg_s4_m:'Sticker <b>@MENCIÓN</b> › <b>@cucoarts</b>. Así la vemos y la compartimos.', sg_s5_h:'Publica', sg_s5_m:'Toca <b>Tu historia</b> y listo. El recuadro punteado de la vista previa no sale en la imagen.', sg_tip:'Tip: pon primero el enlace y luego la música y la mención, para que no se encimen.', sg_ig_link:'ENLACE', sg_ig_music:'MÚSICA', sg_ig_mention:'@MENCIÓN', story_sticker:'Aquí va tu sticker de enlace', story_hint:'Sube la imagen a tu historia de Instagram y agrega el sticker de enlace en el recuadro punteado (no sale en la imagen): la liga ya quedó copiada, solo pégala. Así quien la vea llegará directo a este evento en cucoarts.com/mty.', story_copied:'Liga copiada ✓', story_saved:'Imagen guardada ✓ (la liga también está copiada)', story_err:'No se pudo armar la imagen.', like_do:'Dale like a este espacio', like_thanks_h:'¡Gracias por tu like!', like_ok:'Seguir explorando', like_done:'Ya le diste like', like_lead:'Con tu like difundes la cultura local.', like_thanks:'¡Gracias! Tu like ya cuenta.', like_err:'No se pudo guardar. Intenta de nuevo.', like_limit:'Hay muchos likes desde esta red. Intenta más tarde.', pl_auto:'En CUCO ARTS hemos registrado aquí:', pl_about:'Sobre este espacio', pl_nodesc:'Todavía estamos documentando este espacio.', pl_desc_src:'Descripción basada en', srch_ph:'Busca un evento, lugar o artista', srch_hint:'Prueba con: Maser, FAMA, Arde Arte, fotografía…', srch_btn:'Buscar', srch_clear:'Borrar búsqueda', srch_ev:'Eventos', srch_pl:'Lugares', srch_ar:'Artistas', srch_fe:'Ferias y festivales', srch_zo:'Zonas', srch_none:'No encontramos nada para “{0}”.', srch_none_p:'Revisa la ortografía, prueba con una sola palabra, o cuéntanos qué buscabas.', srch_tell:'Cuéntanos qué buscabas', srch_ig:'Instagram ↗', srch_n_ev:'{0} en la agenda', srch_more:'Hay más resultados: afina la búsqueda.', f_open:'Abierto hoy', hero_open_more:'Además, hay {0} exposiciones o programas abiertos ahora.', hero_open_btn:'Ver todo lo abierto hoy', f_clear_all:'Quitar filtros', f_clear_zone:'Ver todas las zonas', none_zone:'Todavía no hay eventos cargados en esta zona con estos filtros.', f_today2:'Hoy', f_week2:'Esta semana', f_nextweek:'Próxima semana', f_month_btn:'Mes', f_all2:'Todo', where_h:'Dónde', map_btn:'Mapa', ctrl_h:'Buscar por fecha y zona', f_cat_btn:'Categoría', hint_abierto:'Lo que empieza hoy y lo que sigue abierto.', hint_sem:'Lo que empieza en los próximos 7 días.', hint_sem2:'Lo que empieza dentro de 8 a 14 días.', hint_todos:'Todo lo vigente: hoy, lo que sigue abierto y lo que viene.', hint_archivo:'Eventos que ya terminaron.', hint_mes:'Lo que está activo en {0}.', more_n:'Ver {0} más', less_ev:'Ver menos', vis_short:'Elige tus intereses y te decimos a dónde ir', com_short:'Recomienda artistas y cuenta tu experiencia', bar_search:'Buscar', bar_date:'Fecha', bar_zone:'Zona', bar_art:'Arte', bar_map:'Mapa', pop_close:'Cerrar', pop_done:'Listo', pop_clear:'Limpiar', pop_srch_h:'Buscar', pop_when_h:'¿Cuándo?', pop_where_h:'¿En qué zona? (puedes elegir varias)', pop_cat_h:'¿Qué tipo de arte? (puedes elegir varios)', pop_month_h:'Por mes', where_all:'Todas las zonas', pop_map:'Ver en el mapa', act_h:'Filtros activos', act_remove:'Quitar este filtro', clear_all:'Limpiar todo', zone_art_h:'Nuestros artistas en esta zona', view_work:'Ver su colección en la tienda', view_coll:'Ver colección', zart_alt:'Detalle de una obra de {0}', zone_spaces_h:'Espacios ({0})', n_zones:'zonas', n_arts:'tipos', multi_hint:'Puedes elegir varias', view_h:'Vista', view_grid:'Cuadrícula', view_list:'Lista', skip:'Ir al contenido', fer_home_h:'Ferias, festivales y movimientos', fer_home_sub:'Programas que reúnen varias exposiciones y sedes. Entra a cada uno para ver todo lo que pasa y dónde.', fer_home_go:'Ver programa', place_org_h:'Lo que organiza este espacio en otras sedes', place_none_h:'Aún no hemos cargado eventos de este espacio.', place_none_p:'Si sabes de una exposición o actividad aquí, cuéntanosla y la publicamos con crédito.', place_tell:'Contar un evento de este espacio', place_ig_first:'Mientras tanto, mira lo que publican en Instagram', fer_art_h:'Artistas participantes', fer_art_sub:'Cuentas de Instagram tomadas de las publicaciones “Conoce a…” de la propia feria. Toca un nombre para ver su perfil.', fer_art_more:'Ver todos los artistas y ediciones anteriores en la página de la feria', nav_start:'Inicio', nav_start_t:'Volver al principio de /mty', to_top:'Subir', pc_open:'Abrir la página del espacio', pc_events:'Ver eventos', pc_events_hide:'Ocultar eventos', pc_no_events:'Aún no hay eventos cargados en este espacio.', map_all:'Todo', fer_banner:'Esto es parte de {0}', fer_banner_main:'Ver la página de {0}', fer_banner_sub:'Qué es, sedes, programa y ediciones pasadas', husky_banner:'Ver la exposición completa en /husky', husky_banner_sub:'La colaboración de CUCO ARTS con HUSKY Coffee Shop →', sedes_h:'Sedes', sedes_n:'{0} sedes', fer_multi:'Esta feria tiene sedes en {0} zonas culturales. Toca una zona para ver todo lo que pasa ahí, o un lugar para ver su ficha.', fer_one:'Esta feria se vive en la zona {0}.', fer_otras:'Otras sedes que menciona el organizador (todavía sin ficha ni zona en nuestro catálogo)', cc_h:'Contenido de la comunidad', cc_sub:'Fotos, videos y publicaciones, siempre con su crédito.', cc_ask_h:'¿Tienes contenido de esto?', cc_ask_t:'Mándalo a hello@cucoarts.com (una liga o tus archivos) y lo publicamos aquí con tu crédito.', cc_ask_btn:'Mandar contenido', cc_year:'Edición {0}', cc_view_ig:'Ver en Instagram ↗', cc_view_yt:'Ver en YouTube ↗', fer_tag:'Feria', fer_view:'Ver la página de la feria', fer_part:'Parte de {0}', photo_takedown:'¿Eres titular y prefieres retirarla? Escríbenos', ph_what:'Sobre el lugar', ph_line:'Línea del tiempo', ph_src:'Fuentes', fer_what:'Qué es', fer_facts:'Datos clave', fer_curio:'Para saber', fer_where:'Dónde se vive', fer_where_sub:'Zonas culturales y lugares de esta feria en nuestro catálogo.', fer_prog:'Programa en nuestro calendario', fer_prog_sub:'Lo que ya tenemos de esta feria. La agenda completa es la del organizador.', fer_visual:'Artes visuales mencionadas', fer_past:'Ediciones pasadas', fer_official:'Agenda oficial ↗', fer_site:'Sitio oficial ↗', fer_ics:'Descargar calendario (.ics)', fer_print:'Imprimir o guardar PDF', fer_team:'Quién la organiza', fer_src:'Fuente', fer_photo_note:'Fotos con crédito de quienes las hicieron o publicaron. Si prefieres que alguna se retire, escríbenos a hello@cucoarts.com.', fer_all:'Ferias, festivales y movimientos', hype_ask:'🙋 ¿Vas a ir?', hype_go:'🙋 ¡Sí, voy!', hype_done:'🎉 ¡Ya vas!', hype_thanks:'¡Listo! Nos vemos ahí.', hype_title:'¿Vas a ir?', hype_one:'persona va a ir', hype_many:'personas van a ir', hype_was_one:'persona iba a asistir', hype_was_many:'personas iban a asistir', hype_sub:'Toca una vez para avisar que vas. Cuando empiece el evento podrás calificarlo y contar cómo te fue.', hype_err:'No se pudo registrar. Intenta de nuevo.', hype_limit:'Hay muchos registros desde esta red. Intenta más tarde.', people_say:'Lo que dice la gente', no_comments:'Todavía no hay comentarios. Sé la primera persona en hacer check-in.',
+ story_ig:'Historia de Instagram', story_title:'Compártelo en tu historia', story_title_agenda:'Comparte la agenda', qr_btn:'▦ QR para impresos', qr_color:'Color del marco', qr_cn:['Amarillo','Lima','Celeste','Menta','Naranja','Azul','Violeta','Gris'], qr_title:'Código QR para impresos', qr_camp:'Nombre de la campaña', qr_camp_ph:'ej. cartel expo noviembre', qr_hint:'Cada escaneo se registra en Google Analytics como campaña con ese nombre (fuente “qr”, medio “print”). Usa un nombre distinto para cada impreso.', qr_size:'Para imprimir: mínimo 2.5 cm por lado y deja el margen blanco alrededor.', qr_dl:'⬇ PNG sin marco (alta calidad)', qr_dlf:'⬇ PNG con marco CUCO ARTS', qr_copy:'🔗 Copiar liga con medición', qr_copied:'Liga copiada.', qr_saved:'Imagen guardada.', qr_scan_agenda:'ESCANEA · AGENDA VIVA DE ARTES VISUALES', qr_scan_event:'ESCANEA PARA VER EL EVENTO', ag_btn:'📲 Compartir', ag_shuffle:'🔀 Otro diseño', ag_invite_h:'Invita a tu comunidad', ag_invite_p:'Si eres artista, organizas o vas a ir: comparte la agenda, lo de hoy, lo de la semana o un evento en tu historia. Las ferias y los eventos especiales salen destacados.', story_share:'📲 Compartir', st_share_s:'Compartir', mt_h:'Explora el arte por barrio', mt_s:'{0} eventos hoy en {1} zonas · toca el mapa', mt_s0:'{0} zonas culturales · toca y descubre', mt_go:'Abrir mapa', st_back_img:'Volver', st_prev:'Atrás', st_next:'Siguiente', st_step:'Paso', st_info:'Info', qr_dl_s:'Sin marco', qr_dlf_s:'Con marco', qr_copy_s:'Liga', st_dl_s:'Guardar', st_copy_s:'Liga', st_text_s:'Texto', st_shuffle_s:'Otro', st_qr_s:'QR', st_how_s:'📖 Paso a paso', st_how_back_s:'🖼️ Volver a la imagen', st_zoom:'Ver a detalle', st_zoom_hint:'Toca la imagen para verla a detalle', st_back:'Volver', st_zoom_in:'Acercar', st_zoom_out:'Alejar', st_zoom_reset:'Tamaño completo', st_done:'¡Listo!', story_dl:'⬇ Descargar', story_copy:'🔗 Copiar liga', story_how:'📖 ¿Cómo la comparto? Paso a paso', story_how_back:'🖼️ Volver a la imagen', sg_h:'Compártela en 5 pasos', sg_s1_h:'Mándala a Instagram', sg_s1_m:'Toca <b>COMPARTIR</b> y elige <b>Instagram › Tu historia</b>. ¿No aparece? Toca <b>DESCARGAR</b>, abre Instagram, desliza a la derecha y elige la imagen de tu galería.', sg_s1_d:'Desde la computadora: toca <b>DESCARGAR</b> y pásala a tu celular (AirDrop, WhatsApp o correo); luego ábrela en Instagram.', sg_s2_h:'Pon el enlace al evento', sg_s2_m:'Toca el sticker de la carita y elige <b>ENLACE</b>. Pega la liga (ya quedó copiada; si no, toca <b>COPIAR LIGA</b>) y acomódalo en el recuadro punteado. Así quien la vea llega directo a este evento.', sg_s3_h:'Agrega música', sg_s3_m:'Sticker de la carita › <b>MÚSICA</b>. Busca una canción y elige el fragmento que quieras.', sg_s4_h:'Etiquétanos', sg_s4_m:'Sticker <b>@MENCIÓN</b> › <b>@cucoarts</b>. Así la vemos y la compartimos.', sg_s5_h:'Publica', sg_s5_m:'Toca <b>Tu historia</b> y listo. El recuadro punteado de la vista previa no sale en la imagen.', sg_tip:'Tip: pon primero el enlace y luego la música y la mención, para que no se encimen.', sg_ig_link:'ENLACE', sg_ig_music:'MÚSICA', sg_ig_mention:'@MENCIÓN', story_sticker:'Aquí va tu sticker de enlace', story_hint:'Sube la imagen a tu historia de Instagram y agrega el sticker de enlace en el recuadro punteado (no sale en la imagen): la liga ya quedó copiada, solo pégala. Así quien la vea llegará directo a este evento en cucoarts.com/mty.', story_copied:'Liga copiada ✓', story_saved:'Imagen guardada ✓ (la liga también está copiada)', story_err:'No se pudo armar la imagen.', like_do:'Dale like a este espacio', like_thanks_h:'¡Gracias por tu like!', like_ok:'Seguir explorando', like_done:'Ya le diste like', like_lead:'Con tu like difundes la cultura local.', like_thanks:'¡Gracias! Tu like ya cuenta.', like_err:'No se pudo guardar. Intenta de nuevo.', like_limit:'Hay muchos likes desde esta red. Intenta más tarde.', pl_auto:'En CUCO ARTS hemos registrado aquí:', pl_about:'Sobre este espacio', pl_nodesc:'Todavía estamos documentando este espacio.', pl_desc_src:'Descripción basada en', srch_ph:'Busca un evento, lugar o artista', srch_hint:'Prueba con: Maser, FAMA, Arde Arte, fotografía…', srch_btn:'Buscar', srch_clear:'Borrar búsqueda', srch_ev:'Eventos', srch_pl:'Lugares', srch_ar:'Artistas', srch_fe:'Ferias y festivales', srch_zo:'Zonas', srch_none:'No encontramos nada para “{0}”.', srch_none_p:'Revisa la ortografía, prueba con una sola palabra, o cuéntanos qué buscabas.', srch_tell:'Cuéntanos qué buscabas', srch_ig:'Instagram ↗', srch_n_ev:'{0} en la agenda', srch_more:'Hay más resultados: afina la búsqueda.', f_open:'Abierto hoy', hero_open_more:'Además, hay {0} exposiciones o programas abiertos ahora.', hero_open_btn:'Ver todo lo abierto hoy', f_clear_all:'Quitar filtros', f_clear_zone:'Ver todas las zonas', none_zone:'Todavía no hay eventos cargados en esta zona con estos filtros.', f_today2:'Hoy', f_week2:'Esta semana', f_nextweek:'Próxima semana', f_month_btn:'Mes', f_all2:'Todo', where_h:'Dónde', map_btn:'Mapa', ctrl_h:'Buscar por fecha y zona', f_cat_btn:'Categoría', hint_abierto:'Lo que empieza hoy y lo que sigue abierto.', hint_sem:'Lo que empieza en los próximos 7 días.', hint_sem2:'Lo que empieza dentro de 8 a 14 días.', hint_todos:'Todo lo vigente: hoy, lo que sigue abierto y lo que viene.', hint_archivo:'Eventos que ya terminaron.', hint_mes:'Lo que está activo en {0}.', more_n:'Ver {0} más', less_ev:'Ver menos', vis_short:'Elige tus intereses y te decimos a dónde ir', com_short:'Recomienda artistas y cuenta tu experiencia', bar_search:'Buscar', bar_date:'Fecha', bar_zone:'Zona', bar_art:'Arte', bar_map:'Mapa', pop_close:'Cerrar', pop_done:'Listo', pop_clear:'Limpiar', pop_srch_h:'Buscar', pop_when_h:'¿Cuándo?', pop_where_h:'¿En qué zona? (puedes elegir varias)', pop_cat_h:'¿Qué tipo de arte? (puedes elegir varios)', pop_month_h:'Por mes', where_all:'Todas las zonas', pop_map:'Ver en el mapa', act_h:'Filtros activos', act_remove:'Quitar este filtro', clear_all:'Limpiar todo', zone_art_h:'Nuestros artistas en esta zona', view_work:'Ver su colección en la tienda', view_coll:'Ver colección', zart_alt:'Detalle de una obra de {0}', zone_spaces_h:'Espacios ({0})', n_zones:'zonas', n_arts:'tipos', multi_hint:'Puedes elegir varias', view_h:'Vista', view_grid:'Cuadrícula', view_list:'Lista', skip:'Ir al contenido', fer_home_h:'Ferias, festivales y movimientos', fer_home_sub:'Programas que reúnen varias exposiciones y sedes. Entra a cada uno para ver todo lo que pasa y dónde.', fer_home_go:'Ver programa', place_org_h:'Lo que organiza este espacio en otras sedes', place_none_h:'Aún no hemos cargado eventos de este espacio.', place_none_p:'Si sabes de una exposición o actividad aquí, cuéntanosla y la publicamos con crédito.', place_tell:'Contar un evento de este espacio', place_ig_first:'Mientras tanto, mira lo que publican en Instagram', fer_art_h:'Artistas participantes', fer_art_sub:'Cuentas de Instagram tomadas de las publicaciones “Conoce a…” de la propia feria. Toca un nombre para ver su perfil.', fer_art_more:'Ver todos los artistas y ediciones anteriores en la página de la feria', nav_start:'Inicio', nav_start_t:'Volver al principio de /mty', to_top:'Subir', pc_open:'Abrir la página del espacio', pc_events:'Ver eventos', pc_events_hide:'Ocultar eventos', pc_no_events:'Aún no hay eventos cargados en este espacio.', map_all:'Todo', fer_banner:'Esto es parte de {0}', fer_banner_main:'Ver la página de {0}', fer_banner_sub:'Qué es, sedes, programa y ediciones pasadas', husky_banner:'Ver la exposición completa en /husky', husky_banner_sub:'La colaboración de CUCO ARTS con HUSKY Coffee Shop →', sedes_h:'Sedes', sedes_n:'{0} sedes', fer_multi:'Esta feria tiene sedes en {0} zonas culturales. Toca una zona para ver todo lo que pasa ahí, o un lugar para ver su ficha.', fer_one:'Esta feria se vive en la zona {0}.', fer_otras:'Otras sedes que menciona el organizador (todavía sin ficha ni zona en nuestro catálogo)', cc_h:'Contenido de la comunidad', cc_sub:'Fotos, videos y publicaciones, siempre con su crédito.', cc_ask_h:'¿Tienes contenido de esto?', cc_ask_t:'Mándalo a hello@cucoarts.com (una liga o tus archivos) y lo publicamos aquí con tu crédito.', cc_ask_btn:'Mandar contenido', cc_year:'Edición {0}', cc_view_ig:'Ver en Instagram ↗', cc_view_yt:'Ver en YouTube ↗', fer_tag:'Feria', fer_view:'Ver la página de la feria', fer_part:'Parte de {0}', photo_takedown:'¿Eres titular y prefieres retirarla? Escríbenos', ph_what:'Sobre el lugar', ph_line:'Línea del tiempo', ph_src:'Fuentes', fer_what:'Qué es', fer_facts:'Datos clave', fer_curio:'Para saber', fer_where:'Dónde se vive', fer_where_sub:'Zonas culturales y lugares de esta feria en nuestro catálogo.', fer_prog:'Programa en nuestro calendario', fer_prog_sub:'Lo que ya tenemos de esta feria. La agenda completa es la del organizador.', fer_visual:'Artes visuales mencionadas', fer_past:'Ediciones pasadas', fer_official:'Agenda oficial ↗', fer_site:'Sitio oficial ↗', fer_ics:'Descargar calendario (.ics)', fer_print:'Imprimir o guardar PDF', fer_team:'Quién la organiza', fer_src:'Fuente', fer_photo_note:'Fotos con crédito de quienes las hicieron o publicaron. Si prefieres que alguna se retire, escríbenos a hello@cucoarts.com.', fer_all:'Ferias, festivales y movimientos', hype_ask:'¿Vas a ir?', hype_go:'🙋 ¡Sí, voy!', hype_done:'🎉 ¡Ya vas!', hype_thanks:'¡Listo! Nos vemos ahí.', hype_title:'¿Vas a ir?', hype_one:'persona va a ir', hype_many:'personas van a ir', hype_was_one:'persona iba a asistir', hype_was_many:'personas iban a asistir', hype_sub:'Toca una vez para avisar que vas. Cuando empiece el evento podrás calificarlo y contar cómo te fue.', hype_err:'No se pudo registrar. Intenta de nuevo.', hype_limit:'Hay muchos registros desde esta red. Intenta más tarde.', people_say:'Lo que dice la gente', no_comments:'Todavía no hay comentarios. Sé la primera persona en hacer check-in.',
  visitor:'Visitante', see_post:'Ver su publicación ↗', initial:'inicial', ci_one:'check-in', ci_many:'check-ins', rec_one:'recomendación', rec_many:'recomendaciones',
  place_events:'Eventos en este espacio', place_events_sub:'Ordenados por fecha, con lo más cercano primero.', none_place_events:'Aún no hemos cargado eventos de este espacio.',
  place_data:'Datos del espacio', phone:'Teléfono', website:'Sitio web', instagram:'Instagram', zone:'Zona', addr_source:'Fuente de la dirección', santiago_note:'* Santiago, N.L. está incluido dentro de la zona Sur.', pin_note:'El pin del mapa es aproximado.',
@@ -6093,7 +6368,7 @@ en:{
  zone_artists:'CUCO ARTS artists in this zone', zone_no_artists:'No store artists registered in this zone yet.', support:'Support them in the store',
  zone_no_places:"We haven't loaded places in this zone yet. Know one?", tell_us:'Tell us', see_events:'See events in this zone ↓', event_one:'event', event_many:'events',
  ev_h:'Events', ev_h_zone:'Events in {0}', filters:'Filters', f_when:'When', f_cat:'Category', f_all:'All', f_all_f:'All', f_today:'Today', f_tomorrow:'Tomorrow', f_week:'This week', f_curso:'Ongoing', f_month:'This month', f_mes_h:'Month', f_archive:'Archive', g_archive:'Archive: what already happened', place_video:'Video from this space', send_err:"We couldn't send it right now. Check your connection and try again.", dup_err:'You already shared your experience for this event or place. Thank you!', rec_dup:'This recommendation was already sent. Thank you!', sending:'Sending…', rec_consent:'I agree that CUCO ARTS stores my recommendation and, after reviewing it, publishes it with my nickname.', cuco_tag:'A CUCO ARTS event', soon_h:'Coming soon', soon_p:'We are preparing community check-ins, ratings and recommendations. In the meantime, see what is on and plan your visit.', suggest_mail:'Suggest an edit', suggest_subj:'Suggestion for /mty', play:'Play video', watch_yt:'Watch on YouTube ↗', photo_maps:'Photo: Google Maps listing (by its contributors)', ex_month_h:'Or pick a month', f_year:'Year', f_zone:'Zone: {0}', remove_filter:'Remove filter',
- g_today:'Today', g_tomorrow:'Tomorrow', g_week:'This week', g_curso:'Ongoing now', g_month:'This month', g_year:'Later on', none_filter:'No events match these filters.', free:'Free entry', prox_h:'Coming up', prox_all:'See all', prox_d1:'Tomorrow', prox_dn:'In {0} days', fer_cur:'On now', fer_past1:'1 past edition', fer_pastn:'{0} past editions', cur_h:'On now',
+ g_today:'Today', g_tomorrow:'Tomorrow', g_week:'This week', g_curso:'Ongoing now', g_month:'This month', g_year:'Later on', none_filter:'No events match these filters.', free:'Free entry', prox_h:'Coming up', prox_all:'See all', prox_see:'View', evt_nav:'Event sections', evt_top:'Event', evt_desc:'About', evt_where:'Where', evt_pub:'Posts', evt_eval:'Reviews', evt_tec:'Technique', evt_disc:'Discipline', evt_inf:'(inferred from the poster)', evt_inf_low:'(to be confirmed: little evidence in the source)', tipo_i:'Solo show', tipo_c:'Group show', prox_prev:'Previous', prox_next:'Next', prox_d1:'Tomorrow', prox_dn:'In {0} days', fer_cur:'On now', fer_past1:'1 past edition', fer_pastn:'{0} past editions', cur_h:'On now',
  b_hoy:'TODAY', b_manana:'Tomorrow', b_semana:'This week', b_mes:'This month', b_ano:'This year', b_mas:'Later on', b_curso:'Ongoing', b_archivo:'Archive',
  back:'Back', share:'Share', share_copy:'Copy link', copied:'Copied!', share_more:'More…', share_note:'The link will work once /mty is published.', share_thanks:'Tell someone',
  cal_add:'Add to Google Calendar', directions:'Get directions', src_post:'View original post ↗', src_art:'Read the review ↗', src_org:"Organizer's Instagram ↗",
@@ -6105,7 +6380,7 @@ en:{
  checkin:'Check in ✱', checkin_opens:'Check-in opens when the event starts ({0}).',
  co_photos:'photos', co_post:'post', co_posts:'posts', co_tagged:'Tagged:', co_posted_on:'Posted on {0}', co_part_more:'Accounts taken from the event’s post.', co_gal_open:'Open gallery ({0} photos)', co_h:'The community lived it', co_sub:'Photos, reels and videos from people who were there: each piece with its creator, the network where it was posted and a link to the original post. It is the record of what we make as a city.', co_creator:'creator', co_creators:'creators', co_piece:'piece', co_pieces:'pieces', co_event:'event', co_events:'events', co_place:'place', co_places:'places', co_zone:'zone', co_zones:'zones', co_tipo_foto:'Photo', co_tipo_reel:'Reel', co_tipo_video:'Video', co_tipo_carrusel:'Carousel', co_tipo_historia:'Story', co_tipo_post:'Post', co_view_on:'View on {0} ↗', co_note:'Each piece belongs to its author and is shown with credit and a link to the original.', co_takedown:'Want us to remove it?', co_more:'Send more content', co_empty_h:'Nobody has shared content from this event… yet', co_empty_p:'If you were there, send us the link to your post or your files. You will appear here with your name and the network where you posted it.', co_ask_btn:'Send my content', co_pl_h:'The community at this place', co_pl_sub:'What people have created at this space, from the events that have passed through.', co_pl_evs:'Events with content', co_pl_empty_h:'This place has no community content yet', co_pl_empty_p:'If you took photos, a reel or a video here, send it to us: your piece joins the record of the place and the event, with your credit.', co_cr:'Creator', co_cr_sub:'What {0} has created and shared about Monterrey art. Their record in the city.', co_year:'{0} record',
  sh_tab_agenda:'Agenda', sh_tab_hoy:'Today', sh_tab_semana:'This week', sh_tab_buscar:'One event', sh_tab_lunes:'Monday: on now', sh_tab_lunesc:'Monday: community', sh_title_lunes:'Monday recap', sh_title_lunesc:'The week’s community', sh_tab_lunesx:'Monday: join in', sh_tab_lunesu:'Monday: what’s new', sh_title_lunesu:'This week’s updates', sh_tab_lunesv:'Monday: read the points', sh_title_lunesv:'How to read the points', sh_title_lunesx:'Invite people to join', sh_tab_lunesm:'Monday: month', sh_title_lunesm:'RIPPLE this month', sh_tab_lunesj:'Monday: how to play', sh_title_lunesj:'How to play', sh_title_hoy:'Share today’s events', sh_title_semana:'Share this week', sh_title_buscar:'Share an event', sh_find_ph:'Search an event, artist or place', sh_find_special:'Fairs and special events', sh_find_next:'Upcoming events', sh_find_none:'No events match that. Try another name or place.', sh_copy_text:'📝 Copy text', sh_text_copied:'Text copied: paste it in your post or chat.',
- story_ig:'Instagram story', story_title:'Share it in your story', story_title_agenda:'Share the agenda', qr_btn:'▦ QR for print', qr_color:'Frame color', qr_cn:['Yellow','Lime','Sky blue','Mint','Orange','Blue','Violet','Grey'], qr_title:'QR code for print', qr_camp:'Campaign name', qr_camp_ph:'e.g. november expo poster', qr_hint:'Every scan is recorded in Google Analytics as a campaign with that name (source “qr”, medium “print”). Use a different name for each printed piece.', qr_size:'For printing: at least 2.5 cm per side and keep the white margin around it.', qr_dl:'⬇ PNG without frame (high quality)', qr_dlf:'⬇ PNG with CUCO ARTS frame', qr_copy:'🔗 Copy tracked link', qr_copied:'Link copied.', qr_saved:'Image saved.', qr_scan_agenda:'SCAN · LIVE VISUAL ARTS AGENDA', qr_scan_event:'SCAN TO SEE THE EVENT', ag_btn:'📲 Share', ag_shuffle:'🔀 Another design', ag_invite_h:'Invite your community', ag_invite_p:'Whether you are an artist, an organizer or going: share the agenda, today’s events, this week or one event in your story. Fairs and special events stand out.', story_share:'📲 Share', st_share_s:'Share', mt_h:'Explore art by neighborhood', mt_s:'{0} events today in {1} zones · tap the map', mt_s0:'{0} cultural zones · tap to discover', mt_go:'Open map', st_back_img:'Back', st_prev:'Previous', st_next:'Next', st_step:'Step', st_info:'Info', qr_dl_s:'No frame', qr_dlf_s:'Framed', qr_copy_s:'Link', st_dl_s:'Save', st_copy_s:'Link', st_text_s:'Text', st_shuffle_s:'Remix', st_qr_s:'QR', st_how_s:'📖 Step by step', st_how_back_s:'🖼️ Back to the image', st_zoom:'Zoom in', st_zoom_hint:'Tap the image to see it in detail', st_back:'Back', st_zoom_in:'Zoom in', st_zoom_out:'Zoom out', st_zoom_reset:'Full size', st_done:'Done!', story_dl:'⬇ Download', story_copy:'🔗 Copy link', story_how:'📖 How do I share it? Step by step', story_how_back:'🖼️ Back to the image', sg_h:'Share it in 5 steps', sg_s1_h:'Send it to Instagram', sg_s1_m:'Tap <b>SHARE</b> and choose <b>Instagram › Your story</b>. Not there? Tap <b>DOWNLOAD</b>, open Instagram, swipe right and pick the image from your gallery.', sg_s1_d:'From a computer: tap <b>DOWNLOAD</b> and send it to your phone (AirDrop, WhatsApp or email); then open it in Instagram.', sg_s2_h:'Add the link to the event', sg_s2_m:'Tap the face sticker and choose <b>LINK</b>. Paste the link (it is already copied; if not, tap <b>COPY LINK</b>) and place it in the dotted box. Whoever sees it lands directly on this event.', sg_s3_h:'Add music', sg_s3_m:'Face sticker › <b>MUSIC</b>. Search a song and pick the clip you want.', sg_s4_h:'Tag us', sg_s4_m:'Sticker <b>@MENTION</b> › <b>@cucoarts</b>. That way we see it and share it.', sg_s5_h:'Post', sg_s5_m:'Tap <b>Your story</b> and done. The dotted box in the preview does not appear in the image.', sg_tip:'Tip: add the link first, then the music and the mention, so they do not overlap.', sg_ig_link:'LINK', sg_ig_music:'MUSIC', sg_ig_mention:'@MENTION', story_sticker:'Your link sticker goes here', story_hint:'Upload the image to your Instagram story and add the link sticker in the dotted box (it does not appear in the image): the link is already copied, just paste it. Whoever sees it will land directly on this event at cucoarts.com/mty.', story_copied:'Link copied ✓', story_saved:'Image saved ✓ (the link is copied too)', story_err:'Could not build the image.', like_do:'Like this venue', like_thanks_h:'Thanks for your like!', like_ok:'Keep exploring', like_done:'You liked this', like_lead:'With your like you help spread local culture.', like_thanks:'Thank you! Your like counts.', like_err:'Could not save. Please try again.', like_limit:'Too many likes from this network. Try again later.', pl_auto:'At CUCO ARTS we have listed here:', pl_about:'About this venue', pl_nodesc:'We are still documenting this venue.', pl_desc_src:'Description based on', srch_ph:'Search an event, place or artist', srch_hint:'Try: Maser, FAMA, Arde Arte, photography…', srch_btn:'Search', srch_clear:'Clear search', srch_ev:'Events', srch_pl:'Places', srch_ar:'Artists', srch_fe:'Fairs and festivals', srch_zo:'Zones', srch_none:'We found nothing for “{0}”.', srch_none_p:'Check the spelling, try a single word, or tell us what you were looking for.', srch_tell:'Tell us what you were looking for', srch_ig:'Instagram ↗', srch_n_ev:'{0} in the agenda', srch_more:'There are more results: refine your search.', f_open:'Open today', hero_open_more:'Also, {0} exhibitions or programs are open right now.', hero_open_btn:'See everything open today', f_clear_all:'Clear filters', f_clear_zone:'See all zones', none_zone:'There are no events loaded in this zone with these filters yet.', f_today2:'Today', f_week2:'This week', f_nextweek:'Next week', f_month_btn:'Month', f_all2:'All', where_h:'Where', map_btn:'Map', ctrl_h:'Browse by date and zone', f_cat_btn:'Category', hint_abierto:'What starts today and what is still open.', hint_sem:'What starts in the next 7 days.', hint_sem2:'What starts in 8 to 14 days.', hint_todos:'Everything current: today, still open and upcoming.', hint_archivo:'Events that have ended.', hint_mes:'What is active in {0}.', more_n:'See {0} more', less_ev:'See less', vis_short:'Pick your interests and we show you where to go', com_short:'Recommend artists and share your experience', bar_search:'Search', bar_date:'Date', bar_zone:'Zone', bar_art:'Art', bar_map:'Map', pop_close:'Close', pop_done:'Done', pop_clear:'Clear', pop_srch_h:'Search', pop_when_h:'When?', pop_where_h:'Which zone? (pick several)', pop_cat_h:'What kind of art? (pick several)', pop_month_h:'By month', where_all:'All zones', pop_map:'See on the map', act_h:'Active filters', act_remove:'Remove this filter', clear_all:'Clear all', zone_art_h:'Our artists in this zone', view_work:'See their collection in the store', view_coll:'See collection', zart_alt:'Close-up of a work by {0}', zone_spaces_h:'Spaces ({0})', n_zones:'zones', n_arts:'kinds', multi_hint:'You can pick several', view_h:'View', view_grid:'Grid', view_list:'List', skip:'Skip to content', fer_home_h:'Fairs, festivals and movements', fer_home_sub:'Programs that bring together several exhibitions and venues. Open each one to see everything that happens and where.', fer_home_go:'See program', place_org_h:'What this space organizes at other venues', place_none_h:"We haven't loaded events for this space yet.", place_none_p:'If you know of an exhibition or activity here, tell us and we will publish it with credit.', place_tell:'Tell us about an event here', place_ig_first:'Meanwhile, see what they post on Instagram', fer_art_h:'Participating artists', fer_art_sub:'Instagram accounts taken from the fair’s own “Meet…” posts. Tap a name to see their profile.', fer_art_more:'See all artists and past editions on the fair page', nav_start:'Start', nav_start_t:'Back to the start of /mty', to_top:'Top', pc_open:'Open the venue page', pc_events:'See events', pc_events_hide:'Hide events', pc_no_events:'No events loaded for this venue yet.', map_all:'All', fer_banner:'This is part of {0}', fer_banner_main:'See the {0} page', fer_banner_sub:'What it is, venues, program and past editions', husky_banner:'See the full exhibition at /husky', husky_banner_sub:'CUCO ARTS’ collaboration with HUSKY Coffee Shop →', sedes_h:'Venues', sedes_n:'{0} venues', fer_multi:'This fair has venues in {0} cultural zones. Tap a zone to see everything happening there, or a place for its profile.', fer_one:'This fair takes place in the {0} zone.', fer_otras:'Other venues mentioned by the organizer (not yet profiled or assigned to a zone in our catalog)', cc_h:'Community content', cc_sub:'Photos, videos and posts, always credited.', cc_ask_h:'Do you have content from this?', cc_ask_t:'Send it to hello@cucoarts.com (a link or your files) and we will publish it here with your credit.', cc_ask_btn:'Send content', cc_year:'{0} edition', cc_view_ig:'View on Instagram ↗', cc_view_yt:'View on YouTube ↗', fer_tag:'Fair', fer_view:'See the fair page', fer_part:'Part of {0}', photo_takedown:'Are you the rights holder and want it removed? Write to us', ph_what:'About the place', ph_line:'Timeline', ph_src:'Sources', fer_what:'What it is', fer_facts:'Key facts', fer_curio:'Good to know', fer_where:'Where it happens', fer_where_sub:'Cultural zones and venues of this fair in our catalog.', fer_prog:'Program in our calendar', fer_prog_sub:'What we already have from this fair. The full agenda is the organizer’s.', fer_visual:'Visual arts mentioned', fer_past:'Past editions', fer_official:'Official agenda ↗', fer_site:'Official site ↗', fer_ics:'Download calendar (.ics)', fer_print:'Print or save as PDF', fer_team:'Who runs it', fer_src:'Source', fer_photo_note:'Photos credited to whoever took or published them. If you would like one removed, write to hello@cucoarts.com.', fer_all:'Fairs, festivals and movements', hype_ask:'🙋 Are you going?', hype_go:"🙋 Yes, I'm going!", hype_done:"🎉 You're in!", hype_thanks:'Done! See you there.', hype_title:'Are you going?', hype_one:'person is going', hype_many:'people are going', hype_was_one:'person was going', hype_was_many:'people were going', hype_sub:'Tap once to say you are going. Once the event starts you can rate it and share how it went.', hype_err:'Could not register. Please try again.', hype_limit:'Too many registrations from this network. Try again later.', people_say:'What people say', no_comments:'No comments yet. Be the first to check in.',
+ story_ig:'Instagram story', story_title:'Share it in your story', story_title_agenda:'Share the agenda', qr_btn:'▦ QR for print', qr_color:'Frame color', qr_cn:['Yellow','Lime','Sky blue','Mint','Orange','Blue','Violet','Grey'], qr_title:'QR code for print', qr_camp:'Campaign name', qr_camp_ph:'e.g. november expo poster', qr_hint:'Every scan is recorded in Google Analytics as a campaign with that name (source “qr”, medium “print”). Use a different name for each printed piece.', qr_size:'For printing: at least 2.5 cm per side and keep the white margin around it.', qr_dl:'⬇ PNG without frame (high quality)', qr_dlf:'⬇ PNG with CUCO ARTS frame', qr_copy:'🔗 Copy tracked link', qr_copied:'Link copied.', qr_saved:'Image saved.', qr_scan_agenda:'SCAN · LIVE VISUAL ARTS AGENDA', qr_scan_event:'SCAN TO SEE THE EVENT', ag_btn:'📲 Share', ag_shuffle:'🔀 Another design', ag_invite_h:'Invite your community', ag_invite_p:'Whether you are an artist, an organizer or going: share the agenda, today’s events, this week or one event in your story. Fairs and special events stand out.', story_share:'📲 Share', st_share_s:'Share', mt_h:'Explore art by neighborhood', mt_s:'{0} events today in {1} zones · tap the map', mt_s0:'{0} cultural zones · tap to discover', mt_go:'Open map', st_back_img:'Back', st_prev:'Previous', st_next:'Next', st_step:'Step', st_info:'Info', qr_dl_s:'No frame', qr_dlf_s:'Framed', qr_copy_s:'Link', st_dl_s:'Save', st_copy_s:'Link', st_text_s:'Text', st_shuffle_s:'Remix', st_qr_s:'QR', st_how_s:'📖 Step by step', st_how_back_s:'🖼️ Back to the image', st_zoom:'Zoom in', st_zoom_hint:'Tap the image to see it in detail', st_back:'Back', st_zoom_in:'Zoom in', st_zoom_out:'Zoom out', st_zoom_reset:'Full size', st_done:'Done!', story_dl:'⬇ Download', story_copy:'🔗 Copy link', story_how:'📖 How do I share it? Step by step', story_how_back:'🖼️ Back to the image', sg_h:'Share it in 5 steps', sg_s1_h:'Send it to Instagram', sg_s1_m:'Tap <b>SHARE</b> and choose <b>Instagram › Your story</b>. Not there? Tap <b>DOWNLOAD</b>, open Instagram, swipe right and pick the image from your gallery.', sg_s1_d:'From a computer: tap <b>DOWNLOAD</b> and send it to your phone (AirDrop, WhatsApp or email); then open it in Instagram.', sg_s2_h:'Add the link to the event', sg_s2_m:'Tap the face sticker and choose <b>LINK</b>. Paste the link (it is already copied; if not, tap <b>COPY LINK</b>) and place it in the dotted box. Whoever sees it lands directly on this event.', sg_s3_h:'Add music', sg_s3_m:'Face sticker › <b>MUSIC</b>. Search a song and pick the clip you want.', sg_s4_h:'Tag us', sg_s4_m:'Sticker <b>@MENTION</b> › <b>@cucoarts</b>. That way we see it and share it.', sg_s5_h:'Post', sg_s5_m:'Tap <b>Your story</b> and done. The dotted box in the preview does not appear in the image.', sg_tip:'Tip: add the link first, then the music and the mention, so they do not overlap.', sg_ig_link:'LINK', sg_ig_music:'MUSIC', sg_ig_mention:'@MENTION', story_sticker:'Your link sticker goes here', story_hint:'Upload the image to your Instagram story and add the link sticker in the dotted box (it does not appear in the image): the link is already copied, just paste it. Whoever sees it will land directly on this event at cucoarts.com/mty.', story_copied:'Link copied ✓', story_saved:'Image saved ✓ (the link is copied too)', story_err:'Could not build the image.', like_do:'Like this venue', like_thanks_h:'Thanks for your like!', like_ok:'Keep exploring', like_done:'You liked this', like_lead:'With your like you help spread local culture.', like_thanks:'Thank you! Your like counts.', like_err:'Could not save. Please try again.', like_limit:'Too many likes from this network. Try again later.', pl_auto:'At CUCO ARTS we have listed here:', pl_about:'About this venue', pl_nodesc:'We are still documenting this venue.', pl_desc_src:'Description based on', srch_ph:'Search an event, place or artist', srch_hint:'Try: Maser, FAMA, Arde Arte, photography…', srch_btn:'Search', srch_clear:'Clear search', srch_ev:'Events', srch_pl:'Places', srch_ar:'Artists', srch_fe:'Fairs and festivals', srch_zo:'Zones', srch_none:'We found nothing for “{0}”.', srch_none_p:'Check the spelling, try a single word, or tell us what you were looking for.', srch_tell:'Tell us what you were looking for', srch_ig:'Instagram ↗', srch_n_ev:'{0} in the agenda', srch_more:'There are more results: refine your search.', f_open:'Open today', hero_open_more:'Also, {0} exhibitions or programs are open right now.', hero_open_btn:'See everything open today', f_clear_all:'Clear filters', f_clear_zone:'See all zones', none_zone:'There are no events loaded in this zone with these filters yet.', f_today2:'Today', f_week2:'This week', f_nextweek:'Next week', f_month_btn:'Month', f_all2:'All', where_h:'Where', map_btn:'Map', ctrl_h:'Browse by date and zone', f_cat_btn:'Category', hint_abierto:'What starts today and what is still open.', hint_sem:'What starts in the next 7 days.', hint_sem2:'What starts in 8 to 14 days.', hint_todos:'Everything current: today, still open and upcoming.', hint_archivo:'Events that have ended.', hint_mes:'What is active in {0}.', more_n:'See {0} more', less_ev:'See less', vis_short:'Pick your interests and we show you where to go', com_short:'Recommend artists and share your experience', bar_search:'Search', bar_date:'Date', bar_zone:'Zone', bar_art:'Art', bar_map:'Map', pop_close:'Close', pop_done:'Done', pop_clear:'Clear', pop_srch_h:'Search', pop_when_h:'When?', pop_where_h:'Which zone? (pick several)', pop_cat_h:'What kind of art? (pick several)', pop_month_h:'By month', where_all:'All zones', pop_map:'See on the map', act_h:'Active filters', act_remove:'Remove this filter', clear_all:'Clear all', zone_art_h:'Our artists in this zone', view_work:'See their collection in the store', view_coll:'See collection', zart_alt:'Close-up of a work by {0}', zone_spaces_h:'Spaces ({0})', n_zones:'zones', n_arts:'kinds', multi_hint:'You can pick several', view_h:'View', view_grid:'Grid', view_list:'List', skip:'Skip to content', fer_home_h:'Fairs, festivals and movements', fer_home_sub:'Programs that bring together several exhibitions and venues. Open each one to see everything that happens and where.', fer_home_go:'See program', place_org_h:'What this space organizes at other venues', place_none_h:"We haven't loaded events for this space yet.", place_none_p:'If you know of an exhibition or activity here, tell us and we will publish it with credit.', place_tell:'Tell us about an event here', place_ig_first:'Meanwhile, see what they post on Instagram', fer_art_h:'Participating artists', fer_art_sub:'Instagram accounts taken from the fair’s own “Meet…” posts. Tap a name to see their profile.', fer_art_more:'See all artists and past editions on the fair page', nav_start:'Start', nav_start_t:'Back to the start of /mty', to_top:'Top', pc_open:'Open the venue page', pc_events:'See events', pc_events_hide:'Hide events', pc_no_events:'No events loaded for this venue yet.', map_all:'All', fer_banner:'This is part of {0}', fer_banner_main:'See the {0} page', fer_banner_sub:'What it is, venues, program and past editions', husky_banner:'See the full exhibition at /husky', husky_banner_sub:'CUCO ARTS’ collaboration with HUSKY Coffee Shop →', sedes_h:'Venues', sedes_n:'{0} venues', fer_multi:'This fair has venues in {0} cultural zones. Tap a zone to see everything happening there, or a place for its profile.', fer_one:'This fair takes place in the {0} zone.', fer_otras:'Other venues mentioned by the organizer (not yet profiled or assigned to a zone in our catalog)', cc_h:'Community content', cc_sub:'Photos, videos and posts, always credited.', cc_ask_h:'Do you have content from this?', cc_ask_t:'Send it to hello@cucoarts.com (a link or your files) and we will publish it here with your credit.', cc_ask_btn:'Send content', cc_year:'{0} edition', cc_view_ig:'View on Instagram ↗', cc_view_yt:'View on YouTube ↗', fer_tag:'Fair', fer_view:'See the fair page', fer_part:'Part of {0}', photo_takedown:'Are you the rights holder and want it removed? Write to us', ph_what:'About the place', ph_line:'Timeline', ph_src:'Sources', fer_what:'What it is', fer_facts:'Key facts', fer_curio:'Good to know', fer_where:'Where it happens', fer_where_sub:'Cultural zones and venues of this fair in our catalog.', fer_prog:'Program in our calendar', fer_prog_sub:'What we already have from this fair. The full agenda is the organizer’s.', fer_visual:'Visual arts mentioned', fer_past:'Past editions', fer_official:'Official agenda ↗', fer_site:'Official site ↗', fer_ics:'Download calendar (.ics)', fer_print:'Print or save as PDF', fer_team:'Who runs it', fer_src:'Source', fer_photo_note:'Photos credited to whoever took or published them. If you would like one removed, write to hello@cucoarts.com.', fer_all:'Fairs, festivals and movements', hype_ask:'Are you going?', hype_go:"🙋 Yes, I'm going!", hype_done:"🎉 You're in!", hype_thanks:'Done! See you there.', hype_title:'Are you going?', hype_one:'person is going', hype_many:'people are going', hype_was_one:'person was going', hype_was_many:'people were going', hype_sub:'Tap once to say you are going. Once the event starts you can rate it and share how it went.', hype_err:'Could not register. Please try again.', hype_limit:'Too many registrations from this network. Try again later.', people_say:'What people say', no_comments:'No comments yet. Be the first to check in.',
  visitor:'Visitor', see_post:'See their post ↗', initial:'starting', ci_one:'check-in', ci_many:'check-ins', rec_one:'recommendation', rec_many:'recommendations',
  place_events:'Events at this space', place_events_sub:'Sorted by date, soonest first.', none_place_events:"We haven't loaded events for this space yet.",
  place_data:'Space details', phone:'Phone', website:'Website', instagram:'Instagram', zone:'Zone', addr_source:'Address source', santiago_note:'* Santiago, N.L. is included within the South zone.', pin_note:'The map pin is approximate.',
@@ -6294,11 +6569,13 @@ function hypeChip(ev,big){
   if(!up&&n===0)return '';
   return `<span class="hchip${big?' big':''}" title="${esc(hypeLabel(n,!up))}">${PAVO}<b class="hN">${n}</b>${big?` <span class="hlbl">${esc(hypeLabel(n,!up))}</span>`:''}</span>`;
 }
+/* pin de GPS de la marca (el mismo de RIPPLE) para «¿Vas a ir?» */
+const PIN_GO='<svg class="pin-go" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 40C15 40 3 26 3 15a12 12 0 0 1 24 0c0 11-12 25-12 25z" fill="#EA663D" stroke="#232322" stroke-width="3" stroke-linejoin="round"/><circle cx="15" cy="15" r="4.6" fill="#FFE7CF" stroke="#232322" stroke-width="2.2"/></svg>';
 function hypeBox(ev){
   const up=!evStarted(ev), done=hypeDone(ev.id), c=hypeChip(ev,true);
   if(!up)return c?`<div class="hype-row" id="hypeBox">${c}</div>`:'';
   return `<div class="hype-row" id="hypeBox">${c}
-    <button class="hbtn${done?' done':''}" type="button" id="hypeOpen"${done?' disabled':''}>${esc(t(done?'hype_done':'hype_ask'))}</button></div>`;
+    <button class="hbtn${done?' done':''}" type="button" id="hypeOpen"${done?' disabled':''}>${done?'':PIN_GO}${esc(t(done?'hype_done':'hype_ask'))}</button></div>`;
 }
 let hypeEv=null;
 function openHype(ev){
@@ -7041,9 +7318,10 @@ function popBodyHTML(kind){
     return `<div class="sbox"><span class="sicon" aria-hidden="true">🔍</span><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="qres" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${esc(t('srch_ph'))}" aria-label="${esc(t('srch_ph'))}"><button type="button" id="qclear" class="qclear" aria-label="${esc(t('srch_clear'))}" hidden>×</button></div>
       <div id="qres" class="qres" role="listbox" hidden></div><p class="qhint">${esc(t('srch_hint'))}</p>`;
   }
+  if(kind==='ripple'||kind==='news')return heroPopHTML(kind);
   return '';
 }
-const POP_TITLE={srch:'pop_srch_h',when:'pop_when_h',where:'pop_where_h',cat:'pop_cat_h'};
+const POP_TITLE={srch:'pop_srch_h',when:'pop_when_h',where:'pop_where_h',cat:'pop_cat_h',ripple:'pop_rip_h',news:'bol_btn'};
 function fillPop(kind,keepScroll){
   const body=$('#popBody'); if(!body)return; const sc=body.scrollTop;
   body.innerHTML=popBodyHTML(kind);
@@ -7055,6 +7333,7 @@ function fillPop(kind,keepScroll){
   const sm=$('[data-showmap]',body); if(sm)sm.onclick=()=>{closePop();setMap(true,true)};
   if(kind==='srch')bindSearch();
   const clr=$('#popClear'); if(clr)clr.hidden=(kind==='srch');
+  const pf=$('.popfoot'); if(pf)pf.style.display=(kind==='ripple'||kind==='news')?'none':'';
 }
 function placePop(opener){
   const box=$('#popBox'); if(!box)return;
@@ -7068,13 +7347,13 @@ function openPop(kind,opener){
   popKind=kind; popOpener=opener||null;
   $('#popT').textContent=t(POP_TITLE[kind]);
   fillPop(kind);
-  pop.classList.add('srchmode'); pop.hidden=false; document.body.classList.add('popopen'); placePop(opener);
+  pop.classList.add('srchmode'); pop.classList.toggle('ripplemode',kind==='ripple'); pop.hidden=false; document.body.classList.add('popopen'); placePop(opener);
   $$('[data-pop]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.pop===kind?'true':'false'));
-  requestAnimationFrame(()=>{pop.classList.add('on'); const f=kind==='srch'?$('#q'):$('#popBody .popopt.on, #popBody .pchip.on, #popBody button'); if(f)f.focus({preventScroll:true})});
+  requestAnimationFrame(()=>{pop.classList.add('on'); const f=kind==='srch'?$('#q'):$('#bolMail, #popBody .popopt.on, #popBody .pchip.on, #popBody button'); if(f)f.focus({preventScroll:true})});
 }
 function closePop(){
   const pop=$('#pop'); if(!pop||pop.hidden)return;
-  pop.classList.remove('on'); document.body.classList.remove('popopen'); pop.hidden=true; popKind=null;
+  pop.classList.remove('on','ripplemode'); document.body.classList.remove('popopen'); pop.hidden=true; popKind=null;
   $$('[data-pop]').forEach(b=>b.setAttribute('aria-expanded','false'));
   if(popOpener&&document.contains(popOpener))popOpener.focus({preventScroll:true}); popOpener=null;
 }
@@ -7205,8 +7484,14 @@ function renderProximas(){
   const dn=LANG==='en'?COST_DAYS.en:COST_DAYS.es;
   el.hidden=false;
   el.innerHTML=`<div class="evhead"><h2 class="sec">${esc(t('prox_h'))}</h2><a class="pxall" href="#" data-pxall>${esc(t('prox_all'))} →</a></div>
-  <div class="pxrow" role="list">${list.map(e=>{const d=diasPara(e), x=parse(e.inicio), im=e.imgs&&e.imgs[0], cat=CATS[e.cat];
-    return `<a class="pxc" role="listitem" href="#/evento/${e.id}"><span class="pxim">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:''}<span class="pxdate"><i>${esc(dn[x.getDay()])}</i><b>${x.getDate()}</b></span></span><span class="pxwhen">${esc(d===1?t('prox_d1'):t('prox_dn',d))}</span><b class="pxt">${esc(eT(e))}</b>${cat?`<span class="cat" style="--c:${cat.c}">${esc((cat.e?cat.e+' ':'')+cS(cat))}</span>`:''}</a>`}).join('')}</div>`;
+  <div class="pxwrap"><div class="pxrow" role="list" tabindex="0" aria-label="${esc(t('prox_h'))}">${list.map(e=>{const d=diasPara(e), x=parse(e.inicio), im=e.imgs&&e.imgs[0], cat=CATS[e.cat], when=dn[x.getDay()]+' '+fmtShort(e.inicio)+' · '+(d===1?t('prox_d1'):t('prox_dn',d));
+    const zk=evZones(e)[0], z=zk&&ZONES[zk], tp=e.tipo?t(e.tipo==='i'?'tipo_i':'tipo_c'):'', ttl=eT(e), whenAria=(d===1?t('prox_d1'):t('prox_dn',d));
+    return `<a class="pxc" role="listitem" href="#/evento/${e.id}"${z?` style="--zc:var(${z.color});--zo:var(${z.on})"`:''} aria-label="${esc(ttl+' · '+whenAria)}"><span class="pxim">${im?`<img src="${esc(im)}" alt="${esc(ttl)}" loading="lazy">`:`<span class="pxph"${cat&&e.cat!=='pendiente'?` style="--c:${cat.c}"`:''}><b>${x.getDate()}</b><i>${esc(MESES[LANG][x.getMonth()])}</i><em>${esc(ttl)}</em></span>`}<span class="pxgo" aria-hidden="true"><span class="pxgot">${esc(t('prox_see'))}</span><b>→</b></span></span><span class="pxmeta"><span class="pxd">${esc(dn[x.getDay()]+' '+x.getDate()+' '+MESES[LANG][x.getMonth()])}</span>${cat?`<span class="cat" style="--c:${cat.c}">${esc((cat.e?cat.e+' ':'')+cS(cat))}</span>`:''}</span><span class="pxz">${z?`<i class="zdot" style="background:var(${z.color})"></i>${esc(L(z,'corto'))}`:''}${z&&tp?' · ':''}${esc(tp)}</span></a>`}).join('')}</div>
+  <button class="pxnav prev" type="button" aria-label="${esc(t('prox_prev'))}" hidden>←</button><button class="pxnav next" type="button" aria-label="${esc(t('prox_next'))}">→</button></div>`;
+  { const row=$('.pxrow',el), pv=$('.pxnav.prev',el), nx=$('.pxnav.next',el);
+    const sync=()=>{pv.hidden=row.scrollLeft<8; nx.hidden=row.scrollLeft+row.clientWidth>=row.scrollWidth-8};
+    const go=dir=>{const c=row.querySelector('.pxc'); const w=c?c.getBoundingClientRect().width+14:240; row.scrollBy({left:dir*w*2,behavior:'smooth'})};
+    pv.onclick=()=>go(-1); nx.onclick=()=>go(1); row.addEventListener('scroll',sync,{passive:true}); row.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'){ev.preventDefault();go(1)}else if(ev.key==='ArrowLeft'){ev.preventDefault();go(-1)}}); requestAnimationFrame(sync); setTimeout(sync,400); }
   const all=$('[data-pxall]',el); if(all)all.onclick=ev=>{ev.preventDefault();filtro='sem';filtroMes=null;listAll=false;renderEvents();const m=$('#evsec');if(m){m.hidden=false;m.scrollIntoView({behavior:'smooth'})}};
 }
 
@@ -7217,10 +7502,9 @@ function viewHome(){
   <section class="hero compact">
     <span class="mono today-tag">${esc(dateLabel)}</span>
     <h1>${esc(t('hero_h1a'))} <span>${esc(t('hero_hoy'))}</span></h1>
-    <button class="sbtn agbtn" type="button" data-story="agenda">${esc(t('ag_btn'))}</button>
-    ${mvsaBar()}
+    ${heroBtns()}
   </section>
-  <section class="ctrl" id="ctrl" aria-label="${esc(t('ctrl_h'))}"></section>
+  <section class="ctrl"id="ctrl" aria-label="${esc(t('ctrl_h'))}"></section>
   <section class="block mapsec" id="mapa"${mapOpen?'':' hidden'} style="padding-top:8px">
     <div class="mapbar"><div class="mapttl"><h2 class="sec">${esc(t('map_sec_h'))}</h2><p class="sub">${esc(t('map_sub'))}</p><p class="mapstats" id="mapStats">${esc(mapStatsTxt())}</p></div><div class="mapacts"><button class="pill mapsorp" type="button" id="mapSorp"><span aria-hidden="true">✨</span> <span>${esc(t('map_surprise'))}</span></button><button class="pill mapclose" type="button" id="mapClose" aria-label="${esc(t('map_close'))}">✕ <span>${esc(t('map_close'))}</span></button></div></div>
     <div class="mapbox">
@@ -7251,11 +7535,22 @@ function renderFerias(){
   if(!rows.length){el.innerHTML='';return}
   const vig=r=>r.est.k==='hoy', soon=r=>r.d>=1&&r.d<=30, past=r=>r.est.k==='archivo';
   const open=rows.some(r=>vig(r)||soon(r)), nPast=rows.filter(past).length;
-  const strip=`<div class="ferow" role="list">${rows.map(r=>{const {k,f,e}=r, dates=fmtShort(e.inicio)+(e.fin?' → '+fmtShort(e.fin):'');
-    return `<a class="fx${past(r)?' past':''}" role="listitem" href="#/feria/${k}"><span class="fimg">${f.imgc?`<img src="${esc(f.imgc)}" alt="" loading="lazy">`:''}${vig(r)?`<span class="fon">${esc(t('fer_cur'))}</span>`:''}</span><b>${esc(f.nombre)}</b><span class="fdates">${esc(dates)}</span></a>`}).join('')}</div>`;
-  if(open){el.innerHTML=`<section class="block fersec"><h2 class="sec">${esc(t('fer_home_h'))}</h2>${strip}</section>`;return}
+  const strip=`<div class="pxwrap ferwrap"><div class="pxrow ferow" role="list" tabindex="0" aria-label="${esc(t('fer_home_h'))}">${rows.map(r=>{const {k,f,e}=r, dates=fmtShort(e.inicio)+(e.fin&&e.fin!==e.inicio?' → '+fmtShort(e.fin):''), zk=evZones(e)[0], z=zk&&ZONES[zk], x=e.inicio?parse(e.inicio):null, fc=f.color||'#C1C68F', st=vig(r)?t('fer_cur'):(past(r)?'':(r.d===1?t('prox_d1'):(r.d>1?t('prox_dn',r.d):'')));
+    return `<a class="pxc fx${past(r)?' past':''}" role="listitem" href="#/feria/${k}" style="--zc:${z?'var('+z.color+')':fc};--zo:${z?'var('+z.on+')':'#232322'}" aria-label="${esc(f.nombre+' · '+dates)}"><span class="pxim fimg">${f.imgc?`<img src="${esc(f.imgc)}" alt="${esc(f.nombre)}" loading="lazy">`:`<span class="pxph" style="--c:${fc}"><b>${x?x.getDate():''}</b><i>${x?esc(MESES[LANG][x.getMonth()]):''}</i><em>${esc(f.nombre)}</em></span>`}${vig(r)?`<span class="fon">${esc(t('fer_cur'))}</span>`:''}<span class="pxgo" aria-hidden="true"><span class="pxgot">${esc(t('prox_see'))}</span><b>→</b></span></span><span class="pxmeta"><span class="pxd">${esc(dates)}</span><span class="cat" style="--c:${fc}">${esc(ferLabel(k))}</span></span><span class="pxz">${z?`<i class="zdot" style="background:var(${z.color})"></i>${esc(L(z,'corto'))}`:''}${z&&st?' · ':''}${esc(st)}</span></a>`}).join('')}</div>
+    <button class="pxnav prev" type="button" aria-label="${esc(t('prox_prev'))}" hidden>←</button><button class="pxnav next" type="button" aria-label="${esc(t('prox_next'))}">→</button></div>`;
+  if(open){el.innerHTML=`<section class="block fersec"><h2 class="sec">${esc(t('fer_home_h'))}</h2>${strip}</section>`;bindPxNav(el);return}
   const sub=nPast===rows.length?(nPast===1?t('fer_past1'):t('fer_pastn',nPast)):'';
   el.innerHTML=`<details class="coll fercoll"><summary><h2 class="sec">${esc(t('fer_home_h'))}</h2>${sub?`<span class="collsub">${esc(sub)}</span>`:''}</summary><section class="block fersec" style="padding-top:0">${strip}</section></details>`;
+  const dt=$('.fercoll',el); if(dt)dt.addEventListener('toggle',()=>{if(dt.open)bindPxNav(el)}); bindPxNav(el);
+}
+/* flechas ← → de un carrusel (.pxwrap): semitransparentes; aparecen solo si hay más por ver */
+function bindPxNav(scope){
+  $$('.pxwrap',scope).forEach(w=>{ if(w._nav)return; const row=$('.pxrow',w), pv=$('.pxnav.prev',w), nx=$('.pxnav.next',w); if(!row||!pv||!nx)return; w._nav=1;
+    const sync=()=>{pv.hidden=row.scrollLeft<8; nx.hidden=row.scrollLeft+row.clientWidth>=row.scrollWidth-8};
+    const go=dir=>{const c=row.querySelector('.pxc'); const cw=c?c.getBoundingClientRect().width+16:240; row.scrollBy({left:dir*cw*2,behavior:'smooth'})};
+    pv.onclick=()=>go(-1); nx.onclick=()=>go(1); row.addEventListener('scroll',sync,{passive:true});
+    row.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'){ev.preventDefault();go(1)}else if(ev.key==='ArrowLeft'){ev.preventDefault();go(-1)}});
+    requestAnimationFrame(sync); setTimeout(sync,400)})
 }
 
 /* ---- Planea tu visita ---- */
@@ -7424,55 +7719,47 @@ function participantesHTML(groups,only){
   if(!gs.length)return '';
   return `<h2 class="sec fsec">${esc(t('fer_art_h'))}</h2><p class="sub">${esc(t('fer_art_sub'))}</p>`+gs.map(g=>`<h3 class="partt">${esc(LANG==='en'?g.t_en:g.t)} <small>(${g.ids.length})</small></h3><ul class="partlist">${g.ids.map(id=>{const a=ARTISTAS[id]; if(!a)return ''; const n=esc(a.nombre); const ig=a.ig&&a.verif==='alta'?`<a href="https://www.instagram.com/${esc(a.ig)}/" target="_blank" rel="noopener nofollow">IG</a>`:'', fb=a.fb?`<a href="https://www.facebook.com/${esc(a.fb)}" target="_blank" rel="noopener nofollow">FB</a>`:''; return `<li>${n}${(ig||fb)?` <span class="partnet">${ig}${fb}</span>`:''}${a.origen?` <small>${esc(a.origen)}</small>`:''}</li>`}).join('')}</ul>`).join('');
 }
+const estadoYa=ev=>evStarted(ev);
 function viewEvent(id){
   const ev=EVENTS.find(e=>e.id===id); if(!ev)return notFound();
   const p=PLACES[ev.lugar], z=ZONES[p.zona], r=rating('evento',id);
   const puede=evStarted(ev);
   const q=encodeURIComponent(pN(p)+(p.dir?', '+L(p,'dir'):'')+', Nuevo León');
   galIdx=0;
+  const vtn=window.__vtPoster?' style="view-transition-name:evposter"':''; window.__vtPoster=false;
   const org=ev.org?`<a class="sbtn" href="https://www.instagram.com/${esc(ev.org)}/" target="_blank" rel="noopener">${ICON_LINK}${esc(t('src_org'))}</a>`:'';
+  const nPub=comuEvento(id).length, hasDesc=!!(L(ev,'detalle')||ev.post||ev.articulo||ev.web);
+  const tipo=ev.tipo?`<span class="fmt">${esc(t(ev.tipo==='i'?'tipo_i':'tipo_c'))}</span>`:'';
+  const tabs=[['evtop',t('evt_top'),true],['evs-desc',t('evt_desc'),hasDesc],['evs-donde',t('evt_where'),true],['evs-pub',t('evt_pub')+(nPub?' · '+nPub:''),nPub>0],['evs-eval',t('evt_eval'),!RO]].filter(x=>x[2]);
+  const mapsHref=esc(p.maps||('https://www.google.com/maps/search/?api=1&query='+q));
   app.innerHTML=`
-  ${backBtn()}
-  <div class="crumb"><a href="#/">/mty</a> › <a href="#/zona/${p.zona}">${esc(zC(z))}</a> › <a href="#/lugar/${ev.lugar}">${esc(pN(p))}</a></div>
-  <div class="profile-head">
-    <div>${badge(ev)} <span class="tag" style="margin-left:6px">${esc(fmt(ev.inicio))}${L(ev,'hora')?' · '+esc(L(ev,'hora')):''}</span>
-      <h1>${esc(eT(ev))}</h1>
-      <div style="font-size:20px">${linkify(eA(ev))}</div>
-      <div class="tags">${feriaTag(ev)}${catTag(ev)}${fmtTag(ev)}${freeTag(ev)}</div>
-      </div>
-  </div>
-  <div class="actions">
-    ${eventInfoBtns(ev)}${shareMenu(ev)}
-    ${(estado(ev).k==='archivo'||(estado(ev).k==='curso'&&ev.finIncierto&&!ev.fin))?'':`<a class="sbtn ibtn" href="${esc(calUrl(ev))}" target="_blank" rel="noopener" title="${esc(t('cal_add'))}" aria-label="${esc(t('cal_add'))}"><span aria-hidden="true">📅</span></a>`}
-    <a class="sbtn ibtn" href="${esc(p.maps||('https://www.google.com/maps/search/?api=1&query='+q))}" target="_blank" rel="noopener" title="${esc(t('directions'))}" aria-label="${esc(t('directions'))}"><span aria-hidden="true">📍</span></a>
-  </div>
-  ${eventInfoPanels(ev)}
-  ${RO?'':hypeBox(ev)}
-  <div class="evpage">
+  <nav class="evtabs noprint" id="evTabs" aria-label="${esc(t('evt_nav'))}"><div class="evtabs-in"><button type="button" class="evib" id="backBtn" aria-label="${esc(t('back'))}" title="${esc(t('back'))}">${ICON_BACK}</button><a class="evib" data-home href="#/" aria-label="${esc(t('nav_start_t'))}" title="${esc(t('nav_start_t'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></a><div class="evtabs-sc" role="tablist">${tabs.map(x=>`<button type="button" role="tab" class="evtab${x[0]==='evtop'?' evtitle':''}" data-evt="${x[0]}" aria-selected="false">${esc(x[1])}</button>`).join('')}</div><div class="evtabs-act"><button type="button" class="evib" id="evBarShare" aria-label="${esc(t('share'))}" title="${esc(t('share'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4M8.5 13.4l7 4"/></svg></button>${(!RO&&!estadoYa(ev))?`<button type="button" class="evib evgo" id="evBarGo" aria-label="${esc(t('hype_ask'))}" title="${esc(t('hype_ask'))}">${PIN_GO}</button>`:''}</div></div></nav>
+  <section class="evtop" id="evtop" style="--zc:var(${z.color});--zo:var(${z.on})">
     <div class="evmedia">
       ${ev.youtube?videoHTML(ev.youtube,ev.ytimg,eT(ev)):''}
-      ${(ev.imgs&&ev.imgs.length)?`<div class="gal"${ev.youtube?' style="margin-top:14px"':''}>
-          <button class="main" type="button" id="galMain" aria-label="${esc(t('enlarge'))}"><img id="galImg" src="${esc(ev.imgs[0])}" alt="${esc(eT(ev))}"><span class="zoom">${ICON_ZOOM}${esc(t('enlarge'))}</span></button>
+      ${(ev.imgs&&ev.imgs.length)?`<div class="gal evposter"${ev.youtube?' style="margin-top:14px"':''}>
+          <button class="main" type="button" id="galMain" aria-label="${esc(t('enlarge'))}"${vtn}><img id="galImg" src="${esc(ev.imgs[0])}" alt="${esc(eT(ev))}"><span class="zoom">${ICON_ZOOM}${esc(t('enlarge'))}</span></button>
           ${ev.imgs.length>1?`<div class="thumbs" id="galThumbs">${ev.imgs.map((s,i)=>`<button type="button" data-i="${i}" aria-current="${i===0}" aria-label="${esc(t('gal_img',i+1,ev.imgs.length))}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>`:''}
           <div class="cap">${esc(L(ev,'credito'))}. ${esc(t('credit_note'))}</div>
         </div>`:''}
-      ${RO?soonBox():`<div class="rating-box" style="margin-top:16px">
-        <span class="mono">${esc(t('rating'))}</span>
-        <div style="display:flex;align-items:baseline;gap:10px;margin:6px 0"><span class="big-score">${bigScore(r)}</span><span class="stars" aria-hidden="true">★★★★★</span></div>
-        <div class="meter" style="max-width:none;height:12px"><i style="width:${r.n?r.prom/5*100:0}%"></i></div>
-        <p class="note" style="margin:8px 0 14px">${esc(r.n?t('rating_avg',countLabel('evento',r.n)):t('rating_init'))}</p>
-        ${puede?`<button class="btn big" type="button" id="ciBtn">${esc(r.n?t('checkin'):t('ci_cta'))}</button>`:`<button class="btn big" type="button" disabled style="animation:none">${esc(t('checkin'))}</button><p class="note" style="margin-top:8px">${esc(t('checkin_opens',fmtShort(ev.inicio)+(ev.cal&&ev.cal.h?' · '+ev.cal.h:'')))}</p>`}
-      </div>`}
     </div>
-    <div>
-      <div class="facts">
-        <div><b>${esc(t('place_label'))}</b><a href="#/lugar/${ev.lugar}">${esc(pN(p))}</a> · ${esc(zC(z))}${p.santiago?'<span class="ast">*</span>':''}</div>
-          ${ev.sedes?`<div><b>${esc(t('sedes_h'))}</b>${sedesHTML(evPlaces(ev))}</div>`:''}
-        <div><b>${esc(t('address'))}</b>${p.dir?esc(L(p,'dir')):`<span class="inferred">${esc(t('to_confirm'))}</span>`}</div>
-        <div><b>${esc(t('dates'))}</b>${esc(fmt(ev.inicio))}${ev.fin?' '+esc(t('until'))+' '+esc(fmt(ev.fin)):ev.finIncierto?' · '+esc(t('close_unknown')):''}</div>
-        ${ev.costo?`<div><b>${esc(LANG==='en'?'Cost':'Costo')}</b>${esc(L(ev,'costo'))}</div>`:''}
+    <div class="evinfo">
+      <div class="crumb evcrumb"><a href="#/zona/${p.zona}">${esc(zC(z))}</a> › <a href="#/lugar/${ev.lugar}">${esc(pN(p))}</a></div>
+      <div class="evbadges">${badge(ev)} <span class="tag">${esc(fmt(ev.inicio))}${L(ev,'hora')?' · '+esc(L(ev,'hora')):''}</span></div>
+      <h1>${esc(eT(ev))}</h1>
+      <div class="evartist">${linkify(eA(ev))}</div>
+      <div class="tags">${feriaTag(ev)}${catTag(ev)}${tipo}${fmtTag(ev)}${freeTag(ev)}</div>
+      <div class="actions">
+        ${eventInfoBtns(ev)}${shareMenu(ev)}
+        ${(estado(ev).k==='archivo'||(estado(ev).k==='curso'&&ev.finIncierto&&!ev.fin))?'':`<a class="sbtn ibtn" href="${esc(calUrl(ev))}" target="_blank" rel="noopener" title="${esc(t('cal_add'))}" aria-label="${esc(t('cal_add'))}"><span aria-hidden="true">📅</span></a>`}
+        <a class="sbtn ibtn" href="${mapsHref}" target="_blank" rel="noopener" title="${esc(t('directions'))}" aria-label="${esc(t('directions'))}"><span aria-hidden="true">📍</span></a>
       </div>
-      ${L(ev,'detalle').split(/\n\s*\n/).map(x=>`<p class="dp" style="font-size:17px">${richHTML(linkify(x))}</p>`).join('')}
+      ${eventInfoPanels(ev)}
+      ${RO?'':hypeBox(ev)}
+    </div>
+  </section>
+  ${hasDesc?`<section class="evsec" id="evs-desc"><h2 class="sec evh">${esc(t('evt_desc'))}</h2>
+      ${L(ev,'detalle').split(/\n\s*\n/).filter(Boolean).map(x=>`<p class="dp" style="font-size:17px">${richHTML(linkify(x))}</p>`).join('')}
       <div class="srcrow">
         ${ev.post?`<a class="sbtn primary" href="${esc(ev.post)}" target="_blank" rel="noopener">${ICON_LINK}${esc(t('src_post'))}</a>`:''}
         ${ev.articulo?`<a class="sbtn primary" href="${esc(ev.articulo)}">${ICON_LINK}${esc(t('src_art'))}</a>`:''}
@@ -7484,18 +7771,69 @@ function viewEvent(id){
       ${(ev.feria&&FERIAS[ev.feria]&&FERIAS[ev.feria].participantes)?participantesHTML(FERIAS[ev.feria].participantes,1)+`<p class="note"><a href="#/feria/${ev.feria}">${esc(t('fer_art_more'))}</a></p>`:''}
       ${(ev.feria&&FERIAS[ev.feria]&&FERIAS[ev.feria].contenido)?`<h2 class="sec" style="font-size:24px;margin-top:22px">${esc(t('cc_h'))}</h2><p class="sub">${esc(t('cc_sub'))}</p>${contentGrid(FERIAS[ev.feria].contenido)}`:''}
       <div class="tools">${sugBtn((LANG==='en'?'Event: ':'Evento: ')+eT(ev),ev.id)}</div>
-      ${RO?'':`<h2 class="sec" style="font-size:28px;margin-top:26px">${esc(t('people_say'))}</h2>
-      <div id="comments">${r.cis.length?r.cis.slice().reverse().map(commentHTML).join(''):`<div class="empty">${esc(t('no_comments'))}</div>`}</div>`}
+    </section>`:''}
+  <section class="evsec" id="evs-donde"><h2 class="sec evh">${esc(t('evt_where'))}</h2>
+    <div class="facts">
+      <div><b>${esc(t('place_label'))}</b><a href="#/lugar/${ev.lugar}">${esc(pN(p))}</a> · ${esc(zC(z))}${p.santiago?'<span class="ast">*</span>':''}</div>
+      ${ev.sedes?`<div><b>${esc(t('sedes_h'))}</b>${sedesHTML(evPlaces(ev))}</div>`:''}
+      <div><b>${esc(t('address'))}</b>${p.dir?esc(L(p,'dir')):`<span class="inferred">${esc(t('to_confirm'))}</span>`}</div>
+      <div><b>${esc(t('dates'))}</b>${esc(fmt(ev.inicio))}${ev.fin?' '+esc(t('until'))+' '+esc(fmt(ev.fin)):ev.finIncierto?' · '+esc(t('close_unknown')):''}</div>
+      ${ev.costo?`<div><b>${esc(LANG==='en'?'Cost':'Costo')}</b>${esc(L(ev,'costo'))}</div>`:''}
+      ${(ev.tec&&ev.tec.length)?`<div><b>${esc(t('evt_tec'))}</b>${esc(ev.tec.join(', '))}</div>`:''}
+      ${(ev.catInf&&ev.cat!=='pendiente')?`<div><b>${esc(t('evt_disc'))}</b>${esc(cN(CATS[ev.cat]))} <span class="inferred">${esc(t(ev.catConf==='baja'?'evt_inf_low':'evt_inf'))}</span></div>`:''}
     </div>
-  </div>
-  ${comuEventoHTML(ev)}`;
+    <div class="actions"><a class="btn" href="${mapsHref}" target="_blank" rel="noopener">📍 ${esc(t('directions'))}</a></div>
+  </section>
+  <section class="evsec" id="evs-pub">${comuEventoHTML(ev)}</section>
+  ${RO?'':`<section class="evsec" id="evs-eval"><h2 class="sec evh">${esc(t('evt_eval'))}</h2>
+    <div class="rating-box">
+      <span class="mono">${esc(t('rating'))}</span>
+      <div style="display:flex;align-items:baseline;gap:10px;margin:6px 0"><span class="big-score">${bigScore(r)}</span><span class="stars" aria-hidden="true">★★★★★</span></div>
+      <div class="meter" style="max-width:none;height:12px"><i style="width:${r.n?r.prom/5*100:0}%"></i></div>
+      <p class="note" style="margin:8px 0 14px">${esc(r.n?t('rating_avg',countLabel('evento',r.n)):t('rating_init'))}</p>
+      ${puede?`<button class="btn big" type="button" id="ciBtn">${esc(r.n?t('checkin'):t('ci_cta'))}</button>`:`<button class="btn big" type="button" disabled style="animation:none">${esc(t('checkin'))}</button><p class="note" style="margin-top:8px">${esc(t('checkin_opens',fmtShort(ev.inicio)+(ev.cal&&ev.cal.h?' · '+ev.cal.h:'')))}</p>`}
+    </div>
+    <h3 class="evh2">${esc(t('people_say'))}</h3>
+    <div id="comments">${r.cis.length?r.cis.slice().reverse().map(commentHTML).join(''):`<div class="empty">${esc(t('no_comments'))}</div>`}</div>
+  </section>`}`;
   $('#backBtn').onclick=goBack;
   const b=$('#ciBtn'); if(b)b.onclick=()=>openModal('evento',id);
   if(!RO)bindHype(ev);
   refreshRef('evento:'+id);
-  const sb=$('#shareBtn'); if(sb)sb.onclick=e=>{e.stopPropagation();const m=$('#shareMenu');m.hidden=!m.hidden;sb.setAttribute('aria-expanded',!m.hidden)};
+  /* Compartir: la ÚNICA fuente de verdad es el atributo hidden del menú. Quien lo cierre (tocar fuera, Esc, elegir una opción, cambiar de pestaña) deja la página limpia: el velo (.menuopen) se sincroniza solo con un observador, así nunca queda «nublado». */
+  const sb=$('#shareBtn'), shm=$('#shareMenu'), tp0=$('#evtop');
+  const syncShare=()=>{const open=!!(shm&&!shm.hidden); if(tp0)tp0.classList.toggle('menuopen',open); if(sb)sb.setAttribute('aria-expanded',open)};
+  if(shm&&window.MutationObserver)new MutationObserver(syncShare).observe(shm,{attributes:true,attributeFilter:['hidden']});
+  if(sb)sb.onclick=e=>{e.stopPropagation();shm.hidden=!shm.hidden;syncShare()};
+  if(tp0)tp0.addEventListener('click',e=>{if(e.target===tp0&&shm&&!shm.hidden){shm.hidden=true;syncShare()}});   /* tocar el velo cierra */
+  syncShare();
   const gm=$('#galMain'); if(gm)gm.onclick=()=>openLB(ev,galIdx);
   $$('#galThumbs button',app).forEach(bt=>bt.onclick=()=>{galIdx=+bt.dataset.i;$('#galImg').src=ev.imgs[galIdx];$$('#galThumbs button').forEach(x=>x.setAttribute('aria-current',x===bt))});
+  bindEvTabs(tabs.map(x=>x[0]),ev);
+}
+/* pestañas fijas del evento: scroll suave a cada sección y la pestaña activa sigue al scroll (solo hay pestañas de lo que existe) */
+let evTabsIO=null;
+function bindEvTabs(ids,ev){
+  if(evTabsIO){evTabsIO.disconnect();evTabsIO=null}
+  const bar=$('#evTabs'); if(!bar)return;
+  const short=s=>{s=String(s);return s.length>22?s.slice(0,21).trim()+'…':s};
+  const label0=bar.querySelector('.evtitle'), top0=label0?label0.textContent:'';
+  /* la pestaña activa siempre se centra en la franja (offsetLeft es relativo a .evtabs-sc, que es position:relative) */
+  const center=b=>{const sc=b.parentElement; sc.scrollTo({left:Math.max(0,b.offsetLeft-(sc.clientWidth-b.offsetWidth)/2),behavior:'smooth'})};
+  const setOn=k=>{$$('.evtab',bar).forEach(b=>{const on=b.dataset.evt===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on)center(b)})};
+  $$('.evtab',bar).forEach(b=>b.onclick=()=>{const k=b.dataset.evt,el=document.getElementById(k); setOn(k); if(!el)return;
+    if(k==='evtop'){window.scrollTo({top:0,behavior:'smooth'});return}
+    const y=el.getBoundingClientRect().top+window.scrollY-bar.offsetHeight-6; window.scrollTo({top:y,behavior:'smooth'})});
+  const sh=$('#evBarShare'); if(sh)sh.onclick=e=>{e.stopPropagation();const m=$('#shareBtn'); if(m)m.click()};
+  const go=$('#evBarGo'); if(go)go.onclick=()=>{const h=$('#hypeOpen'); if(h&&!h.disabled)h.click(); else{window.scrollTo({top:0,behavior:'smooth'})}};
+  let tick=false; const calc=()=>{tick=false; if(!document.getElementById('evTabs'))return; const off=bar.offsetHeight+60; let k=ids[0];
+    ids.forEach(i=>{const el=document.getElementById(i); if(i!=='evtop'&&el&&el.getBoundingClientRect().top<=off)k=i});
+    /* la primera pestaña pasa de «Evento» a «↑ título» cuando el cartel ya salió de pantalla */
+    const away=window.scrollY>=340; if(label0){const w=away?'↑ '+short(eT(ev)):top0; if(label0.textContent!==w)label0.textContent=w}
+    if(window.scrollY<340)k='evtop'; if((window.innerHeight+window.scrollY)>=document.documentElement.scrollHeight-4)k=ids[ids.length-1];
+    const gb=$('#evBarGo'); if(gb){const h=$('#hypeOpen'); gb.classList.toggle('done',!!(h&&h.disabled))}
+    if(bar.dataset.k!==k||!bar.dataset.set){bar.dataset.k=k;bar.dataset.set='1';setOn(k)}};
+  evTabsIO={disconnect(){window.removeEventListener('scroll',onS)}}; const onS=()=>{if(!tick){tick=true;requestAnimationFrame(calc)}}; window.addEventListener('scroll',onS,{passive:true}); calc();
 }
 
 /* ---- Feria / festival ---- */
@@ -7748,6 +8086,13 @@ function comuGrupos(list){
   return [...m.values()];
 }
 
+/* publicación sin foto: fila compacta (creador, fecha, extracto y una flecha discreta; la tarjeta completa entera es el enlace) */
+function comuRow(c){
+  const P=PLATS[c.red]||PLATS.instagram, who=cuName(c), tx=L(c,'texto')||'';
+  return `<a class="co-row" href="${esc(c.url)}" target="_blank" rel="noopener nofollow" style="--pc:${P.c}" aria-label="${esc(t('co_view_on',P.n))} · ${esc(who)}">
+    <span class="co-rmain"><span class="co-rtop">${cuAvatar(c)}<b>${esc(who)}</b><i class="co-rplat">${esc(P.s)}</i>${c.fecha?`<time>${esc(cuDate(c.fecha))}</time>`:''}</span>
+    ${tx?`<span class="co-rtxt">${esc(excerpt(tx,150))}</span>`:''}</span><span class="co-rgo" aria-hidden="true">↗</span></a>`;
+}
 /* ---- página de un evento: UNA galería con todo; al abrir una foto se ve quién la publicó y dónde ---- */
 function comuEventoHTML(ev){
   const list=comuEvento(ev.id), mail=`mailto:hello@cucoarts.com?subject=${encodeURIComponent((LANG==='en'?'Content for /mty: ':'Contenido para /mty: ')+eT(ev))}`;
@@ -7756,9 +8101,9 @@ function comuEventoHTML(ev){
   return `<section class="comu"><div class="co-head"><h2 class="sec">${esc(t('co_h'))}</h2>${comuStats(list)}</div>
     <p class="sub">${esc(t('co_sub'))}</p>
     <div class="co-creators">${grupos.map(g=>{const P=PLATS[g.c.red]||PLATS.instagram, pr=cuProfile(g.c);
-      return `<div class="co-cr"><a class="co-crmain" href="#/creador/${encodeURIComponent(cuKey(g.c))}">${cuAvatar(g.c)}<span><b>${esc(cuName(g.c))}</b><small><i class="pdot" style="--pc:${P.c}"></i>${esc(P.n)} · ${g.piezas.length} ${esc(t(g.piezas.length===1?'co_post':'co_posts'))}${g.fotos>1?' · '+g.fotos+' '+esc(t('co_photos')):''}</small></span></a>${pr.length?`<span class="co-crlinks">${pr.map(p=>`<a href="${esc(p.u)}" target="_blank" rel="noopener nofollow" title="${esc(p.n)}">${esc(p.n==='Instagram'?'IG':p.n==='Facebook'?'FB':p.n)}</a>`).join('')}</span>`:''}</div>`}).join('')}</div>
-    <div class="gal-grid${fotos.length>=3?' has-feat':''}" id="evGal" data-ev="${esc(ev.id)}">${fotos.map((f,i)=>{const P=PLATS[f.c.red]||PLATS.instagram;
-      return `<button type="button" class="gtile${i===0&&fotos.length>=3?' feat':''}" data-gev="${esc(ev.id)}" data-gi="${i}" aria-label="${esc(cuName(f.c))} · ${esc(P.n)}"><img src="${esc(f.s)}" alt="${esc(L(f.c,'texto')||cuName(f.c))}" loading="lazy"><span class="cp-plat" style="--pc:${P.c}"><i aria-hidden="true"></i>${esc(P.s)}</span><span class="gtile-cap"><b>${esc(cuName(f.c))}</b>${f.cr?`<small>${esc(f.cr)}</small>`:''}</span></button>`}).join('')}${sinFoto.map(c=>comuCard(c)).join('')}</div>
+      return `<div class="co-cr"><a class="co-crmain" href="#/creador/${encodeURIComponent(cuKey(g.c))}">${cuAvatar(g.c)}<span><b>${esc(cuName(g.c))}</b><small><i class="pdot" style="--pc:${P.c}"></i>${esc(P.s)} · ${g.piezas.length}${g.fotos>1?' · '+g.fotos+' 📷':''}</small></span></a>${pr.length?`<span class="co-crlinks">${pr.map(p=>`<a href="${esc(p.u)}" target="_blank" rel="noopener nofollow" title="${esc(p.n)}">${esc(p.n==='Instagram'?'IG':p.n==='Facebook'?'FB':p.n)}</a>`).join('')}</span>`:''}</div>`}).join('')}</div>
+    ${fotos.length?`<div class="gal-grid${fotos.length>=3?' has-feat':''}" id="evGal" data-ev="${esc(ev.id)}">${fotos.map((f,i)=>{const P=PLATS[f.c.red]||PLATS.instagram;
+      return `<button type="button" class="gtile${i===0&&fotos.length>=3?' feat':''}" data-gev="${esc(ev.id)}" data-gi="${i}" aria-label="${esc(cuName(f.c))} · ${esc(P.n)}"><img src="${esc(f.s)}" alt="${esc(L(f.c,'texto')||cuName(f.c))}" loading="lazy"><span class="cp-plat" style="--pc:${P.c}"><i aria-hidden="true"></i>${esc(P.s)}</span><span class="gtile-cap"><b>${esc(cuName(f.c))}</b>${f.cr?`<small>${esc(f.cr)}</small>`:''}</span></button>`}).join('')}</div>`:''}${sinFoto.length?`<div class="co-rows">${sinFoto.map(comuRow).join('')}</div>`:''}
     <p class="note co-note">${esc(t('co_note'))} ${cuTakedown()} · <a href="${mail}">${esc(t('co_more'))}</a></p></section>`;
 }
 
@@ -9953,6 +10298,152 @@ async function drawLunesRipple(){
   new MutationObserver(()=>{const o=$s('#storyOverlay'); if(o&&!o.classList.contains('open')){if(inDetail()){modal().classList.remove('detail'); reset(false)} if(stp()&&!stp().hidden)showPanel(null)}}).observe($s('#storyOverlay'),{attributes:true,attributeFilter:['class']});
 })();
 
+/* RIPPLE · sonido y vibración (Web Audio sintetizado, sin archivos de audio ni derechos de terceros).
+   Apagado por defecto: un solo interruptor «Sonido y vibración» (localStorage rpl_snd = '1'). Respeta prefers-reduced-motion.
+   Compartido por /mty/arte-urbano (build_murales.js lo inyecta con el marcador RFX_JS); pensado para reutilizarse en /mty y /ripple/mty. */
+window.RFX = (function () {
+  let ctx = null, on = false;
+  on = !!window.RFX_DEFAULT_ON;   /* /mty lo enciende por defecto; las demás páginas de RIPPLE siguen apagadas */
+  try { const v = localStorage.getItem('rpl_snd'); if (v !== null) on = v === '1'; } catch (e) {}
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function C() { if (!ctx && AC) ctx = new AC(); if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+  function noise(c, dur) {
+    const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = b; return s;
+  }
+  function env(g, t, a, d, pk) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(pk, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function tone(c, t, type, f0, f1, a, d, pk, dur) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    o.connect(g); g.connect(c.destination); env(g, t, a, d, pk); o.start(t); o.stop(t + (dur || d + 0.1));
+  }
+  const S = {
+    /* clic de lata de spray */
+    click(c, t) { const n = noise(c, 0.06), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'highpass'; f.frequency.value = 1800; n.connect(f); f.connect(g); g.connect(c.destination); env(g, t, 0.003, 0.05, 0.25); n.start(t); },
+    /* siseo de spray */
+    hiss(c, t) { const n = noise(c, 0.5), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(7000, t + 0.45); n.connect(f); f.connect(g); g.connect(c.destination); env(g, t, 0.05, 0.4, 0.2); n.start(t); },
+    /* golpe del sello */
+    thump(c, t) { tone(c, t, 'sine', 160, 48, 0.004, 0.22, 0.6, 0.3); },
+    /* campanita de puntos */
+    bell(c, t) { [880, 1318.5].forEach((f, i) => tone(c, t + i * 0.09, 'triangle', f, 0, 0.01, 0.5, 0.18, 0.6)); },
+    /* pop de compartir / foto */
+    pop(c, t) { tone(c, t, 'sine', 420, 900, 0.004, 0.12, 0.3, 0.2); },
+    /* ondas de RIPPLE: una gota y tres ecos cada vez más suaves */
+    ripple(c, t) { tone(c, t, 'sine', 640, 300, 0.005, 0.2, 0.32, 0.3); [0.26, 0.52, 0.8].forEach((d, i) => tone(c, t + d, 'sine', 520 - i * 40, 280, 0.01, 0.28, 0.17 / (i + 1), 0.4)); },
+    /* error suave */
+    soft(c, t) { tone(c, t, 'sine', 300, 200, 0.01, 0.25, 0.2, 0.35); }
+  };
+  return {
+    get on() { return on; },
+    state() { return ctx ? ctx.state : 'none'; },
+    toggle() { on = !on; try { localStorage.setItem('rpl_snd', on ? '1' : '0'); } catch (e) {} if (on) this.play('pop'); return on; },
+    play(name, delay) { if (!on || reduce()) return; const c = C(); if (c && S[name]) S[name](c, c.currentTime + (delay || 0)); },
+    vib(pattern) { if (on && !reduce() && navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} } }
+  };
+})();
+
+/* ============ ANIMACIÓN INSIGNIA DE RIPPLE (componente único) — 30-nov-2026 ============
+ * Es la MISMA animación del título de cucoarts.com/ripple/mty (ripple/mty/index.html, bloque «titulo RIPPLE»): la palabra RIPPLE en letra de pixeles 5x7,
+ * un pin de GPS que CAE sobre el título (no está antes), anillos de ola expandiéndose (naranja, azul, celeste, azul) y las letras rebotando en onda;
+ * con el SONIDO INSIGNIA (estampa + arpegio que sube como ola con eco). Port fiel: mismas rejillas de pixeles, mismos tiempos (impacto a 0.10 s) y mismas notas.
+ * Uso:  RIPPLE_INS.mount(canvas, {auto:true, onBlocked(bool)})  ·  RIPPLE_INS.play(canvas)  ·  RIPPLE_INS.on / RIPPLE_INS.toggle()
+ * Sonido: encendido por defecto en /mty (window.RFX_DEFAULT_ON); la preferencia se guarda en localStorage 'rpl_snd' (la misma de las demás páginas de RIPPLE).
+ * Autoplay: el AudioContext se crea/reanuda con el toque que abre la ventana; si el navegador lo bloquea, la animación corre igual, se avisa con onBlocked(true) y
+ * suena en cuanto la persona toca la animación. Con «reducir movimiento» no se anima. */
+window.RIPPLE_INS = (function () {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const PXF = { R: '1E,11,11,1E,14,12,11', I: '0E,04,04,04,04,04,0E', P: '1E,11,11,1E,10,10,10', L: '10,10,10,10,10,10,1F', E: '1F,10,10,1E,10,10,1F' };
+  const PXG = {}; Object.keys(PXF).forEach(k => { PXG[k] = PXF[k].split(',').map(h => parseInt(h, 16)); });
+  const PIN = (() => { const a = []; for (let y = 0; y < 13; y++) { a[y] = []; for (let x = 0; x < 9; x++) { const head = Math.hypot(x - 4, y - 4) <= 4.25, tail = y >= 5 && Math.abs(x - 4) <= (12.6 - y) * .6; a[y][x] = head || tail ? 1 : 0; } } return a; })();
+  const WORD = 'RIPPLE';
+  /* ---- audio (port del sonido insignia) ---- */
+  const AU = { ctx: null, bus: null, nb: null };
+  let on = !!window.RFX_DEFAULT_ON;
+  try { const v = localStorage.getItem('rpl_snd'); if (v !== null) on = v === '1'; } catch (e) {}
+  function ensure() {
+    if (!on) return false;
+    if (!AU.ctx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+        const c = AU.ctx = new AC({ latencyHint: 'interactive' });
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000;
+        const cm = c.createDynamicsCompressor(); cm.threshold.value = -14; cm.knee.value = 10; cm.ratio.value = 6; cm.attack.value = .002; cm.release.value = .1;
+        const sh = c.createWaveShaper(); const N = 2048, cu = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; cu[i] = .95 * Math.tanh(x * 1.1); } sh.curve = cu;
+        const m = c.createGain(); m.gain.value = 1; lp.connect(cm); cm.connect(sh); sh.connect(m); m.connect(c.destination); AU.bus = lp;
+        const nb = c.createBuffer(1, c.sampleRate * .5, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.nb = nb;
+      } catch (e) { AU.ctx = null; return false; }
+    }
+    if (AU.ctx.state !== 'running') { try { const pr = AU.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+    return true;
+  }
+  const running = () => !!(AU.ctx && AU.ctx.state === 'running');
+  function note(t, f, d, gn, type, f2, dest) {
+    const c = AU.ctx, o = c.createOscillator(), e = c.createGain(); o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .9);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(gn, t + .003); e.gain.exponentialRampToValueAtTime(gn * .001, t + d); o.connect(e); e.connect(dest || AU.bus); o.start(t); o.stop(t + d + .02);
+  }
+  function nz(t, d, f1, f2, gn, q) {
+    const c = AU.ctx, s = c.createBufferSource(); s.buffer = AU.nb; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q || .9; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + d);
+    const e = c.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(gn, t + Math.min(.01, d / 3)); e.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(e); e.connect(AU.bus); s.start(t); s.stop(t + d + .02);
+  }
+  const thud = (t, gn) => note(t, 196, .15, gn || 1, 'triangle', 65);
+  const stampHit = T => { nz(T, .05, 1500, 1500, .9, 1.1); thud(T, 1); note(T, 120, .16, .6, 'sine', 70); };
+  function insignia(T) {
+    stampHit(T + .10); const c = AU.ctx, inp = c.createGain(), dl = c.createDelay(.6), fb = c.createGain(), wet = c.createGain(); dl.delayTime.value = .13; fb.gain.value = .28; wet.gain.value = .36;
+    inp.connect(AU.bus); inp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(AU.bus);
+    [[659.25, 0, .1, .34], [783.99, .08, .1, .36], [1046.5, .16, .26, .42]].forEach(([fr, t, d, g]) => { note(T + .2 + t, fr, d, g, 'triangle', 0, inp); note(T + .2 + t, fr * 2, d * .8, g * .16, 'sine', 0, inp); });
+  }
+  function heard() { const c = AU.ctx; let v = null; try { const ts = c.getOutputTimestamp(); if (ts && ts.contextTime > 0 && ts.performanceTime > 0) v = ts.contextTime + (performance.now() - ts.performanceTime) / 1000; } catch (e) {} return v === null ? c.currentTime - (c.outputLatency || 0) : v; }
+
+  /* ---- dibujo (port del título de /ripple/mty) ---- */
+  function mount(tc, opts) {
+    opts = opts || {}; if (!tc || tc._rpl) return tc && tc._rpl; const tg = tc.getContext('2d');
+    const st = { T0: null, aud: false };
+    function dims() { const w = tc.parentNode ? tc.parentNode.clientWidth : 0; if (!w) return 0; const s = Math.max(2, Math.floor(Math.min(w, opts.maxW || 420) / 57)), pad = 11 * s, W2 = 35 * s + 2 * pad, H2 = 15 * s; if (tc.width !== W2 || tc.height !== H2) { tc.width = W2; tc.height = H2; tc.style.width = W2 + 'px'; } return s; }
+    const tt = now => st.T0 === null ? -1 : (st.aud ? heard() - st.T0 : now / 1000 - st.T0);
+    function ringE(cx, cy, rx, col, al, s) { const seen = new Set(); tg.fillStyle = col; tg.globalAlpha = al; const ry = Math.max(s * 1.5, rx * .3); for (let d = 0; d < 360; d += 1.2) { const x = Math.round((cx + rx * Math.cos(d * Math.PI / 180)) / s) * s, y = Math.round((cy + ry * Math.sin(d * Math.PI / 180)) / s) * s, k = x + ',' + y; if (seen.has(k)) continue; seen.add(k); tg.fillRect(x, y, s, s); } tg.globalAlpha = 1; }
+    function draw(now) {
+      const s = dims(); if (!s) return; tg.clearRect(0, 0, tc.width, tc.height); tg.imageSmoothingEnabled = false;
+      const pad = 11 * s, t = tt(now), dys = [0, 0, 0, 0, 0, 0], cx = tc.width / 2, cy = 4 * s + 3.5 * s, half = tc.width / 2;
+      if (t >= 0) {
+        if (t < .10) for (let i = 0; i < 6; i++) dys[i] = -2 * s * (t / .10);
+        else for (let i = 0; i < 6; i++) { const u = t - .10 - Math.abs(i - 2.5) * .06; if (u >= 0) dys[i] = -2.6 * s * Math.exp(-u * 2.6) * Math.sin(u * 13); }
+        [[.10, '#EA663D'], [.22, '#067DFF'], [.34, '#ABCFDD'], [.46, '#067DFF']].forEach(([b, c]) => { const u = t - b; if (u >= 0 && u < .95) { const q = Math.floor(u / .05) / 19; ringE(cx, cy, s * 3 + q * (half - s * 2), c, Math.max(.12, 1 - q), Math.max(1, Math.round(s / 2))); } });
+        if (t < .34) {
+          const p = Math.max(2, Math.round(s * .55)), dy = t < .04 ? -40 : (t < .08 ? -20 : (t < .10 ? -8 : 0)), al = t < .24 ? 1 : Math.max(0, 1 - (t - .24) / .10); tg.globalAlpha = al;
+          for (let y = 0; y < 13; y++) for (let x = 0; x < 9; x++) { if (!PIN[y][x]) continue; const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !(PIN[y + b] && PIN[y + b][x + a])); const hole = Math.hypot(x - 4, y - 4) < 1.6; tg.fillStyle = edge ? '#232322' : (hole ? '#FFE7CF' : '#EA663D'); tg.fillRect(Math.round(cx - 4.5 * p + x * p), Math.round(cy + s * 1.2 - 13 * p + y * p + dy), p, p); }
+          tg.globalAlpha = 1;
+        }
+      } else if (!RM.matches) { for (let i = 0; i < 6; i++) dys[i] = Math.round(Math.sin(now / 1000 * 2.4 - i * .85) * 1.4) * s; }
+      for (let i = 0; i < 6; i++) { const rows = PXG[WORD[i]]; tg.fillStyle = '#232322'; rows.forEach((b, r) => { for (let c = 0; c < 5; c++) if (b & (16 >> c)) tg.fillRect(pad + i * 6 * s + c * s, 4 * s + r * s + Math.round(dys[i] / s) * s, s, s); }); }
+      if (t > 1.5) st.T0 = null;
+    }
+    function play() {
+      if (RM.matches) { st.T0 = null; draw(performance.now()); return; }
+      const ok = ensure() && running();
+      if (ok) { st.aud = true; st.T0 = AU.ctx.currentTime + .006; insignia(st.T0); if (opts.onBlocked) opts.onBlocked(false); }
+      else {
+        st.aud = false; st.T0 = performance.now() / 1000 + .006;
+        if (on && AU.ctx) { try { AU.ctx.resume().then(() => { if (running() && performance.now() / 1000 - st.T0 < .6) insignia(AU.ctx.currentTime + .004); if (opts.onBlocked) opts.onBlocked(!running()); }).catch(() => {}); } catch (e) {} }
+        if (opts.onBlocked) setTimeout(() => opts.onBlocked(on && !running()), 350);
+      }
+    }
+    tc.setAttribute('role', 'button'); tc.setAttribute('tabindex', '0'); tc.setAttribute('aria-label', 'RIPPLE'); tc.title = 'RIPPLE';
+    tc.addEventListener('click', play); tc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+    let last = 0; (function loop(now) { if (!document.contains(tc)) return; if (RM.matches) { if (now - last > 400) { last = now; draw(now); } } else if (now - last > 30) { last = now; draw(now); } requestAnimationFrame(loop); })(performance.now());
+    const api = { play }; tc._rpl = api; if (opts.auto) setTimeout(play, 60); return api;
+  }
+  return { mount, play: c => c && c._rpl && c._rpl.play(), get on() { return on; },
+    toggle() { on = !on; try { localStorage.setItem('rpl_snd', on ? '1' : '0'); } catch (e) {} if (window.RFX && RFX.on !== on) { try { RFX.toggle(); } catch (e) {} } return on; },
+    ensure, running };
+})();
+
 /* ============ RIPPLE dentro de /mty (9-nov-2026) ============
  * 1) Botones de feria y de juego (🎪 🎮) en la fila de iconos de cada evento: al tocarlos abren una descripción corta con su enlace a cucoarts.com/ripple/mty; aviso y sección del juego en la portada.
  * 2) Si la persona ya reclamó su usuario (localStorage mty_player, lo guarda la página del juego), cada vez que comparte un evento desde aquí
@@ -9994,6 +10485,149 @@ document.addEventListener('click',e=>{
   let id=null; const m=/^#\/evento\/([a-z0-9-]+)/.exec(location.hash||''); if(m)id=m[1];
   if(el.matches('#storyShare,#storyDl,#storyCopy')&&typeof storyKey!=='undefined'&&typeof HOME_KEYS!=='undefined'&&!HOME_KEYS.includes(storyKey)&&!String(storyKey).startsWith('f:'))id=storyKey;
   mvsaShared(id);
+});
+
+/* ============ Fila de acciones de la portada + Boletín semanal (martes) — 30-nov-2026 ============
+ * Una sola fila: Compartir | RIPPLE | Boletín. Compartir abre su ventana de historia; RIPPLE y Boletín abren la misma ventanita (popover) que los filtros (openPop en 06_views.js, tipos 'ripple' y 'news').
+ * Modos (window.MTY_BOLETIN, lo fija build_public.js con la variable de entorno MTY_BOLETIN):
+ *   'live' -> envía al servidor (POST {MTY_BOLETIN_URL} tipo 'boletin'); REQUIERE desplegar el tipo nuevo en la Lambda de requests (aún NO existe).
+ *   'sim'  -> MODO PRUEBA: guarda solo en localStorage de este navegador y lo dice en pantalla. Nunca llega a ningún servidor.
+ *   sin definir en la página pública -> el botón NO se muestra (así no se publica un formulario que no guarda nada).
+ *   en la versión local de demo (no PUB) -> 'sim'. */
+const BOL_MODE=window.MTY_BOLETIN||(PUB?null:'sim');
+Object.assign(T.es,{
+  hb_group:'Compartir, jugar y suscribirse', rip_q:'¿Sabías que…?', rip_src:'Fuente', rip_more:'Otro dato', rip_snd_on:'Sonido', rip_snd_off:'Sonido', rip_wave:'Ver las ondas', rip_tap:'Toca la animación para activar el sonido', pop_rip_h:'RIPPLE',
+  bol_btn:'Boletín de los martes', bol_hook:'Los eventos de arte de la semana en Monterrey, cada martes en tu correo.',
+  bol_mail:'Tu correo', bol_ph:'tu@correo.com', bol_go:'Suscribirme',
+  bol_consent:'Acepto recibir el boletín y que CUCO ARTS guarde mi correo solo para eso.', bol_priv:'Aviso de privacidad',
+  bol_off:'Te das de baja cuando quieras escribiendo a hello@cucoarts.com.',
+  bol_e_mail:'Revisa tu correo: parece incompleto.', bol_e_cons:'Necesitamos tu aceptación para suscribirte.', bol_e_srv:'No pudimos guardarlo. Inténtalo de nuevo en un rato.',
+  bol_ok_h:'¡Listo!', bol_ok_p:'Te escribiremos los martes.', bol_dup:'Ya estabas suscrito con este correo.', bol_sim:'MODO PRUEBA: este correo NO se guardó en ningún servidor.'
+});
+Object.assign(T.en,{
+  hb_group:'Share, play and subscribe', rip_q:'Did you know…?', rip_src:'Source', rip_more:'Another fact', rip_snd_on:'Sound', rip_snd_off:'Sound', rip_wave:'See the ripples', rip_tap:'Tap the animation to turn the sound on', pop_rip_h:'RIPPLE',
+  bol_btn:'Tuesday newsletter', bol_hook:'This week’s visual-arts events in Monterrey, in your inbox every Tuesday.',
+  bol_mail:'Your email', bol_ph:'you@email.com', bol_go:'Subscribe',
+  bol_consent:'I agree to receive the newsletter and that CUCO ARTS stores my email only for that.', bol_priv:'Privacy notice',
+  bol_off:'Unsubscribe anytime by writing to hello@cucoarts.com.',
+  bol_e_mail:'Check your email: it looks incomplete.', bol_e_cons:'We need your consent to subscribe you.', bol_e_srv:'We could not save it. Please try again in a bit.',
+  bol_ok_h:'Done!', bol_ok_p:'We will write to you on Tuesdays.', bol_dup:'You were already subscribed with this email.', bol_sim:'TEST MODE: this email was NOT saved on any server.'
+});
+const ICON_MAIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>';
+const HB_T={es:{share:"Compartir",rip:"RIPPLE",news:"Boletín"},en:{share:"Share",rip:"RIPPLE",news:"Newsletter"}};
+function heroBtns(){
+  const H=HB_T[LANG]||HB_T.es, M=MVSA_H[LANG]||MVSA_H.es;
+  return `<div class="hrow" role="group" aria-label="${esc(t("hb_group"))}">
+    <button class="hb hb-share" type="button" data-story="agenda" aria-label="${esc(t("ag_btn"))}">${ICON_SHARE}<span>${esc(H.share)}</span></button>
+        <button class="hb hb-rip" type="button" data-pop="ripple" aria-haspopup="dialog" aria-expanded="false" aria-label="RIPPLE: ${esc(M.bar)}">${ICON_RIPPLE}<span>${esc(H.rip)}</span></button>
+    ${BOL_MODE?`<button class="hb hb-news" type="button" data-pop="news" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(t("bol_btn"))}">${ICON_MAIL}<span>${esc(H.news)}</span></button>`:""}
+  </div>`;
+}
+const ICON_RIPPLE='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#067DFF" stroke="#232322" stroke-width="1.6"/><circle cx="12" cy="12" r="7" stroke="#067DFF" stroke-width="2.2"/><circle cx="12" cy="12" r="10.6" stroke="#067DFF" stroke-width="2" opacity=".55"/></svg>';
+const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>';
+/* Datos curiosos de RIPPLE: cada uno = conclusión (x) + invitación al espectador (y) + método (s). Se calculan al abrir con los datos reales cargados en /mty.
+   c: C = COMPROBADO (conteo directo de la agenda/puntos), solo datos COMPROBADOS (nada inferido ni estimado). Nada se inventa: sin datos suficientes, el dato no sale. */
+function ripFacts(){
+  const en=LANG==='en', N=n=>Number(n).toLocaleString(en?'en-US':'es-MX'), out=[], S=(a,b)=>en?b:a;
+  const act=EVENTS.filter(e=>estado(e).k!=='archivo'), tot=EVENTS.length;
+  const free=EVENTS.filter(e=>e.gratis===true).length;
+  if(free>=5){const k=Math.round(tot/free);
+    out.push({c:'C',x:en?'About 1 in '+k+' events in the agenda has confirmed free entry ('+N(free)+' of '+N(tot)+').':'Alrededor de 1 de cada '+k+' eventos de la agenda tiene entrada libre confirmada ('+N(free)+' de '+N(tot)+').',y:S('¿A cuál entras primero?','Which one are you going to first?'),s:S('Conteo de la agenda de /mty','Count of the /mty agenda')});}
+  const zc={}; EVENTS.forEach(e=>[...new Set(evZones(e))].forEach(z=>{zc[z]=(zc[z]||0)+1}));
+  const zt=Object.entries(zc).sort((a,b)=>b[1]-a[1])[0];
+  if(zt&&ZONES[zt[0]]){const nm=L(ZONES[zt[0]],'corto'), pc=Math.round(zt[1]/tot*100);
+    out.push({c:'C',x:en?nm+' is where the most happens: '+pc+'% of the agenda ('+N(zt[1])+' of '+N(tot)+' events).':nm+' es donde más pasa: el '+pc+' % de la agenda ('+N(zt[1])+' de '+N(tot)+' eventos).',y:S('¿Cuál será tu zona?','Which will be your zone?'),s:S('Eventos por zona cultural; uno cuenta en cada zona donde tiene sede','Events per cultural zone; one counts in each zone where it has a venue')});}
+  const sp=new Set(EVENTS.map(e=>e.lugar)).size;
+  if(sp>=10)out.push({c:'C',x:en?N(sp)+' different venues have hosted events in the agenda.':N(sp)+' espacios distintos han tenido eventos en la agenda.',y:S('¿Cuántos conoces ya?','How many do you already know?'),s:S('Espacios distintos con al menos un evento','Distinct venues with at least one event')});
+  const soon=act.filter(e=>{const d=diasPara(e); return d>=0&&d<=7}).length;
+  if(soon>0)out.push({c:'C',x:en?N(soon)+' events start in the next 7 days.':N(soon)+' eventos empiezan en los próximos 7 días.',y:S('Esta semana hay plan: ¿con quién vas?','There is a plan this week: who are you going with?'),s:S('Fecha de inicio de la agenda, desde hoy','Start dates in the agenda, from today')});
+  const fin=EVENTS.filter(e=>e.fin&&!e.finIncierto&&parse(e.fin)>=today()).sort((a,b)=>b.fin.localeCompare(a.fin))[0];
+  if(fin)out.push({c:'C',x:en?'«'+eT(fin)+'» stays open until '+fmt(fin.fin)+', the farthest closing date in the agenda.':'«'+eT(fin)+'» sigue abierta hasta el '+fmt(fin.fin)+': es el cierre más lejano de la agenda.',y:S('Hay tiempo: ¿la agendas hoy?','There is time: will you schedule it today?'),s:S('Fecha de cierre publicada por el organizador','Closing date published by the organizer')});
+  const ph=(typeof COM_PTS_HIST!=='undefined'&&COM_PTS_HIST.length)?COM_PTS_HIST[COM_PTS_HIST.length-1]:null;
+  if(ph&&ph.total){
+    out.push({c:'C',x:en?'Together we have earned '+N(ph.total)+' RIPPLE points: every event, post and story counts.':'Entre todos ya sumamos '+N(ph.total)+' puntos RIPPLE: cada evento, post e historia cuenta.',y:S('¿Cuántos pondrás tú?','How many will you add?'),s:S('Puntos acumulados al ','Points accumulated as of ')+fmtShort(ph.fecha)});
+    const top=Object.entries(ph.porEvento||{}).sort((a,b)=>b[1]-a[1])[0], tev=top&&EVENTS.find(e=>e.id===top[0]);
+    if(tev)out.push({c:'C',x:en?'«'+eT(tev)+'» is the event that has earned the most RIPPLE points: '+N(top[1])+'.':'«'+eT(tev)+'» es el evento que más puntos RIPPLE ha sumado: '+N(top[1])+'.',y:S('¿Cuál será el siguiente en la cima?','Which one will be next at the top?'),s:S('Puntos por evento al ','Points per event as of ')+fmtShort(ph.fecha)});}
+  return out;
+}
+let ripLast=-1;
+function ripFactHTML(){
+  const L2=ripFacts(); if(!L2.length)return '';
+  let i=Math.floor(Math.random()*L2.length); if(L2.length>1&&i===ripLast)i=(i+1)%L2.length; ripLast=i;
+  const f=L2[i];
+  return `<p class="rp-q">${esc(t('rip_q'))}</p><p class="rp-fact">${esc(f.x)}</p><p class="rp-inv">${esc(f.y)}</p><p class="rp-src">${esc(t('rip_src'))}: ${esc(f.s)}</p>`;
+}
+function ripSndSync(){const b=$('#rpSnd'); if(!b)return; const on=!!(window.RIPPLE_INS&&RIPPLE_INS.on); b.setAttribute('aria-pressed',on); b.innerHTML=(on?SPK_ON:SPK_OFF)+'<span>'+esc(t(on?'rip_snd_on':'rip_snd_off'))+'</span>'}
+/* componente único: la animación insignia (pin que cae + ondas + sonido) vive en ripple_insignia.js; aquí solo se monta donde se invita a abrir RIPPLE */
+function rippleTitleHTML(id){return '<canvas class="rp-title" id="'+id+'" aria-label="RIPPLE"></canvas>'}
+function rippleMount(id,auto){const c=document.getElementById(id); if(c&&window.RIPPLE_INS)RIPPLE_INS.mount(c,{auto:auto!==false,onBlocked(b){const h=$('#rpHint'); if(h)h.hidden=!b}})}
+function heroPopHTML(kind){
+  if(kind==="ripple"){const M=MVSA_H[LANG]||MVSA_H.es, pl=mvsaPlayer();
+    return `<div class="rp"><div class="rp-title-wrap">${rippleTitleHTML("rpTitle")}</div><p class="rp-hint" id="rpHint" hidden>${esc(t("rip_tap"))}</p>
+      <div class="rp-card" id="rpCard">${ripFactHTML()}</div>
+      <div class="rp-act"><a class="hp-go" href="/ripple/mty?utm_source=mty_home${pl?"":"#unete"}">${esc(pl?M.play:M.claim)} \u2192</a><button class="rp-more" type="button" id="rpMore">\u21BB ${esc(t('rip_more'))}</button><button class="rp-snd" type="button" id="rpSnd" aria-pressed="false"></button></div></div>`}
+  return `<p class="bol-hook">${esc(t("bol_hook"))}</p>
+      <form class="bol-form" id="bolForm" novalidate>
+        <label for="bolMail" style="position:absolute;left:-9999px">${esc(t("bol_mail"))}</label>
+        <div class="bol-row"><input type="email" id="bolMail" autocomplete="email" inputmode="email" maxlength="120" placeholder="${esc(t("bol_ph"))}"><button class="bol-go" type="submit">${esc(t("bol_go"))}</button></div>
+        <label class="bol-cons"><input type="checkbox" id="bolCons"><span>${esc(t("bol_consent"))} <a href="/privacidad" target="_blank" rel="noopener">${esc(t("bol_priv"))}</a></span></label>
+        <input type="text" id="bolHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <div class="bol-err" id="bolErr" role="alert" hidden></div>
+        <p class="bol-off">${esc(t("bol_off"))}</p>
+      </form>
+      <div class="bol-done" id="bolDone" aria-live="polite" hidden></div>`;
+}
+function bolSend(mail){
+  if(BOL_MODE==='sim'){
+    try{const k='mty_boletin_prueba',a=JSON.parse(localStorage.getItem(k)||'[]'); if(a.some(x=>x.correo===mail))return Promise.resolve({ok:true,dup:true,sim:true}); a.push({correo:mail,lang:LANG,fecha:new Date().toISOString()}); localStorage.setItem(k,JSON.stringify(a))}catch(e){}
+    return Promise.resolve({ok:true,sim:true});
+  }
+  const url=window.MTY_BOLETIN_URL; if(!url)return Promise.resolve({ok:false});
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-api-key':(API&&API.key)||''},body:JSON.stringify({type:'boletin',lang:LANG,website:($('#bolHp')||{}).value||'',values:{correo:mail,consent:'on'}})})
+    .then(r=>r.json().then(j=>({ok:r.status===200&&!!(j&&j.ok)}),()=>({ok:false}))).catch(()=>({ok:false}));
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='bolForm')return; e.preventDefault();
+  const mail=$('#bolMail').value.trim(), err=$('#bolErr'); err.hidden=true;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){err.textContent=t('bol_e_mail');err.hidden=false;$('#bolMail').focus();return}
+  if(!$('#bolCons').checked){err.textContent=t('bol_e_cons');err.hidden=false;return}
+  if($('#bolHp').value){showBolDone(false);return}   /* bots: se finge éxito sin enviar */
+  const go=$('.bol-go',e.target); go.disabled=true;
+  const r=await bolSend(mail); go.disabled=false;
+  if(!r.ok){err.textContent=t('bol_e_srv');err.hidden=false;return}
+  showBolDone(r.sim,r.dup);
+});
+function showBolDone(sim,dup){
+  $('#bolForm').hidden=true; const d=$('#bolDone'); d.hidden=false;
+  d.innerHTML=`<div class="bol-tick" aria-hidden="true">✓</div><b>${esc(t('bol_ok_h'))}</b><span>${esc(dup?t('bol_dup'):t('bol_ok_p'))}</span>${sim?`<em class="bol-sim">${esc(t('bol_sim'))}</em>`:''}`;
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('.hb[data-pop]'); if(!b)return; if(typeof popKind!=='undefined'&&popKind===b.dataset.pop){closePop();return} openPop(b.dataset.pop,b)});
+
+/* RIPPLE: sonido solo tras un toque; el interruptor guarda la preferencia (mismo rpl_snd que las demás páginas de RIPPLE) */
+document.addEventListener('click',e=>{
+  const sd=e.target.closest('#rpSnd'); if(sd){if(window.RIPPLE_INS){RIPPLE_INS.toggle(); ripSndSync(); if(RIPPLE_INS.on)RIPPLE_INS.play($('#rpTitle'))} return}
+  if(e.target.closest('#rpMore')){const c=$('#rpCard'); if(c){c.innerHTML=ripFactHTML(); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip')} return}
+  const o=e.target.closest('.hb[data-pop="ripple"]'); if(o){setTimeout(()=>{ripSndSync(); rippleMount('rpTitle',true)},0)}
+});
+
+/* Transición del carrusel a la página del evento: el cartel «viaja» de la tarjeta a su lugar en la página (View Transitions; si el navegador no lo soporta o se pidió reducir movimiento, entra normal) */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.pxc'); if(!c||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
+  if(!document.startViewTransition||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
+  const h=c.getAttribute('href'); if(!h||h.length<2)return;
+  e.preventDefault(); e.stopPropagation();
+  const im=$('.pxim',c); if(im)im.style.viewTransitionName='evposter'; window.__vtPoster=true;
+  try{document.startViewTransition(()=>{go2(h); if(im)im.style.viewTransitionName=''})}catch(err){go2(h)}
+},true);
+
+/* en la página de cada evento, al abrir el panel de RIPPLE (botón 🎮) se muestra la misma animación insignia */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-info="game"]'); if(!b)return;
+  setTimeout(()=>{const pn=document.getElementById('info-game'); if(!pn||pn.hidden)return; const ic=$('.ip-ic',pn); if(!ic)return;
+    if(!ic.querySelector('canvas')){ic.innerHTML='<canvas class="rp-title mini" id="rpTitleEv" aria-label="RIPPLE"></canvas>';pn.classList.add('rpl')}
+    rippleMount('rpTitleEv',true)},30);
 });
 
 /* ============ MENÚ DE CUCOARTS.COM (solo en la página pública) ============ */
