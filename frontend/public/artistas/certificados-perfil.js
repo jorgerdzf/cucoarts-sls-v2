@@ -10,7 +10,7 @@
  let certs=[];
  async function carga(){
   let ids=[];
-  try{ids=({"romualdo-castaneda":["CA-2026-001"]})[slug]||[]}catch(e){return}
+  try{ids=({"romualdo-castaneda":["CA-2026-001"],"tankez77":["CA-2026-005"]})[slug]||[]}catch(e){return}
   if(!ids.length)return;
   certs=(await Promise.all(ids.map(id=>fetch(`/certificado/datos/${encodeURIComponent(id)}.json`).then(r=>r.json()).catch(()=>null)))).filter(Boolean);
   if(!certs.length)return;

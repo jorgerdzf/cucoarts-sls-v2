@@ -1,0 +1,129 @@
+{
+ "id": "CA-2026-005",
+ "estado": "Registrado",
+ "emitido": "2026-12-09",
+ "emitido_txt": "9 dic 2026",
+ "url_futura": "https://cucoarts.com/certificado/CA-2026-005",
+ "titulo": "IMPLACABLE",
+ "artista": {
+  "slug": "tankez77",
+  "nombre": "Tankez77",
+  "nombre_legal": "",
+  "perfil": "/artistas/tankez77?ref=certificado",
+  "tienda": ""
+ },
+ "propietario_publico": "Colección privada",
+ "sello_txt": "Obra única",
+ "lead": "Obra original de Tankez77, hecha por encargo con un diseño personalizado: un retrato en esténcil sobre un fondo de aerosol, con palabras que se leen como una lista de principios. Aquí están sus características y su registro.",
+ "imagen_principal": {
+  "src": "/certificado/img/implacable-DSC08936.jpg",
+  "alt": "«IMPLACABLE», obra de Tankez77: retrato en blanco y negro de una figura sonriente con rastas y lentes, sobre un fondo de aerosol verde, amarillo, naranja y rojo; arriba, el título en azul",
+  "w": 1600,
+  "h": 1600
+ },
+ "ficha": [
+  {
+   "k": "Título",
+   "v": "IMPLACABLE"
+  },
+  {
+   "k": "Artista",
+   "v": "Tankez77"
+  },
+  {
+   "k": "Técnica",
+   "v": "Aerosol sobre esténcil, marcador Posca y acrílico sobre bastidor de tela"
+  },
+  {
+   "k": "Medidas",
+   "v": "50 × 50 cm"
+  },
+  {
+   "k": "Año",
+   "v": "2026"
+  },
+  {
+   "k": "Edición",
+   "v": "Obra única por encargo"
+  },
+  {
+   "k": "Marco",
+   "v": "Sin marco"
+  },
+  {
+   "k": "Firma",
+   "v": "«Tankez77», en el canto izquierdo del bastidor"
+  },
+  {
+   "k": "Hecho en",
+   "v": "Monterrey, N.L., México"
+  },
+  {
+   "k": "Propietario",
+   "v": "Colección privada"
+  },
+  {
+   "k": "Certificado",
+   "v": "CA-2026-005"
+  }
+ ],
+ "evidencia": [
+  {
+   "src": "/certificado/img/implacable-DSC09063.jpg",
+   "t": "Firma en el canto",
+   "c": "«Tankez77», escrito en amarillo sobre el canto verde del bastidor."
+  },
+  {
+   "src": "/certificado/img/implacable-DSC09101.jpg",
+   "t": "Esquina del bastidor",
+   "c": "Una esquina vista de lado: el esténcil sigue por el canto, con un oso en rojo y amarillo."
+  },
+  {
+   "src": "/certificado/img/implacable-DSC09049.jpg",
+   "t": "El título y la rosa de los vientos",
+   "c": "Detalle de la parte superior: «IMPLACABLE» en azul y una rosa de los vientos en esténcil."
+  },
+  {
+   "src": "/certificado/img/implacable-DSC08983.jpg",
+   "t": "Flor y corazón",
+   "c": "Una flor roja con hojas verdes sobre un corazón rojo goteado, y la marca RESIS77E en el borde."
+  },
+  {
+   "src": "/certificado/img/implacable-DSC08870.jpg",
+   "t": "El artista con su obra",
+   "c": "Tankez77 junto a IMPLACABLE en su estudio."
+  },
+  {
+   "src": "/certificado/img/implacable-DSC08998.jpg",
+   "t": "Tatuaje y león",
+   "c": "Detalle del brazo tatuado de la figura y un león en esténcil verde y amarillo."
+  },
+  {
+   "src": "/certificado/img/implacable-DSC09015.jpg",
+   "t": "Volcán y palabras",
+   "c": "Un volcán en esténcil y las palabras «valentía», «perseverancia», «lealtad» y «palabra»."
+  }
+ ],
+ "historia_titulo": "",
+ "historia": [],
+ "fechas": [
+  {
+   "cuando": "Sep 2026",
+   "t": "Se encarga la obra",
+   "d": "Un cliente encarga a Tankez77 una pieza original de 50 × 50 cm con diseño personalizado, a través de CUCO ARTS.",
+   "e": "🖌️"
+  },
+  {
+   "cuando": "8 y 9 dic 2026",
+   "t": "Documentación con el artista",
+   "d": "Fotos de la obra terminada, de su firma en el canto y de Tankez77 con ella en su estudio.",
+   "e": "📸"
+  },
+  {
+   "cuando": "9 dic 2026",
+   "t": "Emisión del certificado",
+   "d": "CUCO ARTS registra la obra con el número CA-2026-005.",
+   "e": "✅"
+  }
+ ]
+}
