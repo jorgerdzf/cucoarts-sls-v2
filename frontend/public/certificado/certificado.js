@@ -55,7 +55,7 @@ function render(){
   </div>
   <div class="portrait">
    <div class="frw">
-    <button class="fr" type="button" id="heroImg" aria-label="Ampliar la foto de ${esc(C.titulo)}"><img src="${esc(im.src)}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}"></button>
+    <button class="fr" type="button" id="heroImg" style="aspect-ratio:${im.w}/${im.h};width:min(100%,calc(66vh*${(im.w/im.h).toFixed(4)}))" aria-label="Ampliar la foto de ${esc(C.titulo)}"><img src="${esc(im.src)}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}"></button>
     <div class="stamp mono">${esc(C.sello_txt||"Obra original firmada")}</div>
    </div>
   </div>

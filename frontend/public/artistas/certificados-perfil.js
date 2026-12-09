@@ -23,7 +23,7 @@
  function card(c){
   const src=new URL(c.imagen_principal.src,base).href,meta=[fv(c,"Técnica"),fv(c,"Medidas")].filter(Boolean).join(" · ");
   const href=`/certificado/${encodeURIComponent(c.id)}`;
-  return `<article class="cc2"><a class="cc2-i" href="${esc(href)}" tabindex="-1" aria-hidden="true"><img src="${esc(src)}" alt="" loading="lazy"></a>
+  return `<article class="cc2"><a class="cc2-i" href="${esc(href)}" tabindex="-1" aria-hidden="true"><img src="${esc(src)}" width="${c.imagen_principal.w||0}" height="${c.imagen_principal.h||0}" alt="" loading="lazy"></a>
    <div class="cc2-b"><span class="mono">N.º ${esc(c.id)}</span><h3>${esc(c.titulo)}</h3>
    <span class="cc2-s"><i aria-hidden="true">✓</i>CUCO ARTS · ${esc(c.emitido_txt)}</span>
    ${meta?`<p class="cc2-m">${esc(meta)}</p>`:""}
