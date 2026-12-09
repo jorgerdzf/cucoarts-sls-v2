@@ -2047,6 +2047,73 @@ footer.cf{border:0;margin-top:40px;padding:clamp(36px,6vw,64px) 0 28px;backgroun
 
 .plgal{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.plgal img{aspect-ratio:4/5;filter:grayscale(.15)}
 
+/* ===== 9-dic-2026: fila de 3 acciones (Planea · Comunidad · Ferias) + cinta Ahora/Pronto + «Noviembre en 5 números» ===== */
+.acts{padding:14px 0 6px}
+.actrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto}
+.actb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;box-sizing:border-box;padding:8px 4px;border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);font:800 11.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap;color:#232322;background:#F7D649}
+.actb i{font-style:normal;font-size:22px;line-height:1;flex:none}
+.actb span{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.act-comm{background:#CDE8D8}
+.act-fer{background:#644DEF;color:#fff}
+.actb:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.actb:focus-visible,.ferrib:focus-visible,.novc:focus-visible,.novshare:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+.actb[aria-expanded=true]{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ferrib{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;margin:14px auto 0;min-height:44px;box-sizing:border-box;padding:6px 14px;border:2.5px solid var(--ink);border-radius:999px;background:var(--surface);color:var(--ink);font:700 13px/1.2 var(--sans);cursor:pointer;text-align:left}
+.ferrib b{flex:none;font:800 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#644DEF;color:#fff;border-radius:999px;padding:5px 9px}
+.ferrib.now b{background:#FA2713}
+.ferrib .ribt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ferrib em{flex:none;font-style:normal;font:700 11px/1 var(--mono);opacity:.75}
+.ferrib i{flex:none;font-style:normal;font-weight:800}
+.ferrib:hover{background:#FFE7CF;color:#232322}
+@media(max-width:380px){.actb{font-size:10.5px;letter-spacing:.02em}}
+/* modos dentro de la ventanita de Planea */
+.vmodes{display:flex;gap:8px;margin:0 0 12px}
+.vmode{flex:1 1 0;min-height:44px;border:2.5px solid #232322;border-radius:999px;background:#fff;color:#232322;font:800 12px/1.1 var(--mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:6px 8px}
+.vmode.on{background:#232322;color:#F7D649}
+.vmode:focus-visible{outline:3px solid #067DFF;outline-offset:2px}
+.ferpop .pxwrap{position:static}
+.ferpop .pxrow{flex-wrap:wrap;overflow:visible;gap:14px 12px;padding:4px 2px 8px}
+.ferpop .pxc,.ferpop .fx.pxc{flex:0 0 calc(50% - 6px);max-width:calc(50% - 6px)}
+.ferpop .pxnav{display:none!important}
+.fpop #visit .sub,.fpop #comunidad .sub{margin-top:0}
+.fpop .chip{background:#fff;color:#232322;border-color:#232322}
+.fpop .chip[aria-pressed="true"]{background:#232322;color:#F7D649}
+.fpop .vcard,.fpop .recitem{background:#fff;color:#232322;border-color:#232322}
+.fpop .vcard .meta,.fpop .recitem .note,.fpop .note,.fpop .meta{color:#4a4a45}
+/* Noviembre en 5 números */
+.novsec{padding:18px 0 8px}
+.novhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.novttl h2{margin:0}
+.novsub{margin:4px 0 0;font:700 12px/1.35 var(--mono);color:var(--muted)}
+.novat{color:var(--ink);background:#F7D649;border-radius:6px;padding:1px 6px;margin-right:4px}
+:root[data-theme="dark"] .novat{color:#232322}
+.novshare{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#F7D649;color:#232322;font:800 22px/1 var(--sans);cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;padding:0}
+.novshare:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.novwrap .pxnav{top:126px}
+.novrow{gap:16px;padding:10px 8px 18px 2px}
+.novc{flex:0 0 clamp(200px,62vw,232px);aspect-ratio:1/1;box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 14px 12px;border:3px solid var(--ink);border-radius:22px;background:#F7D649;color:#232322;box-shadow:5px 5px 0 var(--ink);text-align:left;cursor:pointer;font-family:var(--sans);transition:transform .16s,box-shadow .16s}
+.novc:hover{transform:translate(-2px,-3px);box-shadow:8px 8px 0 var(--ink)}
+.novc[aria-pressed=true]{background:#232322;color:#F7D649;box-shadow:3px 3px 0 #F7D649;border-color:#F7D649}
+.novk{font:800 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:2px solid currentColor;border-radius:999px;padding:4px 8px;display:inline-flex;align-items:center}
+.novk .zdot{width:9px;height:9px;margin-right:6px}
+.novn{font-size:clamp(52px,16vw,64px);line-height:.9;letter-spacing:-.04em;font-weight:900;margin-top:2px}
+.novt{font-size:14.5px;line-height:1.2;font-weight:800;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.novs{font:700 10.5px/1.3 var(--mono);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.novgo{margin-top:auto;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;font:800 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-top:2px solid currentColor;padding-top:8px}
+.novgo i{font-style:normal;font-size:16px}
+@media(min-width:900px){.novc{flex-basis:232px}}
+.novmet{margin:2px 0 0;border-top:2px solid var(--line)}
+.novmet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:800 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;list-style:none}
+.novmet>summary::-webkit-details-marker{display:none}
+.novmet>summary::before{content:"+";font-size:20px;margin-right:8px;line-height:1}
+.novmet[open]>summary::before{content:"–"}
+.novmb{max-width:640px;padding:0 0 8px}
+.novmb p{margin:0 0 8px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.novc,.actb,.novshare{transition:none}.novc:hover,.actb:hover{transform:none}}
+.fpop #visit .sub,.fpop #comunidad .sub,.fpop .pxz,.fpop .pxd{color:#3b3b37}
+.fpop .gh{color:#232322}
+.acts{margin-top:-12px}
+
 /* Menú de cucoarts.com para la página pública /mty. Mismo contenido y mismo comportamiento que SiteMenu.tsx de la landing. */
 .cl-menubtn{display:inline-flex;align-items:center;gap:10px;font:700 12px "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--ink);
   border:2px solid var(--ink);border-radius:999px;padding:7px 15px 7px 13px;cursor:pointer;position:relative;transition:background .2s,color .2s,translate .15s,box-shadow .15s;box-shadow:3px 3px 0 #EA663D}
@@ -6571,6 +6638,9 @@ const COM_REGIOS={"regios":[{"ig":"vinalay_bp","nombre":"","alta":"2026-11-09","
 /* GENERADO por herramientas\aplicar_cuentas.js desde data\cuentas_base.json — no editar a mano. handle -> [tipo, sector, ambito, grupo, colabora, revisar]. grupo: com|esp|mus|ins|esc|med|mar|evt|propia|sin. tipo: espacio|museo|institucion|medio|empresa|evento|propia|colectivo|sin (por clasificar); las personas no se listan (ausente = persona). */
 const CUENTAS_TIPO={"juventudregia":["institucion","gobierno","municipal","ins",0,0],"juventudgpe":["institucion","gobierno","municipal","ins",0,0],"juventudjuareznl":["institucion","gobierno","municipal","ins",0,0],"juventudsp":["institucion","gobierno","municipal","ins",0,0],"cultura.sn":["institucion","gobierno","municipal","ins",0,0],"mty.turismoescultura":["institucion","gobierno","municipal","ins",0,0],"cultura.stgo":["institucion","gobierno","municipal","ins",0,0],"festivalsantalucia":["institucion","gobierno",null,"ins",0,0],"conartenl":["institucion","gobierno","estatal","ins",0,0],"centrodelasartes_conarte":["institucion","gobierno","estatal","ins",0,0],"casadlacultura_conarte":["institucion","gobierno","estatal","ins",0,0],"museomarco":["institucion","gobierno",null,"ins",0,0],"a.p.mty":["colectivo","asociacion",null,"com",0,0],"asociaciondelaplasticasp":["colectivo","asociacion",null,"com",0,0],"ucafarq":["institucion","educativo",null,"esc",0,0],"cultura.fav":["institucion","educativo",null,"esc",0,0],"ceiidauanl":["institucion","educativo",null,"esc",0,0],"radicalespaciocultural":["espacio","privado",null,"esp",0,0],"drexelgaleria":["espacio","privado",null,"esp",0,0],"m1881avantgarde":["espacio","privado","--tipo","esp",0,0],"parquearboledamx":["espacio","privado",null,"esp",0,0],"famamonterrey":["evento","privado","--tipo","evt",0,0],"cuadrantemty":["evento",null,null,"evt",0,0],"galerialarevo":["espacio","privado",null,"esp",0,0],"huskycoffeeshop":["espacio","privado",null,"esp",1,0],"sculturanl":["institucion","gobierno","estatal","ins",0,0],"parquefundidora":["espacio","gobierno",null,"esp",0,0],"artesvisuales.uanl":["institucion","educativo",null,"esc",0,0],"cedim":["institucion","educativo",null,"esc",0,0],"tecdemonterrey":["institucion","educativo",null,"esc",0,0],"genteudem":["institucion","educativo",null,"esc",0,0],"ummoficial":["institucion","educativo",null,"esc",0,0],"uvmcomunidad":["institucion","educativo",null,"esc",0,0],"uerre":["institucion","educativo",null,"esc",0,0],"cedart_alfonso_reyes":["institucion","educativo","federal","esc",0,0],"asart":["colectivo","asociacion",null,"com",0,0],"creativa_escueladearte":["espacio","privado",null,"esp",0,0],"drinkanddrawmty":["evento","evento",null,"evt",0,0],"olartegaleria":["espacio","privado",null,"esp",0,0],"sitio_centro":["espacio","privado",null,"esp",0,0],"contagiemosarte":["evento",null,null,"evt",0,0],"chavosdemarco":["evento","asociacion",null,"evt",0,0],"arquitectas.mx":["evento","asociacion",null,"evt",0,0],"grooviesclub":["colectivo","privado","--tipo","com",0,0],"addygaleria":["espacio",null,null,"esp",0,0],"distritotec":["espacio",null,null,"esp",0,0],"akadem.mx":["institucion","educativo",null,"esc",0,0],"etra.galeria":["espacio","privado",null,"esp",0,0],"ea.proyectos":["evento","asociacion",null,"evt",0,0],"casamotis":["espacio",null,null,"esp",0,0],"gerarda103":["espacio",null,null,"esp",0,0],"ardearte__":["espacio","privado",null,"esp",0,0],"colector.gallery":["espacio","privado",null,"esp",0,0],"arteactualmx":["espacio","privado",null,"esp",0,0],"koboroom":["espacio",null,null,"esp",0,0],"centro_cultural_plaza_fatima":["institucion","gobierno",null,"ins",0,0],"carcamo_galeria":["espacio",null,null,"esp",0,0],"heitzartgallery":["espacio",null,null,"esp",0,0],"cucoarts":["propia","privado",null,"propia",0,0],"metropolitanomty":["museo",null,null,"mus",0,0],"galeriaeliezerblanco":["espacio",null,null,"esp",0,0],"bengala____mx":["espacio",null,null,"esp",0,0],"nodrizaestudio":["espacio","privado",null,"esp",0,0],"barrrogaleria":["espacio","privado",null,"esp",0,0],"metapatiomty":["espacio",null,null,"esp",0,0],"nn.galeria":["espacio",null,null,"esp",0,0],"lamilarcamuseo":["museo",null,null,"mus",0,0],"artecolectivostudio":["espacio",null,null,"esp",0,0],"laboratorioarteac":["espacio",null,null,"esp",0,0],"museocdguadalupe":["museo",null,null,"mus",0,0],"wearemurall":["espacio",null,null,"esp",0,0],"elcolectivo_818":["espacio",null,null,"esp",0,0],"casanaranjosmty":["espacio",null,null,"esp",0,0],"tallergraficolaluz":["espacio",null,null,"esp",0,0],"culturauanl":["institucion","educativo",null,"esc",0,0],"burrf_uanl":["institucion","educativo",null,"esc",0,0],"ccrosadelosvientos":["espacio",null,null,"esp",0,0],"tachoestudio":["espacio","privado",null,"esp",0,0],"gobiernodegarcia":["institucion","gobierno","municipal","ins",0,0],"rilusnl":["colectivo","asociacion",null,"com",0,0],"leathersmxnte":["colectivo",null,null,"com",0,0],"querencia.galeria":["espacio","privado",null,"esp",0,0],"noticias28nl":["medio","medio",null,"med",0,0],"lacooperativa_mty":["espacio","privado",null,"esp",0,0],"promociondepaz":["institucion","asociacion",null,"ins",0,0],"battus.publicaciones":["empresa","privado",null,"mar",0,0],"olartegaleriaytaller":["espacio","privado",null,"esp",0,0],"ojosdeeva":["empresa","privado",null,"mar",0,0],"love.4.presidente":["sin",null,null,"sin",0,0],"cartooonmadnesss":["evento","evento",null,"evt",0,0],"cerveceriafausto":["espacio","privado",null,"esp",0,0],"atlasdesign.shop":["espacio","privado",null,"esp",0,0],"mexbest.mx":["medio","medio",null,"med",0,0],"inside_bythebond":["evento","evento",null,"evt",0,0],"infaaaaame":["evento","evento",null,"evt",0,0],"galeriagotxikoa":["espacio","privado",null,"esp",0,0],"gatonegrogaleriamonterrey":["espacio","privado",null,"esp",0,0],"lerma.artgallery":["espacio","privado",null,"esp",0,0],"taller1010":["espacio","privado",null,"esp",0,0],"dpto__6":["espacio","privado",null,"esp",0,0],"monumento.co":["empresa","privado",null,"mar",0,0],"banregio":["empresa","privado",null,"mar",0,0],"errrratica_":["evento","evento",null,"evt",0,0],"causartt":["evento","asociacion",null,"evt",0,0],"museomarcomty":["museo","asociacion",null,"mus",0,0],"still.life.mty":["medio","medio",null,"med",0,0],"elmelomanoregio":["medio","medio",null,"med",0,0],"milenio monterrey":["medio",null,null,"med",0,0],"ciudad cultura san nicolás":["espacio",null,null,"esp",0,0],"gobierno de san nicolás de los garza":["institucion","gobierno","municipal","ins",0,0],"chic_mty":["medio",null,null,"med",0,0],"galeriasdelcontagio":["espacio",null,null,"esp",0,0],"galeriarociocastelo":["espacio",null,null,"esp",0,0],"exatecenelarte":["colectivo",null,null,"com",0,0],"feriaindependientemty":["evento","privado",null,"evt",0,0],"fotografas_delnorte":["colectivo","asociacion","--tipo","com",0,0]};
 
+/* GENERADO por herramientas/generar_noviembre.js (2026-12-09). No editar a mano: volver a correr el script. Solo agregados; sin personas ni likes. */
+const NOV={"mes":"2026-11","corte":"2026-12-09","agenda":132,"inician":67,"vigentes":93,"pico":{"semana":"2026-11-02","vigentes":55,"inician":29},"centro":{"n":35,"de":67,"pct":52},"jueSab":{"n":45,"de":67,"pct":67,"diaTop":{"fecha":"2026-11-07","n":8}},"pubs":{"n":518,"cuentas":238,"eventos":78,"ig":507,"fb":11},"voces":[{"id":"causartt-27-2026","cuentas":30},{"id":"fama-26","cuentas":26},{"id":"full-love-graffiti-2026","cuentas":25}]};
+
 /* ============ IDIOMA (español / English) ============ */
 let LANG=(()=>{try{const s=localStorage.getItem('cucoarts-lang');if(s==='es'||s==='en')return s}catch(e){}return ((navigator.language||'es').toLowerCase().indexOf('en')===0)?'en':'es'})();
 const T={
@@ -6672,6 +6742,9 @@ en:{
  cf_tag:"From the north, with love", cf_about:"Art and culture discovery platform from Monterrey.", cf_contact:"Contact", cf_links:"Links", cf_home:"Home", cf_store:"Store", cf_priv:"Privacy notice", cf_rights:"All rights reserved.", foot_1:'Discover and support the local art of Monterrey. Every piece in {0} sustains the career of an artist from here.', foot_an:'We measure visits in aggregate with Google Analytics. If your browser sends “Do Not Track”, nothing is measured.', foot_2:'Event data and posters come from the account or organizer shown. Confirm times and changes with them before you go. Missing an event?',
  nf:"We couldn't find that page.", nf_back:'Back to /mty', ast_santiago:'Santiago, N.L.'
 }};
+/* ---- Fila de acciones, cinta de ferias y «Noviembre en 5 números» (9-dic-2026) ---- */
+Object.assign(T.es,{"act_group":"Acciones de la agenda","act_visit":"Planea","act_comm":"Comunidad","act_fer":"Ferias","vis_modes":"Modo","vis_mode_int":"Por intereses","vis_mode_fer":"Ferias y festivales","fer_none":"Todavía no hay ferias registradas.","rib_now":"Ahora","rib_soon":"Pronto","rib_until":"hasta {0}","rib_more":"+{0} más","nov_h":"Noviembre en 5 números","nov_at":"Al {0}.","nov_note":"Oferta encontrada, no asistencia.","nov_share":"Compartir noviembre en 5 números","nov_copied":"Texto y enlace copiados","nov_see":"Ver {0}","nov_how":"¿Cómo se calculó?","nov_k_ini":"Inician","nov_t_ini":"inauguraciones en noviembre","nov_s_ini":"Semana pico: {0}, con {1} inicios","nov_k_vig":"Vigentes","nov_t_vig":"eventos abiertos en noviembre","nov_s_vig":"Semana pico: {0}, con {1} vigentes","nov_k_centro":"Centro","nov_t_centro":"de {0} inauguraciones fueron en el Centro","nov_s_centro":"{0} % de las que iniciaron","nov_k_dow":"Jue a sáb","nov_t_dow":"de {0} inauguraciones, de jueves a sábado","nov_s_dow":"{0} %. Día más cargado: {1}, con {2}","nov_k_pubs":"Publicaciones","nov_t_pubs":"en redes hablaron de la agenda","nov_s_pubs":"De {0} cuentas, sobre {1} eventos","nov_chip_ini":"Inician en {0}","nov_chip_dow":"jue a sáb","nov_hint":"Eventos de noviembre al {0}. Los que ya cerraron salen en «Archivo».","nov_m1":"Salen de las fechas de inicio y cierre de los {0} eventos de la agenda de CUCO ARTS, al {1}. «Inician» = empezaron en noviembre. «Vigentes» = estuvieron abiertos algún día de noviembre; los que no tienen fecha de cierre solo cuentan en su mes de inicio, así que puede faltar alguno.","nov_m2":"La agenda se amplió desde finales de octubre: parte del contraste entre semanas es cobertura de lo que encontramos, no solo más arte. La zona es la del lugar principal; la categoría está inferida en parte de los eventos.","nov_m3":"Publicaciones: las de redes que encontramos y fechadas en noviembre ({0} de Instagram, {1} de Facebook). Miden conversación, no asistencia.","nov_m4":"Eventos con más cuentas distintas hablando de ellos: {v}.","nov_m5":"Cifras congeladas al corte; no cambian cada día. No mostramos totales de me gusta.","nov_share_txt":"Noviembre en el arte visual de Monterrey: {0} inauguraciones y {1} eventos vigentes en la agenda de CUCO ARTS (al {2})."});
+Object.assign(T.en,{"act_group":"Agenda actions","act_visit":"Plan","act_comm":"Community","act_fer":"Fairs","vis_modes":"Mode","vis_mode_int":"By interests","vis_mode_fer":"Fairs and festivals","fer_none":"No fairs registered yet.","rib_now":"Now","rib_soon":"Soon","rib_until":"until {0}","rib_more":"+{0} more","nov_h":"November in 5 numbers","nov_at":"As of {0}.","nov_note":"Offer we found, not attendance.","nov_share":"Share November in 5 numbers","nov_copied":"Text and link copied","nov_see":"See {0}","nov_how":"How was it calculated?","nov_k_ini":"Opened","nov_t_ini":"openings in November","nov_s_ini":"Peak week: {0}, with {1} openings","nov_k_vig":"On view","nov_t_vig":"events open in November","nov_s_vig":"Peak week: {0}, with {1} on view","nov_k_centro":"Centro","nov_t_centro":"of {0} openings were in Centro","nov_s_centro":"{0}% of those that opened","nov_k_dow":"Thu to Sat","nov_t_dow":"of {0} openings, Thursday to Saturday","nov_s_dow":"{0}%. Busiest day: {1}, with {2}","nov_k_pubs":"Posts","nov_t_pubs":"on social media talked about the agenda","nov_s_pubs":"From {0} accounts, about {1} events","nov_chip_ini":"Opened in {0}","nov_chip_dow":"Thu to Sat","nov_hint":"November events as of {0}. Those already over are under “Archive”.","nov_m1":"Based on the start and end dates of the {0} events in the CUCO ARTS agenda, as of {1}. “Opened” = started in November. “On view” = open on at least one day of November; events with no end date only count in their start month, so some may be missing.","nov_m2":"The agenda grew from late October: part of the contrast between weeks is coverage of what we found, not just more art. Zone is that of the main venue; the category is inferred for part of the events.","nov_m3":"Posts: social media posts we found dated in November ({0} Instagram, {1} Facebook). They measure conversation, not attendance.","nov_m4":"Events with the most different accounts talking about them: {v}.","nov_m5":"Figures are frozen at the cut-off; they do not change daily. We do not show like totals.","nov_share_txt":"November in Monterrey visual arts: {0} openings and {1} events on view in the CUCO ARTS agenda (as of {2})."});
 const t=(k,...a)=>{let s=(T[LANG]&&T[LANG][k]!=null)?T[LANG][k]:(T.es[k]!=null?T.es[k]:k);a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
 const L=(o,f)=>(LANG==='en'&&o[f+'_en']!=null)?o[f+'_en']:o[f];
 const MESES={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
@@ -7409,7 +7482,7 @@ function renderZonePanel(){
 
 /* ============ VISTAS ============ */
 const app=$('#app');
-let selZone=null, zonesSel=[], catsSel=[], filtro='abierto', filtroCat='todas', filtroMes=null, filtrosOpen=false, mapOpen=false, listAll=false, monthOpen=false, vistaLista=(typeof matchMedia==='function'&&matchMedia('(max-width:560px)').matches);
+let selZone=null, zonesSel=[], catsSel=[], filtro='abierto', filtroCat='todas', filtroMes=null, statF=null, filtrosOpen=false, mapOpen=false, listAll=false, monthOpen=false, vistaLista=(typeof matchMedia==='function'&&matchMedia('(max-width:560px)').matches);
 try{loadFilters()}catch(e){}
 const visInt=new Set();
 
@@ -7493,6 +7566,8 @@ function inMonth(ev,ym){
   if(!ev.fin&&ev.finIncierto&&cur>e)e=cur;
   return ym>=s&&ym<=e;
 }
+/* «vigentes» de las cifras de noviembre: mismo criterio del corte (sin fecha de cierre solo cuenta en su mes de inicio), para que el listado coincida con la cifra */
+function inMesCorte(ev,ym){const a=ym+'-01',b=ym+'-31'; return ev.inicio<=b&&(ev.fin?ev.fin>=a:ev.inicio>=a)}
 function monthList(){
   const t0=today(), set=new Set();
   EVENTS.forEach(ev=>{if(estado(ev).k=='archivo')return;let [y,m]=ev.inicio.slice(0,7).split('-').map(Number);const end=(ev.fin||ev.inicio).slice(0,7);for(let i=0;i<24;i++){const k=y+'-'+String(m).padStart(2,'0');if(k>end)break;set.add(k);m++;if(m>12){m=1;y++}}});
@@ -7502,16 +7577,18 @@ function monthList(){
 function monthLabel(ym){const [y,m]=ym.split('-').map(Number);return L({a:MESES_L.es[m-1],a_en:MESES_L.en[m-1]},'a')+(y!==today().getFullYear()?' '+y:'')}
 function matches(ev,o){
   const k=estado(ev).k;
-  if(k==='archivo'&&o.date!=='archivo')return false;
+  if(k==='archivo'&&o.date!=='archivo'&&o.date!=='cualquiera')return false;
   if(o.date==='archivo'&&k!=='archivo')return false;
   {const zs=Array.isArray(o.zone)?o.zone:(o.zone?[o.zone]:[]); if(zs.length&&!evZones(ev).some(z=>zs.includes(z)))return false}
   {const cs=Array.isArray(o.cat)?o.cat:((o.cat&&o.cat!=='todas')?[o.cat]:[]); if(cs.length&&!cs.includes(ev.cat))return false}
-  if(o.mes&&!inMonth(ev,o.mes))return false;
+  if(o.mes&&!(o.vig?inMesCorte(ev,o.mes):inMonth(ev,o.mes)))return false;
+  if(o.ini&&ev.inicio.slice(0,7)!==o.ini)return false;   /* cifras de «Noviembre en 5 números»: solo los que INICIAN en ese mes */
+  if(o.dow&&!o.dow.includes(parse(ev.inicio).getDay()))return false;
   const dd=Math.round((parse(ev.inicio)-today())/DAY);
   if(o.date==='sem'){if(!(dd>=1&&dd<=7))return false}
   else if(o.date==='sem2'){if(!(dd>=8&&dd<=14))return false}
   else if(o.date==='abierto'){if(k!=='hoy'&&k!=='curso')return false}   /* abierto hoy = empieza hoy + feria activa + exposiciones en curso */
-  else if(o.date&&o.date!=='todos'){const kk=(k==='mas'?'ano':k);if(kk!==o.date)return false}
+  else if(o.date&&o.date!=='todos'&&o.date!=='cualquiera'){const kk=(k==='mas'?'ano':k);if(kk!==o.date)return false}
   return true;
 }
 
@@ -7523,24 +7600,26 @@ function matches(ev,o){
  * bien visible y un botón "Listo". Las elecciones se aplican al instante, se resumen en chips debajo de la barra y se guardan en la sesión. */
 const LIST_LIM=6;
 const DEF_F={filtro:'abierto',filtroMes:null};
+/* statF: filtro extra que aplican las tarjetas de «Noviembre en 5 números» ({ini:'2026-11', dow:[4,5,6], k:'ini'}); null si no hay. */
 /* varias zonas / varias disciplinas a la vez; selZone solo guía el mapa (una sola zona seleccionada) */
 function setZones(arr){zonesSel=(arr||[]).filter(z=>ZONES[z]);selZone=zonesSel.length===1?zonesSel[0]:null}
 const togg=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):arr.concat(v);
-function saveFilters(){try{sessionStorage.setItem('mty-filtros',JSON.stringify({filtro,filtroMes,zonesSel,catsSel}))}catch(e){}}
-function loadFilters(){try{const j=JSON.parse(sessionStorage.getItem('mty-filtros')||'null'); if(!j)return; if(typeof j.filtro==='string')filtro=j.filtro; filtroMes=j.filtroMes||null; setZones(Array.isArray(j.zonesSel)?j.zonesSel:(j.selZone?[j.selZone]:[])); catsSel=(Array.isArray(j.catsSel)?j.catsSel:(j.filtroCat&&j.filtroCat!=='todas'?[j.filtroCat]:[])).filter(c=>CATS[c])}catch(e){}}
-function resetFilters(){filtro=DEF_F.filtro;filtroMes=null;setZones([]);catsSel=[];listAll=false;saveFilters()}
+function saveFilters(){try{sessionStorage.setItem('mty-filtros',JSON.stringify({filtro,filtroMes,zonesSel,catsSel,statF}))}catch(e){}}
+function loadFilters(){try{const j=JSON.parse(sessionStorage.getItem('mty-filtros')||'null'); if(!j)return; if(typeof j.filtro==='string')filtro=j.filtro; filtroMes=j.filtroMes||null; statF=(j.statF&&filtroMes&&filtro==='cualquiera')?j.statF:null; if(filtro==='cualquiera'&&!filtroMes)filtro='abierto'; setZones(Array.isArray(j.zonesSel)?j.zonesSel:(j.selZone?[j.selZone]:[])); catsSel=(Array.isArray(j.catsSel)?j.catsSel:(j.filtroCat&&j.filtroCat!=='todas'?[j.filtroCat]:[])).filter(c=>CATS[c])}catch(e){}}
+function resetFilters(){filtro=DEF_F.filtro;filtroMes=null;statF=null;setZones([]);catsSel=[];listAll=false;saveFilters()}
 const whenName=k=>({abierto:t('f_today2'),sem:t('f_week2'),sem2:t('f_nextweek'),todos:t('f_all2'),archivo:t('f_archive')}[k]||k);
 function filterSummary(){
   const out=[];
-  if(filtroMes)out.push({k:'m',ic:'📅',txt:monthLabel(filtroMes)});
+  if(filtroMes&&!statF)out.push({k:'m',ic:'📅',txt:monthLabel(filtroMes)});
   else if(filtro!==DEF_F.filtro)out.push({k:'f',ic:'📅',txt:whenName(filtro)});
+  if(statF)out.push({k:'sf',g:'sf',ic:'📊',txt:statChipTxt()});
   zonesSel.forEach(z=>out.push({k:'z:'+z,g:'z',ic:ZEMOJI[z]||'📍',txt:zN(ZONES[z]).replace(/^\S+\s/,'')}));
   catsSel.forEach(c=>out.push({k:'c:'+c,g:'c',ic:CATS[c].e,txt:cS(CATS[c])}));
   return out;
 }
 function renderCtrl(){
   const el=$('#ctrl'); if(!el)return;
-  const sm=filterSummary(), has=k=>sm.some(x=>x.g===k||x.k===k||(k==='f'&&x.k==='m'));
+  const sm=filterSummary(), has=k=>sm.some(x=>x.g===k||x.k===k||(k==='f'&&(x.k==='m'||x.k==='sf')));
   const whenVal=filtroMes?monthLabel(filtroMes):whenName(filtro);
   const zoneVal=zonesSel.length===0?t('f_all_f'):(zonesSel.length===1?zC(ZONES[zonesSel[0]]).replace(/^\S+\s/,''):zonesSel.length+' '+t('n_zones'));
   const catVal=catsSel.length===0?t('f_all_f'):(catsSel.length===1?cS(CATS[catsSel[0]]):catsSel.length+' '+t('n_arts'));
@@ -7555,7 +7634,7 @@ function renderCtrl(){
     </div>
     ${sm.length?`<div class="actv" role="group" aria-label="${esc(t('act_h'))}">${sm.map(x=>`<button class="achip" type="button" data-x="${x.k}" title="${esc(t('act_remove'))}"><i aria-hidden="true">${x.ic}</i>${esc(x.txt)}<b aria-hidden="true">×</b></button>`).join('')}${sm.length>1?`<button class="achip ghost" type="button" data-x="all">${esc(t('clear_all'))}</button>`:''}</div>`:''}`;
   $$('[data-pop]',el).forEach(b=>b.onclick=()=>openPop(b.dataset.pop,b));
-  $$('[data-x]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.x; if(k==='all')resetFilters(); else if(k==='m'||k==='f'){filtro=DEF_F.filtro;filtroMes=null} else if(k.startsWith('z:'))setZones(zonesSel.filter(z=>z!==k.slice(2))); else if(k.startsWith('c:'))catsSel=catsSel.filter(c=>c!==k.slice(2)); listAll=false; if(k==='all'||k.startsWith('z:')){renderZonePanel()}else renderEvents()});
+  $$('[data-x]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.x; if(k==='all')resetFilters(); else if(k==='m'||k==='f'){filtro=DEF_F.filtro;filtroMes=null;statF=null} else if(k==='sf'){statF=null} else if(k.startsWith('z:'))setZones(zonesSel.filter(z=>z!==k.slice(2))); else if(k.startsWith('c:'))catsSel=catsSel.filter(c=>c!==k.slice(2)); listAll=false; if(k==='all'||k.startsWith('z:')){renderZonePanel()}else renderEvents()});
   $('#mapToggle').onclick=()=>{ if(!mapOpen)setZones([]); setMap(!mapOpen,true) };
   if(!MAP_SEEN)$('#mapToggle').classList.add('hint');
 }
@@ -7584,21 +7663,24 @@ function popBodyHTML(kind){
       <div id="qres" class="qres" role="listbox" hidden></div><p class="qhint">${esc(t('srch_hint'))}</p>`;
   }
   if(kind==='ripple'||kind==='news')return heroPopHTML(kind);
+  if(ACT_POPS.includes(kind))return actPopHTML(kind);
   return '';
 }
-const POP_TITLE={srch:'pop_srch_h',when:'pop_when_h',where:'pop_where_h',cat:'pop_cat_h',ripple:'pop_rip_h',news:'bol_btn'};
+const POP_TITLE={srch:'pop_srch_h',when:'pop_when_h',where:'pop_where_h',cat:'pop_cat_h',ripple:'pop_rip_h',news:'bol_btn',visit:'vis_h',comm:'com_h',fer:'fer_home_h'};
+const ACT_POPS=['visit','comm','fer'];
 function fillPop(kind,keepScroll){
   const body=$('#popBody'); if(!body)return; const sc=body.scrollTop;
   body.innerHTML=popBodyHTML(kind);
   if(keepScroll)body.scrollTop=sc;
-  $$('[data-w]',body).forEach(b=>b.onclick=()=>{filtro=b.dataset.w;filtroMes=null;listAll=false;renderEvents();fillPop(kind,true)});
-  $$('[data-m]',body).forEach(b=>b.onclick=()=>{filtroMes=filtroMes===b.dataset.m?null:b.dataset.m;filtro=filtroMes?'todos':DEF_F.filtro;listAll=false;renderEvents();fillPop(kind,true)});
+  $$('[data-w]',body).forEach(b=>b.onclick=()=>{statF=null;filtro=b.dataset.w;filtroMes=null;listAll=false;renderEvents();fillPop(kind,true)});
+  $$('[data-m]',body).forEach(b=>b.onclick=()=>{statF=null;filtroMes=filtroMes===b.dataset.m?null:b.dataset.m;filtro=filtroMes?'todos':DEF_F.filtro;listAll=false;renderEvents();fillPop(kind,true)});
   $$('[data-z]',body).forEach(b=>b.onclick=()=>{const z=b.dataset.z; setZones(z?togg(zonesSel,z):[]);selPin=null;listAll=false;renderZonePanel();fillPop(kind,true)});
   $$('[data-c]',body).forEach(b=>b.onclick=()=>{const c=b.dataset.c; catsSel=c==='todas'?[]:togg(catsSel,c);listAll=false;renderEvents();fillPop(kind,true)});
   const sm=$('[data-showmap]',body); if(sm)sm.onclick=()=>{closePop();setMap(true,true)};
   if(kind==='srch')bindSearch();
+  if(ACT_POPS.includes(kind))bindActPop(kind);
   const clr=$('#popClear'); if(clr)clr.hidden=(kind==='srch');
-  const pf=$('.popfoot'); if(pf)pf.style.display=(kind==='ripple'||kind==='news')?'none':'';
+  const pf=$('.popfoot'); if(pf)pf.style.display=(kind==='ripple'||kind==='news'||ACT_POPS.includes(kind))?'none':'';
 }
 function placePop(opener){
   const box=$('#popBox'); if(!box)return;
@@ -7679,10 +7761,9 @@ function renderEvents(){
   const wrap=$('#evwrap'); if(!wrap)return;
   saveFilters(); renderCtrl();
   const sorted=EVENTS.slice().sort((a,b)=>estado(a).orden-estado(b).orden||a.inicio.localeCompare(b.inicio));
-  const base={zone:zonesSel,cat:catsSel,mes:filtroMes};
+  const base={zone:zonesSel,cat:catsSel,mes:filtroMes,ini:statF&&statF.ini,dow:statF&&statF.dow,vig:statF&&statF.vig};
   const evs=sorted.filter(e=>matches(e,Object.assign({},base,{date:filtro})));
-  const catChips=[['todas',t('f_all_f'),sorted.filter(e=>matches(e,{zone:zonesSel,cat:[],mes:filtroMes,date:filtro})).length,null]].concat(Object.entries(CATS).map(([k,c])=>[k,c.e+' '+cS(c),sorted.filter(e=>matches(e,{zone:zonesSel,cat:[k],mes:filtroMes,date:filtro})).length,null]));
-  const hint=filtroMes?t('hint_mes',monthLabel(filtroMes)):t('hint_'+filtro);
+    const hint=statF?t('nov_hint',fmtShort(NOV.corte)):(filtroMes?t('hint_mes',monthLabel(filtroMes)):t('hint_'+filtro));
   const zoneTitle=zonesSel.length===1?t('ev_h_zone',zC(ZONES[zonesSel[0]])):t('ev_h');
   // cuántas tarjetas se muestran: 6 y "ver más"
   let body='', shown=0, hidden=0;
@@ -7733,7 +7814,7 @@ function renderEvents(){
   $$('#evsec .vtoggle [data-v], #cursosec .vtoggle [data-v]').forEach(b=>b.onclick=()=>{vistaLista=b.dataset.v==='list';listAll=false;renderEvents()});
   const mb=$('#moreEv'); if(mb)mb.onclick=()=>{listAll=true;renderEvents()};
   const lb=$('#lessEv'); if(lb)lb.onclick=()=>{listAll=false;renderEvents();const m=$(split?'#cursosec':'#evsec');if(m)m.scrollIntoView({behavior:'smooth'})};
-  renderProximas();
+  renderProximas(); novSync();
 }
 
 /* ---- Próximas inauguraciones: carrusel de carteles con lo que empieza en los próximos días (sin datos nuevos; usa estado() y diasPara()) ---- */
@@ -7779,34 +7860,105 @@ function viewHome(){
   </section>
   <section class="block" id="evsec"><div id="evwrap"></div></section>
   <section class="block" id="proximas" hidden></section>
-  <details class="coll" id="visitD"><summary><h2 class="sec">${esc(t('vis_h'))}</h2><span class="collsub">${esc(t('vis_short'))}</span></summary><section class="block" id="visit"></section></details>
-  <details class="coll" id="comunidadD"><summary><h2 class="sec">${esc(t('com_h'))}</h2><span class="collsub">${esc(t('com_short'))}</span></summary><section class="block" id="comunidad"></section></details>
-  <div id="ferias"></div>
+  <section class="acts" id="acts" aria-label="${esc(t('act_group'))}"></section>
+  <section class="block novsec" id="nov" hidden></section>
   <section class="block" id="cursosec" hidden><div id="cursowrap"></div></section>`;
   bindMap();
   { const mc=$('#mapClose'); if(mc)mc.onclick=()=>setMap(false,false); const ms=$('#mapSorp'); if(ms)ms.onclick=mapSurprise; }
   mapOvlSync();
   renderZonePanel();   /* también dibuja los controles y la lista de eventos */
   renderProximas();
-  renderFerias();
-  renderVisit();
-  renderCommunity();
+  renderActs();
+  renderNov();
 }
 
-/* ---- Ferias y festivales: franja de carteles (vigentes o que empiezan en ≤30 días: abierta; si no, una línea colapsada) ---- */
-function renderFerias(){
-  const el=$('#ferias'); if(!el)return;
-  const rows=Object.entries(FERIAS).map(([k,f])=>{const e=EVENTS.find(x=>x.id===f.evId)||{inicio:'',fin:null};const est=e.inicio?estado(e):{orden:9,k:'archivo'};return {k,f,e,est,d:e.inicio?diasPara(e):-999}}).sort((a,b)=>a.est.orden-b.est.orden||a.e.inicio.localeCompare(b.e.inicio));
-  if(!rows.length){el.innerHTML='';return}
-  const vig=r=>r.est.k==='hoy', soon=r=>r.d>=1&&r.d<=30, past=r=>r.est.k==='archivo';
-  const open=rows.some(r=>vig(r)||soon(r)), nPast=rows.filter(past).length;
-  const strip=`<div class="pxwrap ferwrap"><div class="pxrow ferow" role="list" tabindex="0" aria-label="${esc(t('fer_home_h'))}">${rows.map(r=>{const {k,f,e}=r, dates=fmtShort(e.inicio)+(e.fin&&e.fin!==e.inicio?' → '+fmtShort(e.fin):''), zk=evZones(e)[0], z=zk&&ZONES[zk], x=e.inicio?parse(e.inicio):null, fc=f.color||'#C1C68F', st=vig(r)?t('fer_cur'):(past(r)?'':(r.d===1?t('prox_d1'):(r.d>1?t('prox_dn',r.d):'')));
+/* ---- Ferias y festivales: las tarjetas viven en la ventanita de «Planea» (modo Ferias) y una cinta pequeña avisa si hay una vigente o a ≤30 días ---- */
+function feriaRows(){
+  return Object.entries(FERIAS).map(([k,f])=>{const e=EVENTS.find(x=>x.id===f.evId)||{inicio:'',fin:null};const est=e.inicio?estado(e):{orden:9,k:'archivo'};return {k,f,e,est,d:e.inicio?diasPara(e):-999}}).sort((a,b)=>a.est.orden-b.est.orden||a.e.inicio.localeCompare(b.e.inicio));
+}
+function feriasStripHTML(){
+  const rows=feriaRows(); if(!rows.length)return '';
+  const vig=r=>r.est.k==='hoy', past=r=>r.est.k==='archivo', soon=r=>r.d>=1&&r.d<=30;
+  return `<div class="pxwrap ferwrap"><div class="pxrow ferow" role="list" tabindex="0" aria-label="${esc(t('fer_home_h'))}">${rows.map(r=>{const {k,f,e}=r, dates=fmtShort(e.inicio)+(e.fin&&e.fin!==e.inicio?' → '+fmtShort(e.fin):''), zk=evZones(e)[0], z=zk&&ZONES[zk], x=e.inicio?parse(e.inicio):null, fc=f.color||'#C1C68F', st=vig(r)?t('fer_cur'):(past(r)?'':(r.d===1?t('prox_d1'):(r.d>1?t('prox_dn',r.d):'')));
     return `<a class="pxc fx${past(r)?' past':''}" role="listitem" href="#/feria/${k}" style="--zc:${z?'var('+z.color+')':fc};--zo:${z?'var('+z.on+')':'#232322'}" aria-label="${esc(f.nombre+' · '+dates)}"><span class="pxim fimg">${f.imgc?`<img src="${esc(f.imgc)}" alt="${esc(f.nombre)}" loading="lazy">`:`<span class="pxph" style="--c:${fc}"><b>${x?x.getDate():''}</b><i>${x?esc(MESES[LANG][x.getMonth()]):''}</i><em>${esc(f.nombre)}</em></span>`}${vig(r)?`<span class="fon">${esc(t('fer_cur'))}</span>`:''}<span class="pxgo" aria-hidden="true"><span class="pxgot">${esc(t('prox_see'))}</span><b>→</b></span></span><span class="pxmeta"><span class="pxd">${esc(dates)}</span><span class="cat" style="--c:${fc}">${esc(ferLabel(k))}</span></span><span class="pxz">${z?`<i class="zdot" style="background:var(${z.color})"></i>${esc(L(z,'corto'))}`:''}${z&&st?' · ':''}${esc(st)}</span></a>`}).join('')}</div>
     <button class="pxnav prev" type="button" aria-label="${esc(t('prox_prev'))}" hidden>←</button><button class="pxnav next" type="button" aria-label="${esc(t('prox_next'))}">→</button></div>`;
-  if(open){el.innerHTML=`<section class="block fersec"><h2 class="sec">${esc(t('fer_home_h'))}</h2>${strip}</section>`;bindPxNav(el);return}
-  const sub=nPast===rows.length?(nPast===1?t('fer_past1'):t('fer_pastn',nPast)):'';
-  el.innerHTML=`<details class="coll fercoll"><summary><h2 class="sec">${esc(t('fer_home_h'))}</h2>${sub?`<span class="collsub">${esc(sub)}</span>`:''}</summary><section class="block fersec" style="padding-top:0">${strip}</section></details>`;
-  const dt=$('.fercoll',el); if(dt)dt.addEventListener('toggle',()=>{if(dt.open)bindPxNav(el)}); bindPxNav(el);
+}
+/* cinta «Ahora / Pronto»: solo si hay una feria vigente o que empieza en ≤30 días */
+function feriaRibbonHTML(){
+  const live=feriaRows().filter(r=>r.est.k==='hoy'||r.est.k==='curso'||(r.d>=1&&r.d<=30)); if(!live.length)return '';
+  const r=live[0], now=r.est.k==='hoy'||r.est.k==='curso', e=r.e;
+  const when=now?(e.fin&&e.fin!==e.inicio?t('rib_until',fmtShort(e.fin)):''):(r.d===1?t('prox_d1'):t('prox_dn',r.d));
+  return `<button class="ferrib${now?' now':''}" type="button" data-pop="fer" aria-haspopup="dialog" aria-expanded="false"><b>${esc(t(now?'rib_now':'rib_soon'))}</b><span class="ribt">${esc(r.f.nombre)}${when?' · '+esc(when):''}</span>${live.length>1?`<em>${esc(t('rib_more',live.length-1))}</em>`:''}<i aria-hidden="true">→</i></button>`;
+}
+/* ---- Fila de 3 acciones: Planea tu visita · Comunidad · Ferias. Cada una abre una ventanita (openPop) ---- */
+let visMode='int';
+function renderActs(){
+  const el=$('#acts'); if(!el)return;
+  const A=[['visit','🧭',t('act_visit'),t('vis_h')],['comm','🙌',t('act_comm'),t('com_h')],['fer','🎪',t('act_fer'),t('fer_home_h')]];
+  el.innerHTML=`<div class="actrow" role="group" aria-label="${esc(t('act_group'))}">${A.map(([k,ic,l,full])=>`<button class="actb act-${k}" type="button" data-pop="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(full)}"><i aria-hidden="true">${ic}</i><span>${esc(l)}</span></button>`).join('')}</div>${feriaRibbonHTML()}`;
+  $$('[data-pop]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.pop; if(popKind===k){closePop();return} visMode=(k==='fer')?'fer':'int'; openPop(k,b)});
+}
+/* contenido de las ventanitas de las acciones */
+function actPopHTML(kind){
+  if(kind==='comm')return '<div id="comunidad"></div>';
+  const vm=[['int',t('vis_mode_int')],['fer',t('vis_mode_fer')]];
+  return `<div class="vmodes" role="group" aria-label="${esc(t('vis_modes'))}">${vm.map(([k,l])=>`<button class="vmode${visMode===k?' on':''}" type="button" data-vm="${k}" aria-pressed="${visMode===k}">${esc(l)}</button>`).join('')}</div>${visMode==='fer'?`<div class="ferpop">${feriasStripHTML()||`<div class="empty">${esc(t('fer_none'))}</div>`}</div>`:'<div id="visit"></div>'}`;
+}
+function bindActPop(kind){
+  const body=$('#popBody'); if(!body)return;
+  if(kind==='comm'){renderCommunity();return}
+  $$('[data-vm]',body).forEach(b=>b.onclick=()=>{visMode=b.dataset.vm; const tt=$('#popT'); if(tt)tt.textContent=t(visMode==='fer'?'fer_home_h':'vis_h'); fillPop(kind,false)});
+  if(visMode==='int')renderVisit();
+}
+/* al abrir una feria desde la ventanita, se cierra para ver la página (en captura: la transición del carrusel detiene el clic más adelante) */
+document.addEventListener('click',e=>{ if(!popKind)return; const a=e.target.closest('#popBody a[href^="#/"]'); if(a)closePop() },true);
+
+/* ---- «Noviembre en 5 números»: tira de cifras (corte congelado, constante NOV de 08e_noviembre.js). Cada tarjeta es un filtro del listado de eventos. ---- */
+function novCards(){
+  const N=NOV, mes=N.mes, ZC=ZONES.centro, pk=fmtShort(N.pico.semana);
+  return [
+    {k:'ini',big:N.inician,kick:t('nov_k_ini'),txt:t('nov_t_ini'),sub:t('nov_s_ini',pk,N.pico.inician),f:{ini:mes}},
+    {k:'vig',big:N.vigentes,kick:t('nov_k_vig'),txt:t('nov_t_vig'),sub:t('nov_s_vig',pk,N.pico.vigentes),f:{}},
+    {k:'centro',big:N.centro.n,kick:t('nov_k_centro'),txt:t('nov_t_centro',N.centro.de),sub:t('nov_s_centro',N.centro.pct),f:{ini:mes,zone:['centro']},zc:ZC?ZC.color:null},
+    {k:'dow',big:N.jueSab.n,kick:t('nov_k_dow'),txt:t('nov_t_dow',N.jueSab.de),sub:t('nov_s_dow',N.jueSab.pct,fmtShort(N.jueSab.diaTop.fecha),N.jueSab.diaTop.n),f:{ini:mes,dow:[4,5,6]}},
+    {k:'pubs',big:N.pubs.n,kick:t('nov_k_pubs'),txt:t('nov_t_pubs'),sub:t('nov_s_pubs',N.pubs.cuentas,N.pubs.eventos),f:{}}
+  ];
+}
+function novCount(c){return EVENTS.filter(e=>matches(e,{zone:c.f.zone||[],cat:[],mes:NOV.mes,vig:NOV.mes,ini:c.f.ini,dow:c.f.dow,date:'cualquiera'})).length}
+function statChipTxt(){
+  if(!statF)return ''; const bits=[]; if(statF.ini)bits.push(t('nov_chip_ini',monthLabel(statF.ini))); if(statF.dow)bits.push(t('nov_chip_dow'));
+  return bits.join(' · ')||monthLabel(filtroMes||NOV.mes);
+}
+function renderNov(){
+  const el=$('#nov'); if(!el)return;
+  if(typeof NOV==='undefined'||!NOV.inician){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  const N=NOV, cards=novCards(), d=fmtShort(N.corte);
+  const voz=N.voces.map(v=>{const e=EVENTS.find(x=>x.id===v.id); return e?esc(eT(e).split(/\s[·:—-]\s/)[0])+' ('+v.cuentas+')':''}).filter(Boolean).join(', ');
+  el.innerHTML=`<div class="novhead"><div class="novttl"><h2 class="sec">${esc(t('nov_h'))}</h2><p class="novsub"><span class="novat">${esc(t('nov_at',d))}</span> ${esc(t('nov_note'))}</p></div><button class="novshare" type="button" id="novShare" aria-label="${esc(t('nov_share'))}" title="${esc(t('nov_share'))}"><span aria-hidden="true">↗</span></button></div>
+  <div class="pxwrap novwrap"><div class="pxrow novrow" role="list" tabindex="0" aria-label="${esc(t('nov_h'))}">${cards.map(c=>{const n=novCount(c);
+    return `<button class="novc" type="button" role="listitem" data-nov="${c.k}" aria-pressed="false" aria-label="${esc(c.big+' '+c.kick+'. '+c.txt+'. '+t('nov_see',n))}"><span class="novk">${c.zc?`<i class="zdot" style="background:var(${c.zc})"></i>`:''}${esc(c.kick)}</span><b class="novn">${c.big}</b><span class="novt">${esc(c.txt)}</span><span class="novs">${esc(c.sub)}</span><span class="novgo"><span>${esc(t('nov_see',n))}</span><i aria-hidden="true">→</i></span></button>`}).join('')}</div>
+    <button class="pxnav prev" type="button" aria-label="${esc(t('prox_prev'))}" hidden>←</button><button class="pxnav next" type="button" aria-label="${esc(t('prox_next'))}">→</button></div>
+  <details class="novmet"><summary>${esc(t('nov_how'))}</summary><div class="novmb"><p>${esc(t('nov_m1',N.agenda,d))}</p><p>${esc(t('nov_m2'))}</p><p>${esc(t('nov_m3',N.pubs.ig,N.pubs.fb))}</p>${voz?`<p>${esc(t('nov_m4')).replace('{v}',voz)}</p>`:''}<p>${esc(t('nov_m5'))}</p></div></details>`;
+  bindPxNav(el);
+  $$('[data-nov]',el).forEach(b=>b.onclick=()=>novApply(b.dataset.nov));
+  const sh=$('#novShare'); if(sh)sh.onclick=novShare;
+  novSync();
+}
+function novSync(){$$('#nov [data-nov]').forEach(b=>b.setAttribute('aria-pressed',(statF&&statF.k===b.dataset.nov)?'true':'false'))}
+function novApply(k){
+  const c=novCards().find(x=>x.k===k); if(!c)return;
+  if(statF&&statF.k===k){resetFilters();renderZonePanel();novSync();return}   /* segundo toque: quita el filtro */
+  filtro='cualquiera'; filtroMes=NOV.mes; catsSel=[]; listAll=false; selPin=null;
+  statF={k,ini:c.f.ini||null,dow:c.f.dow||null,vig:NOV.mes}; setZones(c.f.zone||[]);
+  renderZonePanel(); novSync();
+  const tgt=$('#evsec'); if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function novShare(){
+  const N=NOV, url=SHARE_BASE+'/nov-2026.html?utm_source=share&utm_content=nov-2026', title=t('nov_h'), text=t('nov_share_txt',N.inician,N.vigentes,fmtShort(N.corte));
+  if(navigator.share){navigator.share({title,text,url}).catch(()=>{});return}
+  const full=text+' '+url;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).then(()=>toast(t('nov_copied')),()=>toast(url)); else toast(url);
 }
 /* flechas ← → de un carrusel (.pxwrap): semitransparentes; aparecen solo si hay más por ver */
 function bindPxNav(scope){
@@ -7844,7 +7996,7 @@ function renderVisit(){
   el.innerHTML=`<p class="sub">${esc(t('vis_sub'))}</p>
     <div class="vchips" role="group">${chips.map(([k,l])=>`<button class="chip" type="button" data-v="${k}" aria-pressed="${visInt.has(k)}">${esc(l)}</button>`).join('')}</div>${body}`;
   $$('[data-v]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.v;if(visInt.has(k))visInt.delete(k);else visInt.add(k);renderVisit()});
-  $$('[data-map]',el).forEach(b=>b.onclick=()=>{setZones([b.dataset.map]);renderZonePanel();const m=$('#mapa');if(m)m.scrollIntoView({behavior:'smooth'})});
+  $$('[data-map]',el).forEach(b=>b.onclick=()=>{closePop();setZones([b.dataset.map]);renderZonePanel();const m=$('#mapa');if(m)m.scrollIntoView({behavior:'smooth'})});
 }
 
 /* ---- Comunidad ---- */
@@ -7861,7 +8013,7 @@ function renderCommunity(){
       <div class="tags">${cat?`<span class="cat" style="--c:${cat.c}">${esc(cN(cat))}</span>`:''}${r.zona&&ZONES[r.zona]?`<span class="fmt">${esc(zC(ZONES[r.zona]))}</span>`:''}</div>
       <p>“${esc(r.porque)}”</p>
       <p class="note">${esc(r.alias||t('visitor'))}${/^https?:\/\//.test(r.link)?` · <a class="more" href="${esc(r.link)}" target="_blank" rel="noopener nofollow">${esc(r.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,40))} ↗</a>`:` · ${esc(r.link)}`}</p></div>`}).join('')}</div>`:`<div class="empty">${esc(t('com_empty'))}</div>`}`;
-  $('#recBtn').onclick=openRec;
+  $('#recBtn').onclick=()=>{closePop();openRec()};
 }
 
 /* ---- Lugar ---- */
@@ -8792,6 +8944,12 @@ function viewZoneRoute(zk){
 }
 /* las primeras imágenes de la vista no esperan a «lazy»: se piden de inmediato */
 function eagerTop(){try{[].slice.call(app.querySelectorAll('img[loading="lazy"]'),0,6).forEach(i=>{i.loading='eager'})}catch(e){}}
+/* /mty?mes=2026-11 (llega desde la página de vista previa /mty/nov-2026.html): aplica el mes de la tira «Noviembre en 5 números» una sola vez y la deja a la vista */
+function novFromURL(){
+  if(window.__novParam)return; window.__novParam=1;
+  try{const m=new URLSearchParams(location.search).get('mes'); if(!m||typeof NOV==='undefined'||m!==NOV.mes||typeof novApply!=='function')return;
+    setTimeout(()=>{ if(!$('#nov')||$('#nov').hidden)return; if(!(statF&&statF.k==='vig'))novApply('vig'); const n=$('#nov'); if(n)n.scrollIntoView({behavior:'instant',block:'start'}) },0); window.__novHold=1}catch(e){}
+}
 function route(){
   mapUnder=null;
   if(window.__updTop)setTimeout(window.__updTop,60);
@@ -8815,6 +8973,7 @@ function route(){
    track('page_view',{page_title:document.title,page_location:location.href,page_path:'/mty'+(location.hash||'')});}
   eagerTop();
   if(window.__restoreY!=null){const y=window.__restoreY;window.__restoreY=null;window.scrollTo({top:y,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:y,left:0,behavior:'instant'}));return}
+  if(h==='#/'&&!window.__novParam){novFromURL(); if(window.__novHold)return}
   if(window.__toMap&&h==='#/'){window.__toMap=false;const m=$('#mapa');if(m){m.scrollIntoView({behavior:'instant',block:'start'});return}}
   window.scrollTo({top:0,left:0,behavior:'instant'});
   if(a!=='zona'&&h!=='#mapa'&&h!=='#evsec')requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
