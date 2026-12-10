@@ -41,8 +41,8 @@ const FAQ = {
         a: 'La intención de crear relaciones justas y proyectos que beneficien a todas las personas involucradas. En CUCO ARTS no buscamos venderte lo que más nos conviene, sino escucharte, entender qué necesitas y ayudarte a encontrar la solución artística adecuada para ti, respetando también el trabajo y la visión de cada artista.',
       },
       {
-        q: '¿Dónde puedo ver la expo CUCO ARTS × HUSKY?',
-        a: 'Puedes visitar la exposición CUCO ARTS × HUSKY en HUSKY Coffee Shop, ubicado en Morelos 302, Santiago, Nuevo León. En cucoarts.com/husky encontrarás más información sobre el proyecto, los artistas participantes y las obras disponibles para llevarte a casa.',
+        q: '¿Sigue abierta la expo CUCO ARTS × HUSKY?',
+        a: 'La exposición CUCO ARTS × HUSKY se montó en HUSKY Coffee Shop (Morelos 302, Santiago, Nuevo León) del 25 de junio al 30 de noviembre de 2026 y ya concluyó. En cucoarts.com/husky puedes revivir el proyecto, conocer a los artistas participantes y ver las obras que siguen disponibles en la tienda.',
       },
       {
         q: '¿Cómo ayuda CUCO ARTS a la comunidad artística?',
@@ -86,8 +86,8 @@ const FAQ = {
         a: 'The intention of building fair relationships and projects that benefit everyone involved. At CUCO ARTS we do not look to sell you what suits us best; we listen, understand what you need, and help you find the right artistic solution for you, while respecting the work and vision of each artist.',
       },
       {
-        q: 'Where can I see the CUCO ARTS × HUSKY exhibition?',
-        a: 'You can visit the CUCO ARTS × HUSKY exhibition at HUSKY Coffee Shop, located at Morelos 302, Santiago, Nuevo León. At cucoarts.com/en/husky you will find more information about the project, the participating artists, and the works available to take home.',
+        q: 'Is the CUCO ARTS × HUSKY exhibition still open?',
+        a: 'The CUCO ARTS × HUSKY exhibition ran at HUSKY Coffee Shop (Morelos 302, Santiago, Nuevo León) from June 25 to November 30, 2026, and has ended. At cucoarts.com/en/husky you can relive the project, meet the participating artists, and see the works still available in the store.',
       },
       {
         q: 'How does CUCO ARTS help the art community?',

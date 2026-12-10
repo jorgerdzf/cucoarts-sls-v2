@@ -3,7 +3,7 @@ export type Lang = 'es' | 'en';
 
 const es = {
   htmlTitle: 'CUCO ARTS · Galería de arte en línea en Monterrey, México',
-  nav: { store: 'Tienda', quote: 'Cotizador', murals: 'Murales', art: 'Arte por encargo', mvsa: 'RIPPLE', fresh: 'Nuevo', sell: 'Vende tu obra', expo: 'Expo en Santiago', live: 'Activa', events: 'Eventos', label: 'Secciones' },
+  nav: { store: 'Tienda', quote: 'Cotizador', murals: 'Murales', art: 'Arte por encargo', mvsa: 'RIPPLE', fresh: 'Nuevo', sell: 'Vende tu obra', expo: 'Expo en Santiago', live: 'Concluida', events: 'Eventos', label: 'Secciones' },
   theme: { toDark: 'Modo noche', toLight: 'Modo día' },
   langBtn: { label: 'Switch to English', short: 'EN' },
   hero: {
@@ -13,7 +13,7 @@ const es = {
     lede: 'Galería de arte en línea de Monterrey: compra arte original en venta de artistas locales, encarga una pieza a tu medida o vende tu obra con nosotros.',
     cta: 'Visitar la tienda',
     cta2: 'Qué puedes hacer aquí',
-    expo: 'Expo activa en Santiago',
+    expo: 'Revive la expo en Santiago',
     stamp: ['DEL NORTE', 'CON AMOR'],
     galleryLabel: 'Obra y fotografía de Monterrey',
   },
@@ -52,7 +52,7 @@ const es = {
     store: { h: 'Explora la tienda', p: 'Obra original de artistas locales de Monterrey.', cta: 'Ir a store.cucoarts.com' },
     quote: { h: 'Cotizador artístico', p: 'Murales y artes plásticas hechos a tu medida, con artistas de CUCO ARTS y la comunidad local.', cta: 'Cotizar una obra' },
     sell: { h: '¿Quieres vender tu obra en store.cucoarts.com?', p: 'Envíanos tu catálogo y tus datos para contactarte.', cta: 'Ver cómo entrar' },
-    expo: { h: 'Expo activa en Santiago', p: 'CUCO ARTS × HUSKY Coffee Shop: una exposición temporal de arte local. Conoce el proyecto, a los artistas y la obra que puedes llevarte.', cta: 'Ver la expo' },
+    expo: { h: 'Expo en Santiago', p: 'CUCO ARTS × HUSKY Coffee Shop: exposición temporal de arte local (25 jun – 30 nov 2026). Revive el recorrido, conoce a los artistas y la obra que aún puedes llevarte.', cta: 'Ver la expo' },
     events: { h: 'Eventos y cultura viva en MTY', p: 'Qué pasa hoy en las artes visuales de Monterrey: agenda, mapa por zonas y espacios.', cta: 'Ver agenda' },
     mvsa: { h: 'RIPPLE', p: 'El juego del arte local: crea, experimenta, comparte y repite. Suma puntos para ti y para Monterrey.', cta: 'Jugar' },
   },
@@ -183,7 +183,7 @@ type Copy = typeof es;
 
 const en: Copy = {
   htmlTitle: 'CUCO ARTS · Online art gallery in Monterrey, Mexico',
-  nav: { store: 'Store', quote: 'Quote', murals: 'Murals', art: 'Custom art', mvsa: 'RIPPLE', fresh: 'New', sell: 'Sell your art', expo: 'Expo in Santiago', live: 'Live', events: 'Events', label: 'Sections' },
+  nav: { store: 'Store', quote: 'Quote', murals: 'Murals', art: 'Custom art', mvsa: 'RIPPLE', fresh: 'New', sell: 'Sell your art', expo: 'Expo in Santiago', live: 'Ended', events: 'Events', label: 'Sections' },
   theme: { toDark: 'Night mode', toLight: 'Day mode' },
   langBtn: { label: 'Cambiar a español', short: 'ES' },
   hero: {
@@ -193,7 +193,7 @@ const en: Copy = {
     lede: 'Online art gallery from Monterrey: buy original art for sale by local artists, commission a piece made to your measure, or sell your art with us.',
     cta: 'Visit the store',
     cta2: 'What you can do here',
-    expo: 'Live expo in Santiago',
+    expo: 'Relive the Santiago expo',
     stamp: ['FROM THE NORTH', 'WITH LOVE'],
     galleryLabel: 'Art and photography from Monterrey',
   },
@@ -232,7 +232,7 @@ const en: Copy = {
     store: { h: 'Explore the store', p: 'Original art by local artists from Monterrey.', cta: 'Go to store.cucoarts.com' },
     quote: { h: 'Art quote', p: 'Murals and fine art made to your measure, with CUCO ARTS artists and the local community.', cta: 'Get a quote' },
     sell: { h: 'Want to sell your art at store.cucoarts.com?', p: 'Send us your catalog and your details so we can contact you.', cta: 'See how to join' },
-    expo: { h: 'Live expo in Santiago', p: 'CUCO ARTS × HUSKY Coffee Shop: a temporary exhibition of local art. Discover the project, the artists, and the work you can take home.', cta: 'See the expo' },
+    expo: { h: 'Expo in Santiago', p: 'CUCO ARTS × HUSKY Coffee Shop: a temporary exhibition of local art (Jun 25 – Nov 30, 2026). Relive the walkthrough, meet the artists, and see the work you can still take home.', cta: 'See the expo' },
     events: { h: 'Events and living culture in MTY', p: "What's on in Monterrey visual arts today: agenda, zone map and venues.", cta: 'See the agenda' },
     mvsa: { h: 'RIPPLE', p: 'The local-art game: create, experiment, share and repeat. Earn points for you and for Monterrey.', cta: 'Play' },
   },

@@ -87,7 +87,8 @@ html[data-page="landing"] body{background:var(--paper);color:var(--ink)}
 .cl-expopill b{font:700 16px var(--display)}
 .cl-expopill:hover{translate:-2px -2px;box-shadow:6px 6px 0 #232322;background:var(--cream)}
 .cl-dot{flex:none;box-shadow:0 0 0 0 rgb(234 102 61 / .6)}
-@media (prefers-reduced-motion:no-preference){.cl-expopill .cl-dot,.cl-live::before{animation:livePulse 1.8s ease-out infinite}}
+/* Expo concluida: el punto ya no pulsa ni es naranja (era señal de "en vivo"). */
+.cl-expopill .cl-dot,.cl-live::before{background:#8a8a85;box-shadow:none}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgb(234 102 61 / .65)}70%,100%{box-shadow:0 0 0 8px rgb(234 102 61 / 0)}}
 
 /* sobre CUCO ARTS: párrafo editorial (texto con las palabras que busca la gente) y zonas culturales */
