@@ -27,13 +27,13 @@ const PAGES = {
       title: 'CUCO ARTS · Lo que Monterrey guarda en sus artistas',
       description: 'Perfiles de artistas, agenda de arte por zonas, murales y arte por encargo de Monterrey. Tienda de obra original con envíos a todo México y al mundo.',
       ogDescription: 'Conoce las historias, los barrios y el oficio de los artistas de Monterrey, y llévate obra original.',
-      imageAlt: 'CUCO ARTS: descubre el Monterrey que existe más allá de los mapas',
+      imageAlt: 'CUCO ARTS: lo que Monterrey guarda en sus artistas',
     },
     en: {
       title: 'CUCO ARTS · What Monterrey keeps in its artists',
       description: 'Artist profiles, an art agenda by cultural zone, murals and custom art from Monterrey. Online store of original work with shipping across Mexico and worldwide.',
       ogDescription: 'Meet the stories, neighborhoods and craft of Monterrey\'s artists, and take original work home.',
-      imageAlt: 'CUCO ARTS: discover the Monterrey that exists beyond the maps',
+      imageAlt: 'CUCO ARTS: what Monterrey keeps in its artists',
     },
     noscript: {
       es: '<h1>Lo que Monterrey guarda en sus artistas.</h1><p>CUCO ARTS: perfiles de artistas, agenda de arte por zonas culturales, murales, arte por encargo y tienda en línea de obra original de Monterrey, con envíos a todo México y al mundo. Para ver este sitio activa JavaScript.</p><ul><li><a href="' + STORE + '">Tienda en línea</a></li><li><a href="' + SITE + '/husky">Expo CUCO ARTS × HUSKY en Santiago, N.L.</a></li><li><a href="' + SITE + '/artistas">Artistas de Monterrey</a></li><li><a href="' + SITE + '/mty">Agenda de artes visuales de Monterrey por zona cultural</a></li><li><a href="' + SITE + '/en">English version</a></li></ul>',
