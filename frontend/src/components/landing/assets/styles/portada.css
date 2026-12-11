@@ -1,0 +1,195 @@
+/* Portada de cucoarts.com (rediseño dic-2026). Todo lleva el prefijo pt- y vive aparte de landing2.css, que comparten
+   /husky, /murales y /arte-por-encargo: aquí no se cambia ninguna clase cl-* global.
+   Reglas: color plano, borde grueso de tinta, sombra dura sin desenfoque con el color de la categoría o de la ZONA,
+   esquinas muy redondeadas, imagen primero, controles chicos (colapsado por defecto), cuadrícula en múltiplos de 4/8. */
+
+/* ---------- encabezados de sección (centrados: el contenido es un mosaico) ---------- */
+.pt-band{padding-block:clamp(40px,6vw,88px)}
+.pt-head{display:grid;justify-items:center;gap:12px;text-align:center;max-width:56ch;margin:0 auto clamp(24px,4vw,44px)}
+.pt-head .cl-label{background:var(--yellow);color:#232322;border:2px solid #232322;border-radius:999px;padding:6px 12px;rotate:-2deg}
+.pt-head p{font:500 clamp(16px,1.8vw,20px)/1.4 var(--display);color:var(--ink-2)}
+.pt-head h2{text-wrap:balance}
+
+/* ---------- hero ---------- */
+.pt-hero{padding-block:clamp(20px,3vw,36px) clamp(44px,6vw,88px)}
+.pt-hero .cl-hero h1{font-size:clamp(34px,5.6vw,80px);line-height:.92}
+.pt-hero .cl-herotext{gap:clamp(16px,2.4vw,28px)}
+.pt-hero .cl-lede{max-width:34ch}
+.pt-kicker{justify-self:start;font:700 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;border:2px solid #232322;border-radius:999px;padding:7px 14px;background:rgb(255 255 255 / .22)}
+.pt-actions{display:grid;gap:clamp(18px,2.4vw,26px);justify-items:start}
+.pt-hero .cl-fun{font-size:clamp(18px,2.2vw,26px);padding:clamp(16px,2vw,22px) clamp(24px,2.8vw,36px)}
+.pt-acts{display:flex;flex-wrap:wrap;gap:10px 12px}
+.pt-act{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:700 13px/1.1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#232322;
+  background:#F5F1F1;border:2px solid #232322;border-radius:999px;padding:10px 16px;box-shadow:3px 3px 0 #232322;cursor:pointer;transition:translate .15s,box-shadow .15s,background .15s}
+.pt-act span{font-size:16px;line-height:1}
+.pt-act:hover{translate:-2px -2px;box-shadow:5px 5px 0 #232322;background:var(--cream)}
+.pt-act:active{translate:2px 2px;box-shadow:1px 1px 0 #232322}
+.pt-hero :focus-visible{outline-color:#232322}
+
+/* ---------- carrusel de artistas ---------- */
+.pt-artists{background:var(--paper);padding-bottom:clamp(20px,3vw,40px)}
+.pt-car{position:relative;--pt-pad:max(clamp(16px,4vw,48px),calc((100% - 1180px) / 2 + clamp(16px,4vw,48px)))}
+.pt-track{display:flex;gap:clamp(16px,2.2vw,24px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pt-pad);
+  padding:14px var(--pt-pad) 34px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pt-track::-webkit-scrollbar{display:none}
+.pt-track:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:12px}
+.pt-card{--z:var(--soft);flex:none;width:clamp(208px,58vw,264px);scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:var(--ink);
+  background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--z),6px 6px 0 3px var(--ink);transition:translate .15s,box-shadow .15s}
+.pt-card:hover{translate:-3px -3px;box-shadow:9px 9px 0 var(--z),9px 9px 0 3px var(--ink)}
+.pt-card:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+.pt-photo{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-bottom:3px solid var(--ink);border-radius:19px 19px 0 0;background:var(--soft)}
+.pt-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.pt-see{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:4px;font:700 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;
+  color:#232322;background:var(--yellow);border:2px solid #232322;border-radius:999px;padding:6px 10px;opacity:.9;transition:padding .2s,box-shadow .2s,opacity .2s}
+.pt-card:hover .pt-see,.pt-card:focus-visible .pt-see{padding-inline:14px;opacity:1;box-shadow:0 0 0 4px rgb(247 214 73 / .5)}
+@media (prefers-reduced-motion:no-preference){
+  .pt-card:hover .pt-see,.pt-card:focus-visible .pt-see{animation:ptSee 1.2s ease-out infinite}
+}
+@keyframes ptSee{0%{box-shadow:0 0 0 0 rgb(247 214 73 / .75)}100%{box-shadow:0 0 0 12px rgb(247 214 73 / 0)}}
+.pt-meta{display:grid;gap:8px;align-content:start;padding:14px 16px 18px}
+.pt-meta b{font:700 clamp(19px,2vw,22px)/1.05 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.pt-meta small{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pt-zone{display:inline-flex;align-items:center;gap:6px}
+.pt-zdot{width:11px;height:11px;border-radius:50%;background:var(--z);border:2px solid var(--ink);flex:none}
+.pt-all{background:var(--yellow);color:#232322;border-color:#232322;box-shadow:6px 6px 0 #232322;grid-template-rows:1fr;place-items:center;text-align:center;min-height:240px}
+.pt-all:hover{box-shadow:9px 9px 0 #232322}
+.pt-allin{display:grid;gap:6px;justify-items:center;padding:20px}
+.pt-allin b{font:700 clamp(26px,3vw,34px)/.95 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+.pt-allin small{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.pt-allin i{font:700 34px/1 var(--display);font-style:normal;margin-top:8px;transition:transform .2s}
+.pt-all:hover .pt-allin i{transform:translateX(6px)}
+/* flechas circulares (escritorio): semitransparentes, se iluminan al 100 % al acercarse o enfocar; en celular se desliza */
+.pt-arrow{position:absolute;top:calc(14px + 132px - 28px);z-index:3;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  font:700 24px/1 var(--display);color:#fff;background:rgb(35 35 34 / .5);border:2px solid rgb(255 255 255 / .7);opacity:.55;transition:opacity .2s,background .2s,scale .2s}
+.pt-prev{left:clamp(8px,2vw,28px)}.pt-next{right:clamp(8px,2vw,28px)}
+.pt-arrow:hover,.pt-arrow:focus-visible{opacity:1;background:#232322;scale:1.06}
+.pt-arrow:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.pt-arrow:disabled{opacity:0;pointer-events:none}
+@media (hover:none){.pt-arrow{display:none}}
+@media (max-width:760px){.pt-arrow{width:44px;height:44px;font-size:20px}}
+/* rueda y arrastre con mouse: sin snap mientras se mueve, cursor de mano, sin arrastrar imágenes/enlaces fantasma */
+.pt-track.pt-wheeling,.pt-track.pt-dragging{scroll-snap-type:none;scroll-behavior:auto}
+@media (hover:hover){.pt-track{cursor:grab}.pt-track.pt-dragging{cursor:grabbing;user-select:none}.pt-track.pt-dragging .pt-card{pointer-events:none}}
+.pt-track img,.pt-track a{-webkit-user-drag:none}
+
+/* ---------- pilares ---------- */
+.pt-pillars{background:var(--band-action)}
+.pt-pgrid,.pt-sgrid{list-style:none;margin:0;padding:0}
+.pt-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,32px)}
+.pt-pillar{--pc:var(--soft);position:relative;display:grid;grid-template-rows:auto 1fr;background:var(--paper);border:3px solid var(--ink);border-radius:22px;
+  box-shadow:6px 6px 0 var(--pc),6px 6px 0 3px var(--ink);transition:translate .15s,box-shadow .15s}
+.pt-pillar:hover{translate:-3px -3px;box-shadow:9px 9px 0 var(--pc),9px 9px 0 3px var(--ink)}
+.pt-p-artists{--pc:#067DFF}.pt-p-agenda{--pc:#F7D649}.pt-p-store{--pc:#EA663D}.pt-p-commission{--pc:#644DEF}
+.pt-pimg{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:3px solid var(--ink);border-radius:19px 19px 0 0;background:var(--soft)}
+.pt-pimg img{display:block;width:100%;height:100%;object-fit:cover}
+.pt-credit{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font:700 10px/1.25 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgb(35 35 34 / .72);border-radius:6px;padding:3px 7px}
+.pt-ptext{display:grid;gap:8px;align-content:start;justify-items:start;padding:clamp(16px,2.2vw,24px)}
+.pt-emoji{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pc);border:2px solid var(--ink);font-size:18px;line-height:1;flex:none}
+.pt-ptext h3,.pt-small h3{margin:0;font:700 clamp(21px,2.5vw,30px)/1 var(--display);letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance}
+.pt-plink{color:inherit;text-decoration:none}
+.pt-plink::after{content:"";position:absolute;inset:0;border-radius:22px}
+.pt-plink:focus-visible{outline:none}
+.pt-plink:focus-visible::after{outline:3px solid var(--blue);outline-offset:5px}
+.pt-ptext p,.pt-small p{margin:0;font:500 clamp(15px,1.5vw,17px)/1.4 var(--display);max-width:40ch}
+.pt-pcta{font:700 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;border-bottom:2px solid currentColor;padding-bottom:2px}
+.pt-pillar:hover .pt-pcta,.pt-small:hover .pt-pcta{color:var(--rec-ink)}
+.pt-p2{position:relative;z-index:2;font:700 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.pt-p2:hover{color:var(--rec-ink)}
+.pt-more{margin-top:clamp(28px,4vw,48px);display:grid;gap:14px;justify-items:center}
+.pt-morelabel{font:700 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.pt-sgrid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,24px)}
+.pt-small{--pc:var(--soft);position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 18px;background:var(--paper);border:3px solid var(--ink);border-radius:20px;
+  box-shadow:4px 4px 0 var(--pc),4px 4px 0 3px var(--ink);transition:translate .15s,box-shadow .15s}
+.pt-small:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--pc),6px 6px 0 3px var(--ink)}
+.pt-small h3{font-size:clamp(17px,1.9vw,22px)}
+.pt-small p{font-size:15px;margin-top:2px}
+.pt-small .pt-pcta{margin:0;white-space:nowrap;justify-self:start}
+.pt-small .pt-plink::after{border-radius:20px}
+.pt-s-ripple{--pc:#C8F34A}.pt-s-cert{--pc:#ABCFDD}
+
+/* ---------- zonas ---------- */
+.pt-zones{background:var(--paper)}
+.pt-zlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(10px,1.6vw,16px)}
+.pt-zchip{display:inline-flex;align-items:center;justify-content:center;min-height:48px;font:700 clamp(14px,1.7vw,17px)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  color:#232322;background:var(--zc,var(--soft));border:3px solid #232322;border-radius:999px;padding:12px clamp(18px,2.4vw,26px);box-shadow:4px 4px 0 var(--ink);transition:translate .15s,box-shadow .15s}
+.pt-zchip:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--ink)}
+.pt-zcta{display:flex;justify-content:center;margin-top:clamp(24px,3.4vw,36px)}
+
+/* ---------- expo HUSKY (concluida: tarjeta pequeña, sin protagonismo) ---------- */
+.pt-expo{background:var(--band-action);padding-block:clamp(32px,5vw,64px)}
+.pt-expocard{display:grid;grid-template-columns:clamp(112px,26vw,240px) minmax(0,1fr);max-width:840px;margin:0 auto;text-decoration:none;color:var(--ink);background:var(--paper);
+  border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 #8a8a85,6px 6px 0 3px var(--ink);transition:translate .15s,box-shadow .15s}
+.pt-expocard:hover{translate:-3px -3px;box-shadow:9px 9px 0 #8a8a85,9px 9px 0 3px var(--ink)}
+.pt-expocard:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+.pt-expocard img{display:block;width:100%;height:100%;object-fit:cover;border-right:3px solid var(--ink);border-radius:19px 0 0 19px;background:var(--soft)}
+.pt-expotext{display:grid;gap:8px;align-content:center;justify-items:start;padding:clamp(16px,2.6vw,28px)}
+.pt-expolabel{display:inline-flex;align-items:center;gap:8px;font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.pt-expolabel .cl-dot{background:#8a8a85;box-shadow:none}
+.pt-expotext h2{font-size:clamp(24px,3.6vw,40px)}
+.pt-expoline{font:500 clamp(15px,1.6vw,18px)/1.4 var(--display);max-width:48ch}
+
+/* ---------- pie colapsado: sobre CUCO ARTS y referencias ---------- */
+.pt-about{padding-block:0;background:var(--paper)}
+.pt-about + .pt-about .pt-fold{border-top:0}
+.pt-fold{border-top:3px solid var(--ink)}
+.pt-fold summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:56px;padding:14px 4px;cursor:pointer;list-style:none}
+.pt-fold summary::-webkit-details-marker{display:none}
+.pt-fold summary h2{font:700 clamp(17px,2.2vw,22px)/1.1 var(--display);letter-spacing:-.02em;text-transform:uppercase}
+.pt-fold summary i{font:700 26px/1 var(--display);font-style:normal;flex:none}
+.pt-fold[open] summary i{rotate:45deg}
+.pt-fold summary:hover h2{color:var(--rec-ink)}
+.pt-fold[open]{padding-bottom:clamp(20px,3vw,32px)}
+.pt-fold .cl-abouttext p{font-size:clamp(16px,1.6vw,19px)}
+.pt-refs .pt-fold{border-bottom:3px solid var(--ink)}
+.pt-about:not(.pt-refs) .pt-fold{border-bottom:0}
+.pt-about:first-of-type{padding-top:clamp(20px,3vw,32px)}
+
+/* ---------- ajustes de celular ---------- */
+@media (max-width:760px){
+  .pt-pgrid{grid-template-columns:1fr}
+  .pt-pillar{grid-template-rows:auto;grid-template-columns:clamp(96px,30vw,148px) minmax(0,1fr)}
+  .pt-pimg{aspect-ratio:auto;height:100%;border-bottom:0;border-right:3px solid var(--ink);border-radius:19px 0 0 19px}
+  .pt-credit{display:none}
+  .pt-ptext{padding:14px 16px 14px}
+  .pt-ptext h3{font-size:clamp(19px,5.4vw,24px)}
+  .pt-sgrid{grid-template-columns:1fr}
+  .pt-small{grid-template-columns:auto minmax(0,1fr)}
+  .pt-small .pt-pcta{grid-column:2}
+  .pt-acts{width:100%}
+  .pt-act{flex:1 1 auto;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .pt-card,.pt-pillar,.pt-small,.pt-zchip,.pt-act,.pt-expocard,.pt-arrow,.pt-see{transition:none}
+  .pt-card:hover,.pt-pillar:hover,.pt-small:hover,.pt-zchip:hover,.pt-act:hover,.pt-expocard:hover{translate:none}
+  .pt-track{scroll-behavior:auto}
+}
+
+/* hero en pantallas angostas: acciones en tres columnas iguales (icono arriba, etiqueta abajo) y aire para el sello */
+@media (max-width:900px){
+  .pt-hero .cl-pols{margin-top:32px}
+}
+@media (max-width:760px){
+  .pt-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+  .pt-act{flex-direction:column;justify-content:center;gap:4px;min-height:64px;border-radius:18px;padding:10px 4px;text-align:center;font-size:12px;letter-spacing:.03em}
+  .pt-act span{font-size:20px}
+}
+@media (max-width:760px){
+  .pt-kicker{border-radius:18px;letter-spacing:.08em;font-size:11px;line-height:1.3}
+}
+
+/* ---------- sello de tinta «Del norte con amor» (hero) ---------- */
+/* Fila superior: etiqueta a la izquierda, sello a la derecha en la misma linea (sin posicion absoluta).
+   Sello transparente: solo trazo de tinta con desgaste; multiply deja pasar el naranja. */
+.pt-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pt-top .pt-kicker{flex:0 1 auto;text-wrap:balance;border-radius:18px}
+.pt-stamp{display:block;flex:none;height:clamp(60px,6.8vw,88px);aspect-ratio:240/124;rotate:-2deg;
+  color:#232322;opacity:.85;mix-blend-mode:multiply;pointer-events:none}
+/* hero naranja en dia y noche: tinta oscura fija */
+.pt-stamp svg{display:block;width:100%;height:100%;overflow:visible}
+@media (max-width:760px){
+  .pt-stamp{height:clamp(48px,13vw,58px)}
+}
+/* Escritorio: la fila mide lo mismo que el titular y la bajada (34ch de la bajada), asi el sello cierra la columna alineado a su borde derecho */
+@media (min-width:901px){
+  .pt-top{font:500 clamp(18px,2.1vw,24px)/1.3 var(--display);max-width:34ch}
+}

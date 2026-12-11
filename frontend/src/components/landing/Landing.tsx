@@ -8,12 +8,18 @@ import ObraWizard from './ObraWizard';
 import { applySeo } from './seo';
 import SiteMenu, { buildMenu, buildFoot } from './SiteMenu';
 import { Cycler } from './Cycler';
+import { InkStamp } from './home/InkStamp';
 import { useLang, lp } from './lang';
 import { FAQ } from './faqData';
-import { PHOTOS, COVER, Photo } from './muralesPhotos';
-import { thumbSrc } from './MuralGallery';
-import { OBRAS, Obra } from './obraData';
+import { HOME } from './home/homeCopy';
+import { useJson, Artista, ZonasJson } from './home/useJson';
+import ArtistasTira from './home/ArtistasTira';
+import Pilares, { Img } from './home/Pilares';
+import ZonasStrip from './home/ZonasStrip';
+import { PHOTOS, COVER } from './muralesPhotos';
+import { midSrc } from './MuralGallery';
 import './assets/styles/landing2.css';
+import './assets/styles/portada.css';
 
 /* Landing de cucoarts.com. Sigue la guía de estilo de la marca: bloques de color plano, titulares en mayúsculas,
    Courier para los datos, sellos rotados y fotografía de Monterrey. Las solicitudes (cotizador y registro de artistas)
@@ -329,21 +335,6 @@ function SellSection({ c, lang, open, onToggle, sectionRef }: { c: Copy; lang: L
   );
 }
 
-/* portadas de la sección de murales: tres proyectos reales (fotos editadas por Roberto) */
-/* cada polaroid rota entre fotos de los proyectos (portada primero, sin carteles ni fotos del "antes") */
-const muralSlots = (): Photo[][] => {
-  const first = ['servimascota', 'citadel', 'via-cordillera'].map(id => PHOTOS[id][COVER[id] ?? 0]);
-  const rest = shuffle(Object.values(PHOTOS).flat().filter(p => !p.tags.includes('antes') && !p.tags.includes('cartel') && !first.includes(p)));
-  return first.map((f, k) => [f, ...rest.filter((_, j) => j % 3 === k).slice(0, 5)]);
-};
-
-/* portadas de la sección de arte por encargo: tres obras completas (ids de obraData) */
-const artSlots = (): Obra[][] => {
-  const first = ['c005', 'l024', 'l112'].map(id => OBRAS.find(o => o.id === id)).filter((o): o is Obra => !!o);
-  const rest = shuffle(OBRAS.filter(o => !first.includes(o)));
-  return first.map((f, k) => [f, ...rest.filter((_, j) => j % 3 === k).slice(0, 5)]);
-};
-
 /* ---------- página ---------- */
 export default function Landing() {
   const [lang, setLang] = useLang();
@@ -358,10 +349,12 @@ export default function Landing() {
     const cls = (p: PoolItem) => { const r = p.w / p.h; return r < 0.85 ? 0 : r < 1.2 ? 1 : 2; };
     return hero.map(h => [h, ...shuffle(POOL.filter(p => cls(p) === cls(h) && !hero.some(x => x.id === p.id))).slice(0, 4)]);
   });
-  const [muSlots] = useState<Photo[][]>(muralSlots);
-  const [arSlots] = useState<Obra[][]>(artSlots);
   const sellRef = useRef<HTMLElement>(null);
   const c = COPY[lang];
+  const h = HOME[lang];
+  const indice = useJson<{ artistas: Artista[] }>('/artistas/indice.json');
+  const zonas = useJson<ZonasJson>('/artistas/datos/zonas.json');
+  const artistas = indice ? indice.artistas : null;
   const closeQuote = useCallback(() => setQuoteOpen(false), []);
 
   useEffect(() => {
@@ -374,14 +367,25 @@ export default function Landing() {
   const scrollToSell = useCallback(() => {
     window.setTimeout(() => sellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }, []);
-  const goSell = (e: React.MouseEvent) => { e.preventDefault(); setSellOpen(true); scrollToSell(); };
   useEffect(() => { if (window.location.hash === '#vende') { setSellOpen(true); scrollToSell(); } }, [scrollToSell]);
+
+  /* imágenes de los pilares: solo material ya verificado (perfiles, pool de la portada y proyectos de murales) */
+  const pillarImgs = useMemo(() => {
+    const obra = hero.find(p => p.kind === 'obra');
+    const pick = artistas && artistas.length ? artistas[Math.floor(Math.random() * artistas.length)] : null;
+    const mural = PHOTOS['servimascota'][COVER['servimascota'] ?? 0];
+    const out: { artists: Img | null; agenda: Img | null; store: Img | null; commission: Img | null } = {
+      artists: pick && pick.foto ? { src: pick.foto, w: 800, h: 800, alt: `${lang === 'en' ? 'Portrait of' : 'Retrato de'} ${pick.nombre}` } : null,
+      agenda: { src: `/landing-pool/${teaser.id}.jpg`, w: teaser.w, h: teaser.h, alt: lang === 'en' ? teaser.en : teaser.es, credit: creditLine(c, teaser) },
+      store: obra ? { src: `/landing-pool/${obra.id}.jpg`, w: obra.w, h: obra.h, alt: lang === 'en' ? obra.en : obra.es, credit: creditLine(c, obra) } : null,
+      commission: { src: midSrc(mural), w: mural.w, h: mural.h, alt: h.imgs.commission },
+    };
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [artistas, lang]);
 
   const dark = theme === 'dark';
   const alt = (p: PoolItem) => (lang === 'en' ? p.en : p.es);
-  const img = (p: PoolItem, eager?: boolean) => (
-    <img src={`/landing-pool/${p.id}.jpg`} width={p.w} height={p.h} alt={alt(p)} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-  );
   const columns = [[0, 2], [1, 3]];
 
   return (
@@ -399,18 +403,24 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="cl-band cl-heroband">
+      <section className="cl-band cl-heroband pt-hero">
         <div className="cl-in">
-          <div className="cl-corners" aria-hidden="true"><span>{c.hero.cornerL}</span><span>{c.hero.cornerR}</span></div>
           <div className="cl-hero">
             <div className="cl-herotext">
-              <h1>{c.hero.title}</h1>
-              <p className="cl-lede">{c.hero.lede}</p>
-              <div className="cl-actions">
-                <a className="cl-fun" href={STORE}><span>{c.hero.cta}</span><i aria-hidden="true">→</i></a>
-                <a className="cl-textlink" href="#acciones">{c.hero.cta2} ↓</a>
+              <div className="pt-top">
+                <span className="pt-kicker">{h.hero.kicker}</span>
+                <InkStamp lines={c.hero.stamp} />
               </div>
-              <a className="cl-expopill" href={lp(lang, '/husky')}><i className="cl-dot" aria-hidden="true" /><span>{c.hero.expo}</span><b aria-hidden="true">→</b></a>
+              <h1>{h.hero.title}</h1>
+              <p className="cl-lede">{h.hero.lede}</p>
+              <div className="pt-actions" role="group" aria-label={h.hero.actionsLabel}>
+                <a className="cl-fun" href="/artistas?ref=portada"><span>{h.hero.artists}</span><i aria-hidden="true">→</i></a>
+                <div className="pt-acts">
+                  <a className="pt-act" href={STORE}><span aria-hidden="true">🛍️</span>{h.hero.store}</a>
+                  <a className="pt-act" href="/mty?ref=portada"><span aria-hidden="true">🗓️</span>{h.hero.today}</a>
+                  <button type="button" className="pt-act" onClick={() => setQuoteOpen(true)}><span aria-hidden="true">🖌️</span>{h.hero.commission}</button>
+                </div>
+              </div>
             </div>
             <div className="cl-pols" role="group" aria-label={c.hero.galleryLabel}>
               {columns.map((col, ci) => (
@@ -429,151 +439,59 @@ export default function Landing() {
                   ))}
                 </div>
               ))}
-              <em className="cl-stamp cl-stamp-hero" aria-hidden="true">{c.hero.stamp.map(t => <span key={t}>{t}</span>)}</em>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="acciones" className="cl-band cl-actionband" aria-labelledby="acciones-h">
+      {artistas && artistas.length > 0 && <ArtistasTira lang={lang} artistas={artistas} zonas={zonas} />}
+
+      <Pilares lang={lang} store={STORE} onQuote={() => setQuoteOpen(true)} imgs={pillarImgs} />
+
+      {zonas && <ZonasStrip lang={lang} zonas={zonas} />}
+
+      <section id="expo" className="pt-band pt-expo" aria-labelledby="pt-expo-h">
         <div className="cl-in">
-          <h2 id="acciones-h">{c.actionsTitle}</h2>
-          <ol className="cl-rows">
-            <li><a className="cl-row" href={STORE}>
-              <span className="cl-n">01</span>
-              <span className="cl-rt"><b>{c.cards.store.h}</b><i>{c.cards.store.p}</i></span>
-              <span className="cl-go">{c.cards.store.cta} →</span>
-            </a></li>
-            <li><button type="button" className="cl-row" onClick={() => setQuoteOpen(true)}>
-              <span className="cl-n">02</span>
-              <span className="cl-rt"><b>{c.cards.quote.h}</b><i>{c.cards.quote.p}</i></span>
-              <span className="cl-go">{c.cards.quote.cta} →</span>
-            </button></li>
-            <li><a className="cl-row" href="#vende" onClick={goSell}>
-              <span className="cl-n">03</span>
-              <span className="cl-rt"><b>{c.cards.sell.h}</b><i>{c.cards.sell.p}</i></span>
-              <span className="cl-go">{c.cards.sell.cta} →</span>
-            </a></li>
-            <li><a className="cl-row" href={lp(lang, '/husky')}>
-              <span className="cl-n">04</span>
-              <span className="cl-rt"><b>{c.cards.expo.h} <span className="cl-live">{c.nav.live}</span></b><i>{c.cards.expo.p}</i></span>
-              <span className="cl-go">{c.cards.expo.cta} →</span>
-            </a></li>
-            <li><a className="cl-row" href="/mty">
-              <span className="cl-n">05</span>
-              <span className="cl-rt"><b>{c.cards.events.h} <span className="cl-live">{c.nav.fresh}</span></b><i>{c.cards.events.p}</i></span>
-              <span className="cl-go">{c.cards.events.cta} →</span>
-            </a></li>
-            <li><a className="cl-row" href="/ripple/mty">
-              <span className="cl-n">06</span>
-              <span className="cl-rt"><b>{c.cards.mvsa.h} <span className="cl-live">{c.nav.fresh}</span></b><i>{c.cards.mvsa.p}</i></span>
-              <span className="cl-go">{c.cards.mvsa.cta} →</span>
-            </a></li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="murales" className="cl-band cl-muralband" aria-labelledby="murales-h">
-        <div className="cl-in cl-mugrid">
-          <div className="cl-mupanel">
-            <span className="cl-label">{c.murals.label}</span>
-            <h2 id="murales-h">{c.murals.title}</h2>
-            <p>{c.murals.text}</p>
-            <div className="cl-actions">
-              <a className="cl-mubtn" href={lp(lang, '/murales')}><span>{c.murals.cta}</span><i aria-hidden="true">→</i></a>
-              <a className="cl-textlink" href={lp(lang, '/murales') + '#asistente'}>{c.murals.cta2} →</a>
-            </div>
-          </div>
-          <a className="cl-mupics" href={lp(lang, '/murales')} aria-label={c.murals.cta}>
-            {muSlots.map((list, i) => (
-              <figure className={`cl-mupic cl-mupic-${i}`} key={list[0].dir + list[0].n}>
-                <Cycler items={list} group="murales" keyOf={p => p.dir} offset={i * 1500} src={thumbSrc}
-                  render={p => <img src={thumbSrc(p)} width={p.w} height={p.h} alt={c.murals.alt} loading="lazy" decoding="async" />} />
-              </figure>
-            ))}
-            <em className="cl-stamp cl-stamp-mu" aria-hidden="true">{c.murals.stamp.map(t => <span key={t}>{t}</span>)}</em>
+          <a className="pt-expocard" href={lp(lang, '/husky')}>
+            <img src="/mty/img/husky-expo.jpg" width={716} height={716} alt={h.husky.alt} loading="lazy" decoding="async" />
+            <span className="pt-expotext">
+              <span className="pt-expolabel"><i className="cl-dot" aria-hidden="true" />{h.husky.label}</span>
+              <h2 id="pt-expo-h">{h.husky.title}</h2>
+              <span className="pt-expoline">{h.husky.line}</span>
+              <span className="pt-pcta">{h.husky.cta} →</span>
+            </span>
           </a>
-        </div>
-      </section>
-
-      <section id="arte" className="cl-band cl-muralband cl-artband" aria-labelledby="arte-h">
-        <div className="cl-in cl-mugrid">
-          <div className="cl-mupanel">
-            <span className="cl-label">{c.art.label}</span>
-            <h2 id="arte-h">{c.art.title}</h2>
-            <p>{c.art.text}</p>
-            <div className="cl-actions">
-              <a className="cl-mubtn" href={lp(lang, '/arte-por-encargo')}><span>{c.art.cta}</span><i aria-hidden="true">→</i></a>
-              <a className="cl-textlink" href={lp(lang, '/arte-por-encargo') + '#como'}>{c.art.cta2} →</a>
-            </div>
-          </div>
-          <a className="cl-mupics" href={lp(lang, '/arte-por-encargo')} aria-label={c.art.cta}>
-            {arSlots.map((list, i) => (
-              <figure className={`cl-mupic cl-mupic-${i}`} key={list[0].id}>
-                <Cycler items={list} group="arte" keyOf={o => o.cuco || o.g} offset={i * 1500} src={o => `/obra/${o.id}.jpg`}
-                  render={o => <img src={`/obra/${o.id}.jpg`} width={o.w} height={o.h} alt={c.art.alt} loading="lazy" decoding="async" />} />
-              </figure>
-            ))}
-            <em className="cl-stamp cl-stamp-mu" aria-hidden="true">{c.art.stamp.map(t => <span key={t}>{t}</span>)}</em>
-          </a>
-        </div>
-      </section>
-
-      <section id="sobre" className="cl-band cl-about" aria-labelledby="sobre-h">
-        <div className="cl-in cl-aboutgrid">
-          <div className="cl-sechead">
-            <span className="cl-label">{c.about.label}</span>
-            <h2 id="sobre-h">{c.about.title}</h2>
-          </div>
-          <div className="cl-abouttext">
-            {c.about.text.map(p => <p key={p}>{p}</p>)}
-          </div>
-        </div>
-        <div className="cl-in">
-          <div className="cl-zonebox">
-            <div className="cl-zonecopy">
-              <a className="cl-btn cl-primary" href="/mty#mapa">{c.about.mapCta} →</a>
-            </div>
-            <div className="cl-zones" role="list" aria-label={c.about.zonesLabel}>
-              {c.about.zones.map((z, i) => <span role="listitem" className={`cl-zone cl-zone-${i}`} key={z}>{z}</span>)}
-            </div>
-          </div>
         </div>
       </section>
 
       <SellSection c={c} lang={lang} open={sellOpen} onToggle={() => setSellOpen(o => !o)} sectionRef={sellRef} />
 
-      <section className="cl-band cl-eventband" aria-labelledby="eventos-h">
-        <div className="cl-in cl-evgrid">
-          <div className="cl-evphoto">
-            {img(teaser)}
-            <em className="cl-stamp cl-stamp-ev" aria-hidden="true">{c.events.stamp.map(t => <span key={t}>{t}</span>)}</em>
-            <small className="cl-credit">{creditLine(c, teaser)}</small>
-          </div>
-          <div className="cl-evpanel">
-            <span className="cl-label">{c.events.label}</span>
-            <h2 id="eventos-h">{c.events.title}</h2>
-            <p>{c.events.text}</p>
-            <a className="cl-btn cl-primary" href="/mty">{c.events.stampFull} →</a>{' '}
-            <a className="cl-btn" href="/ripple/mty">🎮 {c.events.game} →</a>
-          </div>
+      <section id="sobre" className="cl-band pt-about" aria-labelledby="sobre-h">
+        <div className="cl-in">
+          <details className="pt-fold">
+            <summary><h2 id="sobre-h">{h.about.summary}</h2><i aria-hidden="true">+</i></summary>
+            <div className="cl-abouttext">
+              {c.about.text.map(p => <p key={p}>{p}</p>)}
+            </div>
+          </details>
         </div>
       </section>
 
-      <section id="referencias" className="cl-band cl-refs" aria-labelledby="refs-h">
+      <section id="referencias" className="cl-band pt-about pt-refs" aria-labelledby="refs-h">
         <div className="cl-in">
-          <span className="cl-label">{c.refs.label}</span>
-          <h2 id="refs-h">{c.refs.title}</h2>
-          <p className="cl-refs-p">{c.refs.text}</p>
-          <ul className="cl-refs-list">
-            {REFS.map((r, i) => (
-              <li key={r.handle}>
-                <a className={`cl-zone cl-zone-${i % 5} cl-ref`} href={`https://www.instagram.com/${r.handle}/`} target="_blank" rel="noopener noreferrer" aria-label={`${c.refs.open} ${r.name}`}>
-                  <span>{r.name}</span><small>@{r.handle}</small>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <details className="pt-fold">
+            <summary><h2 id="refs-h">{c.refs.title}</h2><i aria-hidden="true">+</i></summary>
+            <p className="cl-refs-p">{c.refs.text}</p>
+            <ul className="cl-refs-list">
+              {REFS.map((r, i) => (
+                <li key={r.handle}>
+                  <a className={`cl-zone cl-zone-${i % 5} cl-ref`} href={`https://www.instagram.com/${r.handle}/`} target="_blank" rel="noopener noreferrer" aria-label={`${c.refs.open} ${r.name}`}>
+                    <span>{r.name}</span><small>@{r.handle}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </section>
 
