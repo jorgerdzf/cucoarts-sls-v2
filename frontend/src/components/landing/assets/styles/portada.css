@@ -193,3 +193,15 @@
 @media (min-width:901px){
   .pt-top{font:500 clamp(18px,2.1vw,24px)/1.3 var(--display);max-width:34ch}
 }
+
+/* ---------- imán de scroll vertical (CSS Scroll Snap), solo en la portada ---------- */
+/* «proximity», no «mandatory»: el scroll queda libre y solo se asienta en una sección cuando termina cerca de su inicio
+   (en la dirección en que va la rueda/dedo). Nunca obliga a ir sección por sección ni atrapa a quien lee un bloque largo.
+   Puntos de anclaje = artistas, pilares y zonas+expo. La portada (hero) NO lleva anclaje: con uno en el scroll 0, un par de notches de rueda
+   regresaban al inicio (el imán más cercano era el de arriba); sin él, el primer imán que aparece es el de artistas, la «siguiente sección».
+   Sin anclaje a propósito: la tarjeta de la expo (corta; queda dentro de la misma pantalla que las zonas), el registro de
+   artistas (#vende, formulario), «Sobre», «Referencias» y el FAQ (lectura libre). El encabezado no es fijo, así que no hace falta
+   scroll-padding. Las tiras de artistas conservan su propio snap horizontal. */
+html[data-page="landing"]{scroll-snap-type:y proximity}
+.pt-artists,.pt-pillars,.pt-zones{scroll-snap-align:start}
+@media (prefers-reduced-motion:reduce){html[data-page="landing"]{scroll-snap-type:none}}
