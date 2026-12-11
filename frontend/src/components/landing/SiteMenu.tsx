@@ -16,7 +16,7 @@ const TXT = {
     i1: 'Descubre MTY', s1: 'Tienda, artistas, murales y exposiciones', iA: 'Artistas', sA: 'Quiénes son y cómo trabajan', i2: 'Catálogo', s2: 'Obra original y ediciones', i3: 'Exposiciones', s3: 'Agenda de artes visuales de MTY',
     i4: 'Proyectos', s4: 'Murales, comisiones y cotizador', i5: 'RIPPLE', s5: 'Gana puntos por descubrir arte local',
     p1k: 'Arte urbano', p1t: 'Los murales de San Nicolás, zona por zona', p1d: 'Quién los pintó, con qué estilo y dónde encontrar su obra en la tienda.', p1c: 'Recorrer murales',
-    p3k: 'En curso', p3t: 'Expo en Santiago', p3d: 'Arte local en HUSKY Coffee Shop. Pasa, toma un café y mira la obra en persona.', p3c: 'Ver la expo',
+    p3k: 'Concluida', p3t: 'Expo en Santiago', p3d: 'Arte local en HUSKY Coffee Shop. Concluyó el 30 de noviembre: revive el recorrido.', p3c: 'Ver recorrido',
   },
   en: {
     menu: 'Menu', close: 'Close menu', here: 'you are here', label: 'Main menu', city: 'City', cityMore: 'More cities soon', guide: 'Guide', live: 'Live',
@@ -24,7 +24,7 @@ const TXT = {
     i1: 'Discover MTY', s1: 'Store, artists, murals and exhibitions', iA: 'Artists', sA: 'Who they are and how they work', i2: 'Catalog', s2: 'Original work and editions', i3: 'Exhibitions', s3: 'Visual arts agenda of MTY',
     i4: 'Projects', s4: 'Murals, commissions and quotes', i5: 'RIPPLE', s5: 'Earn points for discovering local art',
     p1k: 'Street art', p1t: 'San Nicolás murals, zone by zone', p1d: 'Who painted them, in what style, and where to find their work in the store.', p1c: 'Explore murals',
-    p3k: 'On now', p3t: 'Expo in Santiago', p3d: 'Local art at HUSKY Coffee Shop. Drop by, grab a coffee and see the work in person.', p3c: 'See the expo',
+    p3k: 'Ended', p3t: 'Expo in Santiago', p3d: 'Local art at HUSKY Coffee Shop. It ended on November 30: relive the tour.', p3c: 'See the tour',
   },
 };
 

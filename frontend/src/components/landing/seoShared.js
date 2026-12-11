@@ -24,20 +24,20 @@ const PAGES = {
     paths: { es: '/', en: '/en' },
     image: '/og-cucoarts.png',
     es: {
-      title: 'CUCO ARTS · Galería de arte en línea en Monterrey, México',
-      description: 'Galería de arte en línea de Monterrey: obra original en venta de artistas locales, eventos y talleres. Envíos a todo México y al mundo.',
-      ogDescription: 'Galería de arte en línea de Monterrey: compra obra original de artistas locales y conoce a quienes la crean.',
+      title: 'CUCO ARTS · Lo que Monterrey guarda en sus artistas',
+      description: 'Perfiles de artistas, agenda de arte por zonas, murales y arte por encargo de Monterrey. Tienda de obra original con envíos a todo México y al mundo.',
+      ogDescription: 'Conoce las historias, los barrios y el oficio de los artistas de Monterrey, y llévate obra original.',
       imageAlt: 'CUCO ARTS: descubre el Monterrey que existe más allá de los mapas',
     },
     en: {
-      title: 'CUCO ARTS · Online art gallery in Monterrey, Mexico',
-      description: 'Online art gallery from Monterrey: original art for sale by local artists, events and workshops. Shipping across Mexico and worldwide.',
-      ogDescription: 'Online art gallery from Monterrey: buy original work by local artists and meet the people who create it.',
+      title: 'CUCO ARTS · What Monterrey keeps in its artists',
+      description: 'Artist profiles, an art agenda by cultural zone, murals and custom art from Monterrey. Online store of original work with shipping across Mexico and worldwide.',
+      ogDescription: 'Meet the stories, neighborhoods and craft of Monterrey\'s artists, and take original work home.',
       imageAlt: 'CUCO ARTS: discover the Monterrey that exists beyond the maps',
     },
     noscript: {
-      es: '<h1>CUCO ARTS · Galería de arte en línea en Monterrey, México</h1><p>Arte en venta en México: obra original de artistas de Monterrey en nuestra galería en línea, con eventos, talleres, murales, expo de arte local que montamos en Santiago, N.L. y registro de artistas. Para ver este sitio activa JavaScript.</p><ul><li><a href="' + STORE + '">Tienda en línea</a></li><li><a href="' + SITE + '/husky">Expo CUCO ARTS × HUSKY en Santiago, N.L.</a></li><li><a href="' + SITE + '/mty">Agenda de artes visuales de Monterrey por zona cultural</a></li><li><a href="' + SITE + '/en">English version</a></li></ul>',
-      en: '<h1>CUCO ARTS · Online art gallery in Monterrey, Mexico</h1><p>Art for sale in Mexico: original work by Monterrey artists in our online gallery, with events, workshops, murals, a local art exhibition we staged in Santiago, N.L., and artist registration. Please enable JavaScript to view this site.</p><ul><li><a href="' + STORE + '">Online store</a></li><li><a href="' + SITE + '/en/husky">CUCO ARTS × HUSKY exhibition in Santiago, N.L.</a></li><li><a href="' + SITE + '/mty">Monterrey visual arts agenda by cultural zone</a></li><li><a href="' + SITE + '/">Versión en español</a></li></ul>',
+      es: '<h1>Lo que Monterrey guarda en sus artistas.</h1><p>CUCO ARTS: perfiles de artistas, agenda de arte por zonas culturales, murales, arte por encargo y tienda en línea de obra original de Monterrey, con envíos a todo México y al mundo. Para ver este sitio activa JavaScript.</p><ul><li><a href="' + STORE + '">Tienda en línea</a></li><li><a href="' + SITE + '/husky">Expo CUCO ARTS × HUSKY en Santiago, N.L.</a></li><li><a href="' + SITE + '/artistas">Artistas de Monterrey</a></li><li><a href="' + SITE + '/mty">Agenda de artes visuales de Monterrey por zona cultural</a></li><li><a href="' + SITE + '/en">English version</a></li></ul>',
+      en: '<h1>What Monterrey keeps in its artists.</h1><p>CUCO ARTS: artist profiles, an art agenda by cultural zone, murals, custom art and an online store of original work from Monterrey, with shipping across Mexico and worldwide. Please enable JavaScript to view this site.</p><ul><li><a href="' + STORE + '">Online store</a></li><li><a href="' + SITE + '/en/husky">CUCO ARTS × HUSKY exhibition in Santiago, N.L.</a></li><li><a href="' + SITE + '/artistas">Artists from Monterrey</a></li><li><a href="' + SITE + '/mty">Monterrey visual arts agenda by cultural zone</a></li><li><a href="' + SITE + '/">Versión en español</a></li></ul>',
     },
   },
   husky: {
