@@ -855,7 +855,7 @@ section .w>.k,section .w>h2,.mh{text-align:center;justify-content:center}
   <div class="dlg-h"><div><h2 id="vt-h" data-v="vt_h">Todos los puntos, sin misterio</h2><p data-v="vt_sub">Cada evento, cada art hunter y de dónde sale cada punto.</p></div><button class="dlg-x" type="button" id="vt-x" aria-label="Cerrar">✕</button></div>
   <div class="dlg-b" id="vt-b">
     <p class="vt-rules" id="vt-rules"></p>
-    <div class="vt-tabs t3" role="tablist" id="vt-tabs"><button type="button" role="tab" id="vt-t-ev" aria-controls="vt-pan" data-tab="ev"></button><button type="button" role="tab" id="vt-t-us" aria-controls="vt-pan" data-tab="us"></button><button type="button" role="tab" id="vt-t-or" aria-controls="vt-pan" data-tab="or"></button></div>
+    <div class="vt-tabs" style="grid-template-columns:1fr 1fr" role="tablist" id="vt-tabs"><button type="button" role="tab" id="vt-t-ev" aria-controls="vt-pan" data-tab="ev"></button><button type="button" role="tab" id="vt-t-us" aria-controls="vt-pan" data-tab="us" hidden style="display:none"></button><button type="button" role="tab" id="vt-t-or" aria-controls="vt-pan" data-tab="or"></button></div>
     <div id="vt-pan" role="tabpanel"></div>
     <p class="vt-priv" id="vt-priv"></p>
   </div>
@@ -1207,7 +1207,7 @@ function vtGo(go){
   else if(kind==='cat'){const g=vtCats().find(x=>x.k===id); if(g)vtWin(g.label,vtBodyCat(id),3)}
 }
 function vtOpen(tab){
-  if(!vtD())return; VTS.tab=tab||'ev'; const dlg=$('#vt'); vtI18n(); vtRender(); if(!dlg.open)openDlg(dlg); $('#vt-b').scrollTop=0;
+  if(!vtD())return; VTS.tab=(tab&&tab!=='us')?tab:'ev'; const dlg=$('#vt'); vtI18n(); vtRender(); if(!dlg.open)openDlg(dlg); $('#vt-b').scrollTop=0;
 }
 function vtI18n(){
   document.querySelectorAll('[data-v]').forEach(el=>{const v=vt(el.dataset.v); if(typeof v==='string')el.textContent=v});
@@ -1233,7 +1233,7 @@ window.vtRefresh=()=>{vtCloseTo(0); vtI18n(); if($('#vt').open)vtRender()};
   });
   dlg.addEventListener('input',e=>{if(e.target.id==='vt-q'){VTS[VTS.tab].q=e.target.value; clearTimeout(window.__vq); window.__vq=setTimeout(vtRender,120)}});
   dlg.addEventListener('change',e=>{if(e.target.id==='vt-f'){VTS[VTS.tab].f=e.target.value;vtRender()} if(e.target.id==='vt-o'){VTS[VTS.tab].sort=e.target.value;vtRender()}});
-  $('#vt-tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End'){e.preventDefault(); {const TB=['ev','us','or'],i=TB.indexOf(VTS.tab); VTS.tab=e.key==='Home'?'ev':e.key==='End'?'or':TB[(i+(e.key==='ArrowRight'?1:2))%3]} vtRender(); $('#vt-t-'+VTS.tab).focus()}});
+  $('#vt-tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End'){e.preventDefault(); {const TB=['ev','or'],i=TB.indexOf(VTS.tab); VTS.tab=e.key==='Home'?'ev':e.key==='End'?'or':TB[(i+1)%2]} vtRender(); $('#vt-t-'+VTS.tab).focus()}});
   document.querySelectorAll('[data-vt]').forEach(b=>b.addEventListener('click',()=>vtOpen(b.dataset.vt)));
   $('#vt-send').onclick=()=>{dlg.close(); sdOpen()};
 })();

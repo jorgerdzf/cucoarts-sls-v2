@@ -9979,7 +9979,6 @@ function lunesCaption(key){
     if(key==='lunesm'){
       lines.push('🎮 RIPPLE · '+(en?'all time since ':'acumulado desde ')+fmtShort(P.mes.ini)+' → '+fmtShort(P.mes.fin),'','LV '+(P.nivel+1)+' '+P.lvA[1]+' '+P.lvA[2]+' · '+fmtN(P.total)+' XP','');
       P.ev.filter(r=>r.pts>0).slice(0,5).forEach((r,i)=>lines.push((i+1)+'. '+eT(r.e)+' · '+r.pts+' pts'));
-      lines.push('',(en?'Top '+USER_NAME+': ':'Top '+USER_NAME+': ')+P.users.slice(0,3).map(u=>userShown(u)+' ('+u.rank.a[1]+(userCatTxt(u,en)?' · '+userCatTxt(u,en):'')+')').join(' · '));
     }else{
       lines.push('🎮 RIPPLE · '+(en?'week ':'semana ')+lunesRango(S),'','+'+P.semana+(en?' points this week':' puntos esta semana'),'');
       P.ev.filter(r=>r.sem>0).sort((a,b)=>b.sem-a.sem).slice(0,6).forEach((r,i)=>lines.push((i+1)+'. '+eT(r.e)+' · '+r.sem+' pts'));
@@ -10455,12 +10454,6 @@ async function drawLunesMes(){
     lunesThumb(g,r.e,thumbs[i],x+12,y+8,h-16); pxText(g,'#'+(i+1),x+h+8,y+h/2-10,3,INK);
     let ts=27; g.font='800 '+ts+'px '+SF; const mw=TW-h-70-210; g.fillStyle=INK; g.fillText(shEllipsis(g,eT(r.e),mw),x+h+70,y+h/2+9);
     pxText(g,fmtN(r.pts),x+TW-18,y+h/2-14,4,INK,'right'); y+=h+8});
-  // top usuarios
-  y+=4; {const pw=lunesPill(g,'⚔️ TOP '+USER_NAME,M,y,40,INK,SH_CREAM,'800 24px '+SF); g.font='800 15px '+SH_MONO; g.fillStyle=gr.fg; g.fillText(shEllipsis(g,en?'🔒 YOUR HANDLE SHOWS WHEN YOU SIGN UP':'🔒 TU USUARIO SALE AL REGISTRARTE',TW-pw-14),M+pw+14,y+26)} y+=40+10;
-  const us=P.users.slice(0,Math.max(0,Math.min(3,Math.floor((1700-y+8)/62))));   // top 3 mientras haya pocos usuarios; subir cuando haya más
-  us.forEach((u,i)=>{const h=54, x=M; g.save(); rrect(g,x,y,TW,h,16); g.fillStyle='rgba(255,255,255,.94)'; g.fill(); g.restore(); g.lineWidth=4; g.strokeStyle=INK; rrect(g,x,y,TW,h,16); g.stroke();
-    pxText(g,'#'+(i+1),x+16,y+h/2-8,3,INK); g.font='800 24px '+SF; g.fillStyle=INK; const ct=userCatTxt(u,en); g.fillText(shEllipsis(g,userShown(u),TW-460),x+86,y+h/2+(ct?0:8)); if(ct){g.font='700 13px '+SH_MONO; g.fillStyle='#4a4a45'; g.fillText(shEllipsis(g,ct,TW-460),x+86,y+h/2+19)}
-    g.font='800 18px '+SH_MONO; g.textAlign='right'; g.fillText(u.rank.a[1]+' '+u.rank.a[2],x+TW-170,y+h/2+6); g.textAlign='left'; pxText(g,fmtN(u.xp),x+TW-16,y+h/2-8,3,INK,'right'); y+=h+8});
   return c;
 }
 /* ---------- 3) CÓMO JUGAR ---------- */
