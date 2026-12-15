@@ -26,6 +26,7 @@ var KNOWN = {
   '/en/discover-monterrey': '/en/discover-monterrey/index.html',
   '/privacidad': '/privacidad/index.html',
   '/mty': '/mty/index.html',
+  '/expo-halloween-2023': '/expo-halloween-2023/index.html',
   '/artistas': '/artistas/directorio/index.html',
   '/mty/arte-urbano': '/mty/arte-urbano/index.html',
   '/en/mty/arte-urbano': '/en/mty/arte-urbano/index.html',

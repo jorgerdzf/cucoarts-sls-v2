@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPO HALLOWEEN 2023 · La primera expo de CUCO ARTS</title>
+<meta name="description" content="Así fue la EXPO HALLOWEEN 2023: arte local, disfraces y música en vivo en La Casa de Enfrente, Monterrey. 28 de octubre de 2023. La primera exposición organizada por CUCO ARTS.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="EXPO HALLOWEEN 2023 · CUCO ARTS">
+<meta property="og:description" content="La primera expo de CUCO ARTS: arte local, disfraces y música en vivo en La Casa de Enfrente. 28 oct 2023, Monterrey.">
+<meta property="og:image" content="https://cucoarts.com/expo-halloween-2023/img/carteles/expo-halloween-1.jpg">
+<meta name="theme-color" content="#14101C">
+<style>
+@font-face{font-family:"Neue Montreal";src:url(/expo-halloween-2023/assets/fonts/NeueMontreal-Regular.otf);font-weight:400;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url(/expo-halloween-2023/assets/fonts/NeueMontreal-Medium.otf);font-weight:500;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url(/expo-halloween-2023/assets/fonts/NeueMontreal-Bold.otf);font-weight:700;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/expo-halloween-2023/assets/fonts/CourierPrime-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/expo-halloween-2023/assets/fonts/CourierPrime-Bold.ttf);font-weight:700;font-display:swap}
+
+:root{
+  --ink:#232322; --cream:#FFE7CF; --paper:#F5F1F1;
+  --orange:#EA663D; --hot:#FF4B1F; --purple:#644DEF; --lime:#BDD35D; --pink:#CA5EC3; --yellow:#F7D649;
+  --sans:"Neue Montreal","Helvetica Neue",Arial,sans-serif;
+  --mono:"Courier Prime","Courier New",monospace;
+  --r:14px;
+}
+html[data-theme="dark"]{
+  --bg:#14101C; --bg2:#1c1627; --fg:#F5F1F1; --muted:#b9b0c4; --line:rgba(245,241,241,.16);
+  --card:#211a2f; --accent:#FF7A3D; --accent-ink:#14101C; --glow1:rgba(100,77,239,.28); --glow2:rgba(189,211,93,.12);
+  --tape:#FF7A3D; --tape-fg:#14101C;
+}
+html[data-theme="light"]{
+  --bg:#FFE7CF; --bg2:#FFDDBD; --fg:#232322; --muted:#5d4f47; --line:rgba(35,35,34,.2);
+  --card:#FFF6EA; --accent:#B8330F; --accent-ink:#FFF6EA; --glow1:rgba(100,77,239,.12); --glow2:rgba(189,211,93,.3);
+  --tape:#232322; --tape-fg:#FFE7CF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.55;overflow-x:clip;
+  background-image:radial-gradient(900px 600px at 85% -5%,var(--glow1),transparent 70%),radial-gradient(700px 500px at -5% 35%,var(--glow2),transparent 70%);
+  background-repeat:no-repeat}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:4px}
+.mono{font-family:var(--mono)}
+html[lang="es"] [lang="en"],html[lang="en"] [lang="es"]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:62px}
+.logo{display:flex;align-items:center;min-height:44px;min-width:44px}
+.logo img{height:34px;width:auto}
+.logo .l-day{display:none}
+html[data-theme="light"] .logo .l-night{display:none}
+html[data-theme="light"] .logo .l-day{display:block}
+nav.links{margin-left:auto;display:flex;gap:22px;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+nav.links a{text-decoration:none;opacity:.85}
+nav.links a:hover{opacity:1;color:var(--accent)}
+.btn-s{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;border:1.5px solid var(--fg);background:transparent;color:var(--fg);padding:0 14px;min-height:44px;border-radius:999px;cursor:pointer}
+.btn-s:hover{background:var(--fg);color:var(--bg)}
+header.top .tools{display:flex;gap:8px;margin-left:auto}
+nav.links + .tools{margin-left:0}
+@media(max-width:820px){nav.links{display:none}}
+
+/* tape marquee */
+.tape{background:var(--tape);color:var(--tape-fg);overflow:hidden;border-block:2px solid var(--fg);transform:rotate(-1.2deg);margin:-6px -20px 0;position:relative;z-index:3}
+.tape .run{display:flex;gap:34px;white-space:nowrap;padding:9px 0;font:700 14px var(--mono);letter-spacing:.14em;text-transform:uppercase;animation:run 40s linear infinite;width:max-content}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* hero */
+.hero{position:relative;padding:48px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.kicker{font:700 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+html[data-theme="light"] .kicker{color:#6a4fd8}
+h1{font-weight:700;font-size:clamp(46px,8.4vw,118px);line-height:.88;letter-spacing:-.03em;text-transform:uppercase;margin:14px 0 22px}
+h1 .l2{display:block;color:var(--accent)}
+h1 .yr{display:inline-block;background:var(--lime);color:#14101C;padding:0 .14em;transform:rotate(-2.5deg);margin-top:.08em;border-radius:6px}
+.lead{font-size:clamp(18px,2.2vw,22px);max-width:34em;color:var(--fg)}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 28px}
+.chip{font:400 13px var(--mono);text-transform:uppercase;letter-spacing:.05em;border:1.5px solid var(--line);padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.chip b{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:14px 22px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);transition:transform .15s}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--fg)}
+.zombie{position:relative;isolation:isolate;justify-self:center;width:min(100%,520px)}
+.zombie img.z{width:100%;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45));animation:float 6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes float{50%{transform:translateY(-10px) rotate(1.2deg)}}
+.zombie .moon{position:absolute;left:9%;right:9%;top:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF9A5C,var(--orange) 55%,#C9421C);box-shadow:0 0 90px 10px rgba(255,122,61,.35)}
+html[data-theme="light"] .zombie .moon{box-shadow:0 0 60px rgba(234,76,39,.25)}
+.zombie img.z{position:relative}
+.sticker{position:relative;margin-top:6px;text-align:right;font:400 11px/1.3 var(--mono);color:var(--muted);letter-spacing:.03em}
+.sticker b{font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.sticker b::after{content:" · "}
+.sticker b,.sticker b span{display:inline}
+.sticker a{color:var(--fg);text-underline-offset:3px}
+.sticker a:hover{color:var(--accent)}
+.bat{position:absolute;fill:var(--fg);opacity:.9}
+.bat.b1{top:-10px;left:-4px;width:54px;animation:flap 5s ease-in-out infinite}
+.bat.b2{top:30%;right:-8px;width:36px;animation:flap 4s ease-in-out infinite .8s}
+.bat.b3{bottom:18%;left:2%;width:28px;animation:flap 6s ease-in-out infinite 1.6s}
+@keyframes flap{50%{transform:translate(-14px,12px) rotate(-8deg)}}
+.web{position:absolute;top:0;left:0;width:150px;stroke:var(--fg);fill:none;opacity:.25;stroke-width:1.2;pointer-events:none}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.zombie{order:-1;width:min(62%,300px)}.hero{padding-top:28px}}
+
+/* sections */
+section{padding:70px 0;position:relative}
+.sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:34px;flex-wrap:wrap}
+.sec-h .n{font:700 14px var(--mono);color:var(--accent);letter-spacing:.1em}
+h2{font-size:clamp(32px,5.4vw,64px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;font-weight:700}
+h2 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);max-width:42em;margin-top:10px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-block:2px solid var(--fg);margin-top:10px}
+.stat{padding:22px 18px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:clamp(38px,6vw,68px);line-height:1;letter-spacing:-.03em;color:var(--accent)}
+.stat span{font:400 13px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fine{font:400 12px var(--mono);color:var(--muted);margin-top:10px}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.two p+p{margin-top:1em}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:22px}
+.box h3{font:700 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.box ul{list-style:none;display:grid;gap:9px}
+.box li{padding-left:22px;position:relative}
+.box li::before{content:"✦";position:absolute;left:0;color:var(--lime);font-size:14px}
+.box + .box{margin-top:16px}
+@media(max-width:820px){.two{grid-template-columns:1fr;gap:28px}}
+
+.poster{position:relative;justify-self:center;max-width:520px;width:100%}
+.poster img{border-radius:10px;border:3px solid var(--fg);box-shadow:10px 10px 0 var(--accent)}
+.poster .tag{position:absolute;top:-14px;left:-10px;background:var(--lime);color:#14101C;font:700 12px var(--mono);padding:6px 10px;border-radius:6px;transform:rotate(-4deg);text-transform:uppercase;letter-spacing:.08em}
+.lineup{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lineup span{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:6px 10px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.lineup span:nth-child(3n+1){border-color:var(--pink)}
+.lineup span:nth-child(3n+2){border-color:var(--lime)}
+.lineup span:nth-child(3n){border-color:var(--accent)}
+
+/* gallery */
+.gal-tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.gal-tabs button{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.07em;padding:0 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer}
+.gal-tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px 22px;align-items:start;padding-top:10px}
+.gal figure.tall{grid-row:span 2}
+.gal figure{margin:0;background:var(--paper);padding:8px 8px 8px;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:zoom-in;transition:transform .2s;position:relative}
+.gal figure:nth-child(odd){transform:rotate(-1deg)}
+.gal figure:nth-child(even){transform:rotate(.9deg)}
+.gal figure:nth-child(3n){transform:rotate(-.4deg)}
+.gal figure:hover{transform:rotate(0) scale(1.02);z-index:2}
+.gal figure::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(247,214,73,.78);transform:rotate(-3deg)}
+.gal img{width:100%;border-radius:2px;background:#000}
+.gal figure.hide{display:none}
+@media(max-width:600px){.gal{grid-template-columns:1fr 1fr;gap:20px 12px}.gal figure{padding:5px}.gal figure::before{width:46px;height:14px;margin-left:-23px;top:-7px}}
+.lb{position:fixed;inset:0;background:rgba(10,7,16,.94);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.lb.on{display:flex}
+.lb img{max-height:88vh;max-width:94vw;border-radius:4px;box-shadow:0 20px 60px #000}
+.lb button{position:absolute;background:rgba(0,0,0,.55);color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:50%;width:48px;height:48px;font-size:22px;cursor:pointer}
+.lb button:hover{background:var(--accent)}
+.lb .x{top:16px;right:16px}.lb .p{left:14px;top:50%;margin-top:-24px}.lb .nx{right:14px;top:50%;margin-top:-24px}
+.lb .cnt{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#e6e0ee;font:400 13px var(--mono)}
+@media(max-width:600px){.lb{padding:12px}.lb .p,.lb .nx{top:auto;bottom:10px;margin-top:0}.lb .p{left:12px}.lb .nx{right:12px}.lb img{max-height:76vh}}
+
+/* artists */
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.art{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;text-decoration:none;display:flex;flex-direction:column;gap:6px;position:relative;transition:transform .15s,border-color .15s}
+.art:hover{transform:translateY(-3px) rotate(-.6deg);border-color:var(--accent)}
+.art .med{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#14101C;background:var(--lime);align-self:flex-start;padding:3px 8px;border-radius:5px}
+.art:nth-child(3n+2) .med{background:var(--pink);color:#14101C}
+.art:nth-child(3n) .med{background:var(--yellow);color:#14101C}
+.art h3{font-size:19px;line-height:1.15;font-weight:700}
+.art .ig{font:400 13px var(--mono);color:var(--muted)}
+.art .o{font:400 12px var(--mono);color:var(--muted);margin-top:auto}
+
+/* video */
+.video{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:3px solid var(--fg);box-shadow:10px 10px 0 var(--purple);background:#000}
+.video iframe,.video button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video button{cursor:pointer;background:#000 center/cover no-repeat;display:grid;place-items:center;border:0}
+.video button::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.65))}
+.video .play{position:relative;z-index:1;width:86px;height:86px;border-radius:50%;background:var(--accent);display:grid;place-items:center;transition:transform .15s}
+.video button:hover .play{transform:scale(1.1) rotate(-6deg)}
+.video .play::after{content:"";margin-left:8px;border-left:26px solid var(--accent-ink);border-block:16px solid transparent}
+.video .cap{position:absolute;left:16px;bottom:14px;z-index:1;color:#fff;font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;text-align:left}
+.vlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.vlinks a{display:inline-flex;align-items:center;min-height:44px;font:400 13px var(--mono);text-decoration:none;border:1.5px solid var(--line);padding:0 16px;border-radius:999px}
+.vlinks a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* thanks */
+.thanks{background:var(--bg2);border-block:2px solid var(--fg)}
+.quote{font-size:clamp(22px,3.2vw,34px);line-height:1.25;font-weight:500;max-width:30em;letter-spacing:-.01em}
+.quote small{display:block;margin-top:18px;font:400 13px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.mini-z{width:150px;margin-left:auto;transform:rotate(6deg)}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.next a{background:var(--card);border:1.5px solid var(--fg);border-radius:var(--r);padding:20px;text-decoration:none;display:block;transition:transform .15s,background .15s}
+.next a:hover{transform:translateY(-4px) rotate(-.8deg);background:var(--accent);color:var(--accent-ink)}
+.next b{display:block;font-size:22px;line-height:1.1;margin-bottom:6px;text-transform:uppercase}
+.next span{font:400 13px var(--mono)}
+@media(max-width:720px){.next{grid-template-columns:1fr}.mini-z{width:110px}}
+footer{padding:36px 0 50px;font:400 13px var(--mono);color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;align-items:center}
+footer a{color:var(--fg)}
+.hash{display:flex;gap:8px;flex-wrap:wrap}
+.hash span{color:var(--accent)}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.totop{position:fixed;right:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:2px solid var(--fg);background:var(--accent);color:var(--accent-ink);font:700 22px/1 var(--mono);cursor:pointer;display:grid;place-items:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:3px 3px 0 var(--fg)}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{transform:translateY(-3px) rotate(-6deg)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bat" viewBox="0 0 64 32"><path d="M32 8c2 0 3 3 4 5 3-2 6-5 12-5 6 0 12 4 16 10-5-2-8-1-11 2-2 2-3 4-3 7-3-3-6-3-9 0-2-2-5-3-9-3-4 0-7 1-9 3-3-3-6-3-9 0 0-3-1-5-3-7-3-3-6-4-11-2 4-6 10-10 16-10 6 0 9 3 12 5 1-2 2-5 4-5z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="https://cucoarts.com" aria-label="CUCO ARTS"><img class="l-night" src="/expo-halloween-2023/img/logo-blanco.png" alt="CUCO ARTS" width="60" height="34"><img class="l-day" src="/expo-halloween-2023/img/logo-negro.png" alt="CUCO ARTS" width="60" height="34"></a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#que-fue"><span lang="es">Qué fue</span><span lang="en">What it was</span></a>
+      <a href="#galeria"><span lang="es">Galería</span><span lang="en">Gallery</span></a>
+      <a href="#artistas"><span lang="es">Artistas</span><span lang="en">Artists</span></a>
+      <a href="#video">Video</a>
+    </nav>
+    <div class="tools">
+      <button class="btn-s" id="langBtn" type="button" aria-label="Cambiar idioma / Change language">EN</button>
+      <button class="btn-s" id="themeBtn" type="button"><span lang="es" id="tES">Modo día</span><span lang="en" id="tEN">Day mode</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<div class="hero">
+  <svg class="web" viewBox="0 0 150 150" aria-hidden="true"><path d="M0 0L150 0M0 0L140 60M0 0L100 100M0 0L60 140M0 0L0 150M0 28Q28 28 28 0M0 56Q56 56 56 0M0 90Q90 90 90 0M0 125Q125 125 125 0"/></svg>
+  <div class="wrap">
+    <div>
+      <p class="kicker"><span lang="es">CUCO ARTS · Nuestra primera expo</span><span lang="en">CUCO ARTS · Our first expo</span></p>
+      <h1>Expo<span class="l2">Halloween</span><span class="yr">2023</span></h1>
+      <p class="lead"><span lang="es">Arte local, disfraces y música en vivo en una casa del centro de Monterrey. Una noche en la que el arte salió a platicar con la gente.</span><span lang="en">Local art, costumes and live music in a house in downtown Monterrey. One night when art came out to talk with the people.</span></p>
+      <div class="facts">
+        <span class="chip"><b>28.10.2023</b> · 7 PM</span>
+        <span class="chip"><span lang="es">La Casa de Enfrente</span><span lang="en">La Casa de Enfrente</span></span>
+        <span class="chip">Serafín Peña Sur 210, Centro</span>
+        <span class="chip"><span lang="es">Disfraz opcional</span><span lang="en">Costume optional</span></span>
+      </div>
+      <div class="cta">
+        <a class="btn" href="#video"><span lang="es">Ver el video</span><span lang="en">Watch the video</span> ▶</a>
+        <a class="btn ghost" href="#galeria"><span lang="es">Ver la galería</span><span lang="en">See the gallery</span></a>
+      </div>
+    </div>
+    <div class="zombie">
+      <svg class="bat b1" viewBox="0 0 64 32" aria-hidden="true"><use href="#bat"/></svg>
+      <svg class="bat b2" viewBox="0 0 64 32" aria-hidden="true"><use href="#bat"/></svg>
+      <svg class="bat b3" viewBox="0 0 64 32" aria-hidden="true"><use href="#bat"/></svg>
+      <span class="moon" aria-hidden="true"></span>
+      <img class="z" src="/expo-halloween-2023/img/colab/erickstein-zombi.svg" alt="Ilustración de un zombi verde con gorra CUCO ARTS dibujando con un lápiz / Illustration of a green zombie in a CUCO ARTS cap drawing with a pencil" width="520" height="520">
+      <p class="sticker"><b><span lang="es">Ilustración</span><span lang="en">Illustration</span></b>Erickstein · <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">@erick_alejandro86</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="tape" aria-hidden="true"><div class="run">
+  <span>Expo Halloween 2023 ✦ CUCO ARTS ✦ La Casa de Enfrente ✦ Monterrey ✦ Arte local ✦ Creative Networking Creepy Night ✦</span>
+  <span>Expo Halloween 2023 ✦ CUCO ARTS ✦ La Casa de Enfrente ✦ Monterrey ✦ Arte local ✦ Creative Networking Creepy Night ✦</span>
+</div></div>
+
+<!-- QUE FUE -->
+<section id="que-fue">
+  <div class="wrap">
+    <div class="sec-h"><span class="n">01</span><h2><span lang="es">Qué <em>fue</em></span><span lang="en">What it <em>was</em></span></h2></div>
+    <div class="two">
+      <div>
+        <p><span lang="es"><strong>La Casa de Enfrente</strong> fue una noche de música en vivo en dos escenarios, organizada por <strong>Sistema Tres Quince</strong> en una casa de la calle Serafín Peña, en el centro de Monterrey. Dentro, CUCO ARTS curó la parte de arte local: la <strong>EXPO HALLOWEEN 2023</strong>, una muestra visual con temática de Halloween y todas sus vertientes.</span><span lang="en"><strong>La Casa de Enfrente</strong> was a night of live music on two stages, organized by <strong>Sistema Tres Quince</strong> in a house on Serafín Peña street, downtown Monterrey. Inside, CUCO ARTS curated the local art: the <strong>EXPO HALLOWEEN 2023</strong>, a visual show themed around Halloween in all its forms.</span></p>
+        <p><span lang="es">La idea era sencilla: que el público conociera a los artistas locales, platicara con ellos y se llevara arte a casa. Las obras compartieron la noche con tatuajes, comida, disfraces y bandas.</span><span lang="en">The idea was simple: let the audience meet local artists, talk with them and take art home. The works shared the night with tattoos, food, costumes and bands.</span></p>
+        <p><span lang="es">La noche también tuvo <strong>Creative Networking Creepy Night</strong>: micrófono abierto de 7 a 10 pm para que artistas y creativos hablaran de su trabajo, contaran una historia de terror o compartieran lo que necesitaban. Se vale ir disfrazado.</span><span lang="en">The night also featured <strong>Creative Networking Creepy Night</strong>: an open mic from 7 to 10 pm for artists and creatives to talk about their work, tell a horror story or share what they needed. Costumes welcome.</span></p>
+      </div>
+      <div>
+        <div class="box">
+          <h3><span lang="es">Convocatoria a artistas</span><span lang="en">Open call for artists</span></h3>
+          <ul>
+            <li><span lang="es">Tema: Halloween y todas sus vertientes</span><span lang="en">Theme: Halloween in all its forms</span></li>
+            <li><span lang="es">Obras de hasta 50 × 50 cm</span><span lang="en">Works up to 50 × 50 cm</span></li>
+            <li><span lang="es">Precio al público de máximo $1,500 MXN</span><span lang="en">Public price of $1,500 MXN max</span></li>
+            <li><span lang="es">Con o sin marco; originales o no, especificándolo</span><span lang="en">Framed or not; originals or not, if stated</span></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3><span lang="es">Cómo se vendía</span><span lang="en">How it worked</span></h3>
+          <p style="font-size:15px"><span lang="es">Cada obra llevaba su título y precio. El pago se hacía por transferencia a CUCO ARTS y la obra se entregaba al terminar la noche, contra comprobante. Comprar arte original impacta directamente en la carrera de su creador.</span><span lang="en">Each piece showed its title and price. Payment was by transfer to CUCO ARTS and the work was handed over at the end of the night with the receipt. Buying original art directly supports its creator's career.</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" style="margin-top:56px">
+      <div class="stat"><b>1</b><span><span lang="es">noche · 28 oct 2023</span><span lang="en">night · Oct 28, 2023</span></span></div>
+      <div class="stat"><b>2</b><span><span lang="es">escenarios de música</span><span lang="en">music stages</span></span></div>
+      <div class="stat"><b>19</b><span><span lang="es">artistas registrados</span><span lang="en">registered artists</span></span></div>
+      <div class="stat"><b>49</b><span><span lang="es">obras registradas</span><span lang="en">registered works</span></span></div>
+    </div>
+    <p class="fine"><span lang="es">Cifras del registro de la convocatoria (sin contar las 2 obras de CUCO). La convocatoria preveía una selección según el espacio disponible.</span><span lang="en">Figures from the open-call registry (not counting CUCO's 2 pieces). The call allowed a selection based on available space.</span></p>
+  </div>
+</section>
+
+<!-- CARTEL -->
+<section style="padding-top:20px">
+  <div class="wrap two" style="align-items:center">
+    <div class="poster">
+      <span class="tag"><span lang="es">El cartel</span><span lang="en">The poster</span></span>
+      <img src="/expo-halloween-2023/img/carteles/ig-cartel-principal.jpg" alt="Cartel de La Casa de Enfrente: 28 de octubre, 2 escenarios, line-up y arte local curado por CUCO ARTS" width="1080" height="1079" loading="lazy">
+    </div>
+    <div>
+      <p class="kicker"><span lang="es">Música en vivo</span><span lang="en">Live music</span></p>
+      <h2 style="font-size:clamp(28px,4.4vw,52px);margin:10px 0 16px"><span lang="es">El line-up <em>de la noche</em></span><span lang="en">The night's <em>line-up</em></span></h2>
+      <p><span lang="es">El cartel anunciaba arte local curado por CUCO ARTS, con expositores, tatuajes, comida y más, junto a estas bandas:</span><span lang="en">The poster announced local art curated by CUCO ARTS, with exhibitors, tattoos, food and more, alongside these bands:</span></p>
+      <div class="lineup">
+        <span>La Juventud Latinoamericana</span><span>Rovins</span><span>Boulevard Catrina</span><span>SpaceMoons</span><span>Denso</span><span>Reynold</span><span>Pistoleros Famosos</span><span>Cactácea</span><span>Arma del Día</span><span>Musgo724</span><span>Confi</span><span>Micifuz</span>
+      </div>
+      <p class="fine" style="margin-top:18px"><span lang="es">Organiza: <a href="https://www.instagram.com/sistematresquince/" target="_blank" rel="noopener">@sistematresquince</a>. En el video también aparecen <a href="https://www.instagram.com/artchillmx/" target="_blank" rel="noopener">@artchillmx</a> (tomas de la tocada), <a href="https://www.instagram.com/densooficial/" target="_blank" rel="noopener">@densooficial</a> y <a href="https://www.instagram.com/spacemoons.ofi/" target="_blank" rel="noopener">@spacemoons.ofi</a>.</span><span lang="en">Organizer: <a href="https://www.instagram.com/sistematresquince/" target="_blank" rel="noopener">@sistematresquince</a>. The video also features <a href="https://www.instagram.com/artchillmx/" target="_blank" rel="noopener">@artchillmx</a> (live footage), <a href="https://www.instagram.com/densooficial/" target="_blank" rel="noopener">@densooficial</a> and <a href="https://www.instagram.com/spacemoons.ofi/" target="_blank" rel="noopener">@spacemoons.ofi</a>.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- GALERIA -->
+<section id="galeria">
+  <div class="wrap">
+    <div class="sec-h"><span class="n">02</span><h2><span lang="es">La <em>galería</em></span><span lang="en">The <em>gallery</em></span></h2></div>
+    <div class="gal-tabs" role="group" aria-label="Filtrar">
+      <button type="button" data-f="all" aria-pressed="true"><span lang="es">Todo</span><span lang="en">All</span></button>
+      <button type="button" data-f="obras" aria-pressed="false"><span lang="es">Las obras</span><span lang="en">The art</span></button>
+      <button type="button" data-f="noche" aria-pressed="false"><span lang="es">La noche</span><span lang="en">The night</span></button>
+    </div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<!-- ARTISTAS -->
+<section id="artistas">
+  <div class="wrap">
+    <div class="sec-h"><span class="n">03</span><h2><span lang="es">Los <em>artistas</em></span><span lang="en">The <em>artists</em></span></h2></div>
+    <p class="sub" style="margin:-14px 0 28px"><span lang="es">Quienes expusieron y a quienes puedes seguir. Toca una tarjeta para ir a su Instagram.</span><span lang="en">Who exhibited and who you can follow. Tap a card to open their Instagram.</span></p>
+    <div class="arts" id="arts"></div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section id="video" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-h"><span class="n">04</span><h2><span lang="es">El <em>video</em></span><span lang="en">The <em>video</em></span></h2></div>
+    <div class="video" id="vid">
+      <button type="button" id="vidBtn" aria-label="Reproducir video: Halloween y arte local de Monterrey en LA CASA DE ENFRENTE" style="background-image:url(https://i.ytimg.com/vi/V_g14_lWO9U/hqdefault.jpg)">
+        <span class="play"></span>
+        <span class="cap">Halloween y arte local de Monterrey · 21 min</span>
+      </button>
+    </div>
+    <p class="fine" style="margin-top:14px"><span lang="es">El video se carga desde YouTube (youtube-nocookie) cuando le das play. Publicado el 29 de noviembre de 2023 en el canal de CUCO ARTS.</span><span lang="en">The video loads from YouTube (youtube-nocookie) when you press play. Published Nov 29, 2023 on the CUCO ARTS channel.</span></p>
+    <div class="vlinks">
+      <a href="https://www.youtube.com/watch?v=V_g14_lWO9U" target="_blank" rel="noopener"><span lang="es">Verlo en YouTube</span><span lang="en">Watch on YouTube</span></a>
+      <a href="https://www.youtube.com/@cucoarts" target="_blank" rel="noopener">@cucoarts</a>
+      <a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener">Instagram @cucoarts</a>
+    </div>
+  </div>
+</section>
+
+<!-- GRACIAS -->
+<section class="thanks">
+  <div class="wrap">
+    <img class="mini-z" src="/expo-halloween-2023/img/colab/erickstein-zombi.svg" alt="" width="150" height="150" loading="lazy">
+    <p class="quote"><span lang="es">Gracias Sistema Tres Quince, a todos los artistas involucrados en la organización, a los participantes de la expo que hicieron esto posible y a toda la razita que llegó a poner el buen ambiente que todo evento necesita.<br><br>Gracias artistas, ¡sigan creando machín!</span><span lang="en">Thank you Sistema Tres Quince, all the artists involved in the organization, the participants who made this possible and everyone who came and brought the good vibes every event needs.<br><br>Thank you artists, keep on creating!</span>
+      <small><span lang="es">Despedida del video · CUCO ARTS, nov 2023</span><span lang="en">From the video's farewell · CUCO ARTS, Nov 2023</span></small></p>
+    <div class="next">
+      <a href="https://store.cucoarts.com" target="_blank" rel="noopener"><b><span lang="es">Lleva arte local a casa</span><span lang="en">Take local art home</span></b><span>store.cucoarts.com</span></a>
+      <a href="https://cucoarts.com/mty"><b><span lang="es">¿Qué hay esta semana?</span><span lang="en">What's on this week?</span></b><span>cucoarts.com/mty</span></a>
+      <a href="mailto:hello@cucoarts.com"><b><span lang="es">Invítanos a tu evento</span><span lang="en">Invite us to your event</span></b><span>hello@cucoarts.com</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span lang="es">CUCO ARTS · Explorando la cultura local a través del arte</span><span lang="en">CUCO ARTS · Exploring local culture through art</span></div>
+    <div class="hash"><span>#LaCasaDeEnfrente</span><span>#CUCOARTS</span></div>
+    <div><span lang="es">Ilustración: <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">Erickstein</a> · Fotos y video: CUCO ARTS</span><span lang="en">Illustration: <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">Erickstein</a> · Photos &amp; video: CUCO ARTS</span></div>
+  </div>
+</footer>
+
+<button class="totop" id="totop" type="button" aria-label="Volver arriba / Back to top">↑</button>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Galería">
+  <button class="x" id="lbX" aria-label="Cerrar / Close">✕</button>
+  <button class="p" id="lbP" aria-label="Anterior / Previous">‹</button>
+  <img id="lbI" alt="">
+  <button class="nx" id="lbN" aria-label="Siguiente / Next">›</button>
+  <div class="cnt" id="lbC" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  /* idioma */
+  var lang=localStorage.getItem('cucoarts-lang')||((navigator.language||'es').slice(0,2)==='en'?'en':'es');
+  function setLang(l){lang=l;root.lang=l;localStorage.setItem('cucoarts-lang',l);document.getElementById('langBtn').textContent=l==='es'?'EN':'ES';[].forEach.call(document.querySelectorAll('#gal img'),function(im,i){im.alt=(l==='en'?'Expo Halloween 2023, photo ':'Expo Halloween 2023, foto ')+(i+1)})}
+  document.getElementById('langBtn').onclick=function(){setLang(lang==='es'?'en':'es')};
+  setLang(lang);
+  /* tema: misma llave que el resto del sitio; Halloween arranca en modo noche */
+  var th=localStorage.getItem('cucoarts-theme')||'dark';
+  function setTheme(t){root.dataset.theme=t;localStorage.setItem('cucoarts-theme',t);document.getElementById('tES').textContent=t==='dark'?'Modo día':'Modo noche';document.getElementById('tEN').textContent=t==='dark'?'Day mode':'Night mode';}
+  document.getElementById('themeBtn').onclick=function(){setTheme(root.dataset.theme==='dark'?'light':'dark')};
+  window.addEventListener('storage',function(e){if(e.key==='cucoarts-theme'&&e.newValue)setTheme(e.newValue)});
+  setTheme(th);
+
+  /* volver arriba */
+  var tt=document.getElementById("totop");
+  function tg(){tt.classList.toggle("on",window.scrollY>700)}
+  window.addEventListener("scroll",tg,{passive:true});tg();
+  tt.onclick=function(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+
+  /* galería */
+  var obras=['dsc06101','dsc06109','dsc06127','dsc06165','dsc06186','17','18','19','20','9'];
+  var noche=['dsc06087','dsc06092','11','7','4','5','2','3','12','1','13','14','15','16','10','6','8','21','22'];
+  var all=[];
+  obras.forEach(function(n){all.push({n:n,t:'obras'})});
+  noche.forEach(function(n){all.push({n:n,t:'noche'})});
+  var gal=document.getElementById('gal');
+  all.forEach(function(p,i){
+    var f=document.createElement('figure');f.dataset.t=p.t;f.dataset.i=i;if(p.n==='dsc06186')f.className='tall';
+    var im=document.createElement('img');im.src='/expo-halloween-2023/img/fotos/'+p.n+'.jpg';im.loading='lazy';im.decoding='async';
+    im.width=p.n==='dsc06186'?900:1600;im.height=p.n==='dsc06186'?1600:900;
+    im.alt=(root.lang==='en'?'Expo Halloween 2023, photo ':'Expo Halloween 2023, foto ')+(i+1);
+    f.appendChild(im);f.tabIndex=0;f.setAttribute('role','button');
+    gal.appendChild(f);
+  });
+  var lbX=document.getElementById('lbX'),lbP=document.getElementById('lbP'),lbN=document.getElementById('lbN');
+  var cur=[],idx=0,lb=document.getElementById('lb'),lbI=document.getElementById('lbI'),lbC=document.getElementById('lbC');
+  function visible(){return [].filter.call(gal.children,function(f){return !f.classList.contains('hide')})}
+  function show(k){idx=(k+cur.length)%cur.length;var si=cur[idx].querySelector('img');lbI.src=si.src;lbI.alt=si.alt;lbC.textContent=(idx+1)+' / '+cur.length}
+  var opener=null;
+  function open(f){opener=f;cur=visible();show(cur.indexOf(f));lb.classList.add('on');document.body.style.overflow='hidden';lbX.focus()}
+  function close(){lb.classList.remove('on');document.body.style.overflow='';if(opener)opener.focus()}
+  gal.addEventListener('click',function(e){var f=e.target.closest('figure');if(f)open(f)});
+  gal.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var f=e.target.closest('figure');if(f){e.preventDefault();open(f)}}});
+  document.getElementById('lbX').onclick=close;
+  document.getElementById('lbP').onclick=function(){show(idx-1)};
+  document.getElementById('lbN').onclick=function(){show(idx+1)};
+  lb.addEventListener('click',function(e){if(e.target===lb)close()});
+  document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='Tab'){var bs=[lbX,lbP,lbN],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+3)%3].focus()}if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
+  var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(idx+(d<0?1:-1))});
+  [].forEach.call(document.querySelectorAll('.gal-tabs button'),function(b){b.onclick=function(){
+    [].forEach.call(document.querySelectorAll('.gal-tabs button'),function(x){x.setAttribute('aria-pressed',x===b)});
+    [].forEach.call(gal.children,function(f){f.classList.toggle('hide',b.dataset.f!=='all'&&f.dataset.t!==b.dataset.f)});
+  }});
+
+  /* artistas (registro de la convocatoria + créditos del video; sin correos) */
+  var A=[
+    ['Linda Rodríguez','soylindara','Pintura','Painting',3],
+    ['Ángel Méndez','astro_free31','Graffiti','Graffiti',1],
+    ['Gerardo Cuéllar','soyunmaldibujante','Ilustración','Illustration',5],
+    ['Sally Marmolejo','sallymarmolejo','Escultura','Sculpture',2],
+    ['Thelma Álvarez','_mitado','Dibujo','Drawing',1],
+    ['Jorge Flores','j.flores_photo','Foto','Photo',1],
+    ['Jesús Alejandro Vera','punkemos34','Dibujo','Drawing',6],
+    ['Jessica Vallejo','_casadebruja_','Digital','Digital',1],
+    ['Fer Díaz / Rasho','experimentart__','Pintura','Painting',1],
+    ['Jesús Salatiel Luna','el_unar_','Pintura','Painting',2],
+    ['Saori Álvarez','comicscar','Pintura','Painting',3],
+    ['Cruz Elena Candia','elena_ccandia','Dibujo','Drawing',2],
+    ['Jesús Eduardo Alarcón','microfilme_aleman','Foto','Photo',2],
+    ['Gabriela Escobedo','acidodulce','Acuarela','Watercolor',3]
+  ];
+  var ar=document.getElementById('arts');
+  A.forEach(function(a){
+    var el=document.createElement('a');el.className='art';el.href='https://www.instagram.com/'+a[1]+'/';el.target='_blank';el.rel='noopener';
+    el.innerHTML='<span class="med"><span lang="es">'+a[2]+'</span><span lang="en">'+a[3]+'</span></span><h3>'+a[0]+'</h3><span class="ig">@'+a[1]+'</span><span class="o"><span lang="es">'+a[4]+(a[4]>1?' obras registradas':' obra registrada')+'</span><span lang="en">'+a[4]+(a[4]>1?' registered works':' registered work')+'</span></span>';
+    ar.appendChild(el);
+  });
+
+  /* video: carga bajo demanda */
+  document.getElementById('vidBtn').onclick=function(){
+    var v=document.getElementById('vid');
+    v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/V_g14_lWO9U?autoplay=1&rel=0" title="Halloween y arte local de Monterrey en LA CASA DE ENFRENTE" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    v.querySelector('iframe').focus();
+  };
+})();
+</script>
+</body>
+</html>

@@ -52,6 +52,8 @@ const cases = [
   ['/certificado/pdf.html', 'cucoarts.com', {}, { pass: '/certificado/pdf.html' }],
   ['/certificado/img/qr-CA-2026-001.svg', 'cucoarts.com', {}, { pass: '/certificado/img/qr-CA-2026-001.svg' }],
   ['/certificado/CA-2026', 'cucoarts.com', {}, { pass: '/certificado/CA-2026' }],
+  ['/expo-halloween-2023', 'cucoarts.com', {}, { uri: '/expo-halloween-2023/index.html' }],
+  ['/expo-halloween-2023/', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/expo-halloween-2023' }],
   ['/mty/arte-urbano', 'cucoarts.com', {}, { uri: '/mty/arte-urbano/index.html' }],
   ['/mty/arte-urbano/', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/mty/arte-urbano' }],
   ['/en/mty/arte-urbano', 'cucoarts.com', {}, { uri: '/en/mty/arte-urbano/index.html' }],
