@@ -12,7 +12,7 @@ const STORE = 'https://store.cucoarts.com';
 const TXT = {
   es: {
     menu: 'Menú', close: 'Cerrar menú', here: 'estás aquí', label: 'Menú principal', city: 'Ciudad', cityMore: 'Más ciudades pronto', guide: 'Guía', live: 'Activa',
-    sell: '¿Eres artista? Vende tu obra', quote: 'Cotizador rápido', connect: 'Escríbenos', copy: 'Copiar enlace', copied: '¡Enlace copiado!', top: 'Arriba', topLabel: 'Volver al menú superior',
+    sell: '¿Eres artista? Vende tu obra', quote: 'Cotizador rápido', connect: 'Escríbenos', about: 'Nosotros', copy: 'Copiar enlace', copied: '¡Enlace copiado!', top: 'Arriba', topLabel: 'Volver al menú superior',
     i1: 'Descubre MTY', s1: 'Tienda, artistas, murales y exposiciones', iA: 'Artistas', sA: 'Quiénes son y cómo trabajan', i2: 'Catálogo', s2: 'Obra original y ediciones', i3: 'Exposiciones', s3: 'Agenda de artes visuales de MTY',
     i4: 'Proyectos', s4: 'Murales, comisiones y cotizador', i5: 'RIPPLE', s5: 'Gana puntos por descubrir arte local',
     p1k: 'Arte urbano', p1t: 'Los murales de San Nicolás, zona por zona', p1d: 'Quién los pintó, con qué estilo y dónde encontrar su obra en la tienda.', p1c: 'Recorrer murales',
@@ -20,7 +20,7 @@ const TXT = {
   },
   en: {
     menu: 'Menu', close: 'Close menu', here: 'you are here', label: 'Main menu', city: 'City', cityMore: 'More cities soon', guide: 'Guide', live: 'Live',
-    sell: 'Are you an artist? Sell your art', quote: 'Quick quote', connect: 'Write to us', copy: 'Copy link', copied: 'Link copied!', top: 'Top', topLabel: 'Back to the top menu',
+    sell: 'Are you an artist? Sell your art', quote: 'Quick quote', connect: 'Write to us', about: 'About us', copy: 'Copy link', copied: 'Link copied!', top: 'Top', topLabel: 'Back to the top menu',
     i1: 'Discover MTY', s1: 'Store, artists, murals and exhibitions', iA: 'Artists', sA: 'Who they are and how they work', i2: 'Catalog', s2: 'Original work and editions', i3: 'Exhibitions', s3: 'Visual arts agenda of MTY',
     i4: 'Projects', s4: 'Murals, commissions and quotes', i5: 'RIPPLE', s5: 'Earn points for discovering local art',
     p1k: 'Street art', p1t: 'San Nicolás murals, zone by zone', p1d: 'Who painted them, in what style, and where to find their work in the store.', p1c: 'Explore murals',
@@ -166,6 +166,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
               <a href={foot.quoteHref} tabIndex={tab} onClick={pick({ onClick: foot.onQuote })}>{t.quote} →</a>
             </div>
             <div className="cl-foot-sub">
+              <a href="/nosotros" tabIndex={tab}>{t.about}</a>
               <span>{t.connect}</span>
               <a href="mailto:hello@cucoarts.com" tabIndex={tab}>hello@cucoarts.com</a>
               <a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener noreferrer" tabIndex={tab}>Instagram ↗</a>

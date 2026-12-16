@@ -58,7 +58,7 @@
       '<button type="button" class="cl-menu-x" aria-label="'+esc2(t.close)+'"><span aria-hidden="true">✕</span></button></div>'+
       '<div class="cl-menu-body"><ol class="cl-menu-list">'+list+'</ol><div class="cl-menu-side" aria-hidden="true">'+cards+'</div></div>'+
       '<div class="cl-menu-foot"><div class="cl-foot-main"><a href="'+esc2(lp(LANG==='en','/')+'#vende')+'" tabindex="'+tab+'">'+esc2(t.sell)+' →</a><a href="'+esc2(lp(LANG==='en','/murales'))+'" tabindex="'+tab+'">'+esc2(t.quote)+' →</a></div>'+
-      '<div class="cl-foot-sub"><span>'+esc2(t.connect)+'</span><a href="mailto:hello@cucoarts.com" tabindex="'+tab+'">hello@cucoarts.com</a><a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener noreferrer" tabindex="'+tab+'">Instagram ↗</a><button type="button" class="cl-copy" aria-live="polite" tabindex="'+tab+'">'+esc2(t.copy)+'</button></div></div></div>';
+      '<div class="cl-foot-sub"><a href="/nosotros" tabindex="'+tab+'">'+(LANG==='en'?'About us':'Nosotros')+'</a><span>'+esc2(t.connect)+'</span><a href="mailto:hello@cucoarts.com" tabindex="'+tab+'">hello@cucoarts.com</a><a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener noreferrer" tabindex="'+tab+'">Instagram ↗</a><button type="button" class="cl-copy" aria-live="polite" tabindex="'+tab+'">'+esc2(t.copy)+'</button></div></div></div>';
     panel.querySelector('.cl-menu-x').onclick=close;
     /* selector de ciudad: por ahora solo Monterrey; deja ver que habrá más */
     const cb=panel.querySelector('.cl-city'), cp2=panel.querySelector('.cl-city-pop');
