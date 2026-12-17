@@ -64,7 +64,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 .brand small{font-weight:400;font-size:13px;letter-spacing:.04em;margin-left:8px;color:var(--muted)}
 .nav{display:flex;gap:8px;align-items:center}
 .pill{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:inline-block}
-.pill:hover{background:var(--ink);color:var(--bg)}
+@media (hover:hover){.pill:hover{background:var(--ink);color:var(--bg)}}
 
 .hero{padding:34px 0 18px}
 .hero h1{font-size:clamp(40px,8vw,92px);line-height:.92;letter-spacing:-.045em;margin:6px 0 10px;text-transform:uppercase}
@@ -88,12 +88,12 @@ h2.sec{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;margin:0 0 4px}
 .gh{margin:24px 0 10px;font-size:22px;letter-spacing:-.03em}
 
 .card{background:var(--surface);border:2px solid var(--ink);border-radius:14px;overflow:hidden;position:relative;text-align:left;width:100%;display:block;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
-.card:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}
+@media (hover:hover){.card:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}}
 /* todas las tarjetas con el mismo marco cuadrado: el cartel completo sobre una versión suave de sí mismo */
 .card .thumb{position:relative;aspect-ratio:1/1;background:#232322;overflow:hidden;border-bottom:2px solid var(--ink)}
 .card .thumb::before{content:"";position:absolute;inset:-24px;background:var(--bg) center/cover;filter:blur(18px) brightness(.8);transform:scale(1.1)}
 .card .thumb img{position:relative;width:100%;height:100%;object-fit:contain;display:block;transition:transform .4s}
-.card:hover .thumb img{transform:scale(1.04)}
+@media (hover:hover){.card:hover .thumb img{transform:scale(1.04)}}
 .card .thumb .badge{position:absolute;left:10px;top:10px}
 .card .cbody{padding:14px 16px 16px}
 .card h3{margin:6px 0 4px;font-size:21px;letter-spacing:-.025em;line-height:1.1}
@@ -125,7 +125,7 @@ h2.sec{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;margin:0 0 4px}
 .map{background:var(--map);border:2px solid var(--ink);border-radius:18px;overflow:hidden;position:relative}
 .map svg{display:block;width:100%;height:auto;touch-action:manipulation}
 .zone{cursor:pointer;transition:opacity .25s,filter .25s}
-.zone:hover{filter:brightness(1.07)}
+@media (hover:hover){.zone:hover{filter:brightness(1.07)}}
 .zone:focus-visible{outline:none}
 .zone:focus-visible .zfill{stroke:var(--blue)}
 .zone.dim{opacity:.3}
@@ -135,7 +135,7 @@ h2.sec{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;margin:0 0 4px}
 .mtnlbl{font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;fill:var(--mtntxt)}
 .riverlbl{font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;fill:var(--river)}
 .pin{cursor:pointer;transition:transform .2s}
-.pin:hover{transform:scale(1.12)}
+@media (hover:hover){.pin:hover{transform:scale(1.12)}}
 .pin text{font-family:var(--sans);font-size:9.5px;font-weight:700;paint-order:stroke;stroke:var(--map);stroke-width:3.2px;fill:var(--ink)}
 .pin.pop{animation:pinDrop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pinDrop{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
@@ -148,7 +148,7 @@ h2.sec{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;margin:0 0 4px}
 .zname{display:inline-block;padding:3px 10px;border-radius:4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;border:1.5px solid var(--ink)}
 .list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
 .list a,.list button{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:transparent;border-radius:10px;padding:10px 12px;text-decoration:none}
-.list a:hover,.list button:hover{border-color:var(--ink)}
+@media (hover:hover){.list a:hover,.list button:hover{border-color:var(--ink)}}
 .note{font-size:13px;color:var(--muted)}
 .inferred{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
 
@@ -159,9 +159,9 @@ h2.sec{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;margin:0 0 4px}
 .facts{display:grid;gap:6px;font-size:15px;margin:10px 0}
 .facts b{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);display:inline-block;min-width:110px}
 .btn{border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);padding:10px 20px;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;display:inline-block}
-.btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+@media (hover:hover){.btn:hover{background:var(--red);border-color:var(--red);color:#fff}}
 .btn.alt{background:transparent;color:var(--ink)}
-.btn.alt:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (hover:hover){.btn.alt:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .btn.big{font-size:16px;padding:14px 26px;background:var(--red);border-color:var(--red);color:#fff;animation:wiggle 3s ease-in-out infinite}
 .btn.big:hover,.btn.big:focus-visible{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -205,14 +205,14 @@ figure.flyer figcaption{padding:8px 12px;font-size:12px;color:var(--muted);borde
 .starpick{display:flex;gap:4px;justify-content:center}
 .starpick input{position:absolute;opacity:0;pointer-events:none}
 .starpick label{margin:0;font-size:44px;line-height:1;cursor:pointer;color:#fff;-webkit-text-stroke:2px #232322;transition:transform .15s,color .15s}
-.starpick label:hover{transform:scale(1.25) rotate(-8deg)}
+@media (hover:hover){.starpick label:hover{transform:scale(1.25) rotate(-8deg)}}
 .starpick label.on{color:var(--yellow)}
 .starpick input:focus-visible+label{outline:3px solid var(--blue);border-radius:6px}
 .starword{text-align:center;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;min-height:16px;margin-top:2px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px}
 .consent input{margin-top:3px;width:18px;height:18px;accent-color:#232322}
 .send{width:100%;margin-top:8px;border:3px solid #232322;background:var(--red);color:#fff;border-radius:14px;padding:14px;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 5px 0 #232322;transition:transform .1s,box-shadow .1s}
-.send:hover{transform:translateY(2px);box-shadow:0 3px 0 #232322}
+@media (hover:hover){.send:hover{transform:translateY(2px);box-shadow:0 3px 0 #232322}}
 .send:active{transform:translateY(5px);box-shadow:0 0 0 #232322}
 .thanks{display:none;text-align:center;padding:10px 0}
 .thanks.show{display:block}
@@ -230,9 +230,9 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 50px;color
 .filters.open{display:block;animation:pinDrop .25s both}
 .sharebar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .sbtn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:transparent;cursor:pointer;color:var(--ink)}
-.sbtn:hover{background:var(--ink);color:var(--bg)}
+@media (hover:hover){.sbtn:hover{background:var(--ink);color:var(--bg)}}
 .sbtn.wa{background:#25D366;color:#232322;border-color:#232322}
-.sbtn.wa:hover{background:#232322;color:#25D366}
+@media (hover:hover){.sbtn.wa:hover{background:#232322;color:#25D366}}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .photos img{width:64px;height:64px;object-fit:cover;border:2px solid #232322;border-radius:8px}
@@ -244,9 +244,9 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 50px;color
 .more{background:none;border:0;padding:0;text-decoration:underline;font-weight:700;color:inherit}
 .ast{font-weight:700;color:var(--red)}
 .modal .btn.alt,.modal .sbtn{color:#232322;border-color:#232322}
-.modal .btn.alt:hover,.modal .sbtn:hover{background:#232322;color:#FFE7CF}
+@media (hover:hover){.modal .btn.alt:hover,.modal .sbtn:hover{background:#232322;color:#FFE7CF}}
 .modal .sbtn.wa{background:#25D366}
-.modal .sbtn.wa:hover{background:#232322;color:#25D366}
+@media (hover:hover){.modal .sbtn.wa:hover{background:#232322;color:#25D366}}
 .modal.sug{box-shadow:10px 10px 0 var(--blue)}
 .modal.sug .stamp{background:var(--blue)}
 @media (max-width:820px){
@@ -679,7 +679,7 @@ circle.pulse.p2{animation-delay:.8s}
 .sbox input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:13px 0;outline:0}
 .sbox input::placeholder{color:var(--ink);opacity:.55}
 .sbox input::-webkit-search-cancel-button{display:none}
-.qclear{width:36px;height:36px;border:2px solid var(--ink);border-radius:50%;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.qclear{flex:none;width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 .qhint{margin:6px 4px 0;font-size:13px;opacity:.7}
 .qres{position:absolute;left:0;right:0;top:calc(100% - 22px);z-index:30;max-height:min(62vh,520px);overflow:auto;background:var(--surface);border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:6px}
 .qres[hidden]{display:none}
@@ -2113,6 +2113,36 @@ footer.cf{border:0;margin-top:40px;padding:clamp(36px,6vw,64px) 0 28px;backgroun
 .fpop #visit .sub,.fpop #comunidad .sub,.fpop .pxz,.fpop .pxd{color:#3b3b37}
 .fpop .gh{color:#232322}
 .acts{margin-top:-12px}
+
+/* ===== Puntos RIPPLE en la agenda (16-dic-2026) =====
+ * Mismo formato que la insignia de categoría (.catb): píldora con borde tinta, emoji + texto en negrita; color propio de RIPPLE (amarillo arcade) y sombra dura para que se lea como parte del juego.
+ * En tarjetas va en la esquina superior derecha de la foto (la tarjeta entera es el enlace); en filas y en la ficha, junto a las demás insignias. */
+.rpt{display:inline-flex;align-items:center;gap:5px;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFE066,#FFB300);color:#232322;border:2px solid #232322;border-radius:999px;padding:2px 10px 2px 6px;font:800 12px/1.2 inherit;font-family:inherit;letter-spacing:.02em;white-space:nowrap;box-shadow:2px 2px 0 #232322}
+.rpt i{font-style:normal;font-size:15px;line-height:1;display:inline-block}
+.rpt b{font-weight:800;font-variant-numeric:tabular-nums}
+.rpt.corner{position:absolute;right:8px;top:8px;z-index:2;max-width:calc(100% - 16px)}
+.ferb~.rpt.corner{top:36px}
+.erow{position:relative}
+/* en la fila de lista el sello se pega al borde superior derecho (misma esquina que en la tarjeta) */
+.erow>.rpt.corner{top:-9px;right:10px;padding:1px 8px 1px 5px;font-size:11px;box-shadow:1.5px 1.5px 0 #232322}
+.erow>.rpt.corner i{font-size:13px}
+.erow.hasp .rbadge{margin-top:12px}   /* deja libre el sello: la insignia (HOY, ARCHIVO…) baja debajo de él */
+.rpt-btn{cursor:pointer;min-height:30px;font-size:13px;padding:3px 12px 3px 8px}
+.rpt-btn::after{content:"";position:absolute;inset:-8px -4px}
+.rpt-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.pts-row{margin:8px 0 2px}
+.evinfo .pts-row+.infopanels{margin-top:8px}
+#evs-eval .big-score{font-size:40px}
+@media (prefers-reduced-motion:no-preference){
+  /* vistoso, pero sin gritar: brillo que cruza la píldora cada 5 s y el mando que se mueve un poquito */
+  .rpt::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:rptShine 5s ease-in-out infinite;pointer-events:none}
+  .rpt i{animation:rptPad 5s ease-in-out infinite}
+  .rpt.corner{animation:rptPop .5s cubic-bezier(.2,1.6,.4,1) both}
+  .rpt-btn:active{transform:scale(.95)}
+}
+@keyframes rptShine{0%,70%{left:-60%}100%{left:130%}}
+@keyframes rptPad{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(-14deg) scale(1.15)}88%{transform:rotate(10deg) scale(1.15)}94%{transform:rotate(0)}}
+@keyframes rptPop{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 
 /* Menú de cucoarts.com para la página pública /mty. Mismo contenido y mismo comportamiento que SiteMenu.tsx de la landing. */
 .cl-menubtn{display:inline-flex;align-items:center;gap:10px;font:700 12px "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--ink);
@@ -6773,6 +6803,99 @@ const CUENTAS_TIPO={"juventudregia":["institucion","gobierno","municipal","ins",
 /* GENERADO por herramientas/generar_noviembre.js (2026-12-09). No editar a mano: volver a correr el script. Solo agregados; sin personas ni likes. */
 const NOV={"mes":"2026-11","corte":"2026-12-09","agenda":132,"inician":67,"vigentes":93,"pico":{"semana":"2026-11-02","vigentes":55,"inician":29},"centro":{"n":35,"de":67,"pct":52},"jueSab":{"n":45,"de":67,"pct":67,"diaTop":{"fecha":"2026-11-07","n":8}},"pubs":{"n":518,"cuentas":238,"eventos":78,"ig":507,"fb":11},"voces":[{"id":"causartt-27-2026","cuentas":30},{"id":"fama-26","cuentas":26},{"id":"full-love-graffiti-2026","cuentas":25}]};
 
+/* GENERADO por herramientas\calcular_puntos_eventos.js — no editar a mano. Misma fórmula que RIPPLE (lunesPuntos); /mty solo lee este archivo.
+ * Cada evento con publicaciones: [puntos, publicaciones, cuentas, "hasta" (último día en que aún puede cambiar)]. Eventos sin publicaciones no aparecen (se omiten, sin ceros). */
+const EV_PTS={"gen":"2026-12-16","lectura":"2026-12-15","total":75254,"ev":{
+"a-mi-tiempo-wayo-torres-2026":[980,9,3,"2026-11-26"],
+"abrazar-conducir-adriana-trevino-2026":[211,2,2,"2027-01-04"],
+"adaptacion-natural-vanessa-monsivais-2026":[484,8,1,"2026-11-27"],
+"anos-luz":[755,3,1,"2026-11-28"],
+"antes-todo-esto-era-monte":[1650,11,4,"2026-12-05"],
+"arte-sin-barreras-barro-2026":[240,2,2,"2026-12-14"],
+"asi-se-siente-mexico":[245,2,2,"2026-12-26"],
+"autorretrato-no-autorizado":[301,1,1,"2027-05-03"],
+"axis-mundi-2026":[387,5,3,"2026-11-19"],
+"bazar-ilustracion-drink-and-draw-15":[7945,71,11,"2026-12-13"],
+"cachivache-gotxikoa":[599,5,4,"2027-02-22"],
+"cartoon-market-mty-2026":[7669,41,31,"2026-12-21"],
+"causartt-27-2026":[5662,70,30,"2026-12-02"],
+"chochin-lab-2026":[187,1,1,"2026-12-11"],
+"colectiva-tematica-libre-barro-2026":[446,6,5,"2027-02-22"],
+"color-calavera-2026":[27,2,1,"2026-11-19"],
+"companeros-de-viaje-pergola-2026":[55,1,1,"2027-01-01"],
+"con-causa-estudio-28-2026":[55,1,1,"2026-12-05"],
+"constelaciones-graficas":[61,1,1,"2026-11-25"],
+"contagiemos-arte-performance-28":[1548,22,11,"2026-11-22"],
+"cuerpo-inamovible-barro-2026":[804,5,3,"2026-11-29"],
+"cuerpo-performance-y-accion":[4367,17,11,"2027-04-19"],
+"de-cuero-y-hueso-cooperativa-2026":[328,2,2,"2026-12-29"],
+"defender-la-tierra":[878,5,2,"2026-11-30"],
+"delirio-diario-2026":[564,6,4,"2027-01-21"],
+"despues-del-silencio":[261,7,4,"2026-12-22"],
+"dietmar-feichtinger-arquitectura-de-conexiones":[157,2,2,"2027-03-08"],
+"eames-marco-2026":[248,1,1,"2027-02-22"],
+"eclipses":[111,3,3,"2026-11-19"],
+"ecos-de-un-camino":[133,1,1,"2026-12-15"],
+"el-limite-de-lo-real-carcamo":[76,1,1,"2026-12-31"],
+"el-origen-dem-ciclo-la-morrinha-sitio-2026":[128,1,1,"2027-01-09"],
+"entre-miradas":[102,2,2,"2026-11-20"],
+"erratica-3":[2981,20,3,"2026-12-06"],
+"escultores-en-nuevo-leon":[765,9,5,"2026-12-12"],
+"fama-26":[4024,28,26,"2026-11-23"],
+"fama-fiesta-2026":[110,1,1,"2026-11-22"],
+"feria-diseno-independiente-mty-2026-12-06":[1213,11,6,"2026-12-21"],
+"feria-grafica-mty-2026-12-20":[1000,10,1,"2027-01-04"],
+"formas-de-estar-arte-educacion-y-diseno":[5719,22,11,"2026-12-05"],
+"fotografas-del-norte-2026-12-15":[235,1,1,"2026-12-30"],
+"full-love-graffiti-2026":[5468,32,25,"2026-11-29"],
+"gallery-walk-arteactual-chavos-marco-2026":[68,1,1,"2026-12-16"],
+"habitar-pabellon-arquitectas":[752,5,2,"2026-11-23"],
+"hay-fantasmas-en-la-casa":[172,2,2,"2026-12-03"],
+"homenaje-porfirio-tamez":[286,10,8,"2026-12-21"],
+"homeostasis-camila-rosso-2026":[513,3,3,"2026-12-12"],
+"in-pulverem":[526,3,3,"2027-03-15"],
+"irrupcion-natural":[55,1,1,"2026-12-26"],
+"la-forma-de-la-ausencia-larevo-2026":[305,2,2,"2026-12-19"],
+"la-muerte-y-mi-cocol":[317,1,1,"2026-12-07"],
+"las-cosas-posibles":[13,1,1,"2026-12-19"],
+"los-absurdos-de-esta-historia":[128,1,1,"2026-11-20"],
+"lucerito-subcenobitico":[363,4,3,"2027-02-22"],
+"lucyland":[537,5,3,"2026-12-06"],
+"maquinas-sensibles":[86,1,1,"2026-11-22"],
+"maser-into-the-grid":[588,1,1,"2026-12-14"],
+"megaflat":[1141,6,3,"2026-12-30"],
+"memoria-viva":[582,4,3,"2026-11-20"],
+"mexico-trabajo-lucha-memoria-ohiggins-2026":[101,1,1,"2027-04-19"],
+"muestra-colectiva-rocio-castelo-akadem-2026":[192,4,2,"2026-12-11"],
+"muestra-iberoamericana-arte-miniatura-xii-2026":[28,1,1,"2026-12-25"],
+"muy-regios":[195,2,2,"2027-01-02"],
+"nacimientos-mexicanos-culturas-populares-2026":[92,1,1,"2026-12-29"],
+"neopop-y-memoria-plaza-fatima-2026":[27,1,1,"2026-12-25"],
+"obra-guardada-desde-2016":[120,1,1,"2027-01-02"],
+"open-studio-tacho-2026-11-15":[84,1,1,"2026-11-30"],
+"origenes-destino-m1881-2026":[114,1,1,"2026-11-16"],
+"palpito-8-olarte":[227,4,3,"2026-12-14"],
+"pasajes-e-intersticios":[416,5,5,"2026-12-11"],
+"pesadilla-colectiva-2026":[2308,16,6,"2026-11-21"],
+"platica-ilustracion-vale-valencia-casa-motis-2026":[225,2,2,"2026-12-11"],
+"posada-mas-vida-sitio-2026":[171,1,1,"2027-01-03"],
+"reclamando-la-silla-sitio-2026":[282,2,2,"2026-12-04"],
+"reflexiones-escena-arte-plazafatima-2026":[320,2,2,"2026-12-15"],
+"resolana-juan-jose-ceron":[248,3,3,"2027-03-15"],
+"rifarte-ardearte-2026":[622,8,2,"2027-01-03"],
+"si-esta-casa-pudiera-hablar":[43,1,1,"2026-11-08"],
+"sintonia-sonidera":[25,1,1,"2026-12-16"],
+"sors-fors-mirari-sacer-2026":[106,1,1,"2026-11-22"],
+"studio-visit-trubaik-chavos-marco-2026":[354,3,1,"2026-12-13"],
+"taller-pintura-lgbt-identidad":[26,1,1,"2026-11-12"],
+"teje-por-la-monarca-2026":[1271,7,4,"2026-11-21"],
+"tesela-olarte-2026":[78,1,1,"2026-12-25"],
+"tisanicolas-gis-pastel":[600,7,5,"2026-11-16"],
+"trazando-caminos-conarte-2026":[151,1,1,"2026-12-04"],
+"visiblemente-kink-casamotis-2026":[569,4,2,"2026-12-23"],
+"visperas-despiadadas-larevo-2026":[20,1,0,"2026-12-27"]
+}};
+
 /* ============ IDIOMA (español / English) ============ */
 let LANG=(()=>{try{const s=localStorage.getItem('cucoarts-lang');if(s==='es'||s==='en')return s}catch(e){}return ((navigator.language||'es').toLowerCase().indexOf('en')===0)?'en':'es'})();
 const T={
@@ -6786,7 +6909,7 @@ es:{
  zone_artists:'Artistas de CUCO ARTS en esta zona', zone_no_artists:'Aún sin artistas de la tienda registrados en esta zona.', support:'Apóyalos en la tienda',
  zone_no_places:'Aún no hemos cargado espacios en esta zona. ¿Conoces alguno?', tell_us:'Cuéntanos', see_events:'Ver eventos de esta zona ↓', event_one:'evento', event_many:'eventos',
  ev_h:'Eventos', ev_h_zone:'Eventos en {0}', filters:'Filtros', f_when:'Cuándo', f_cat:'Categoría', f_all:'Todos', f_all_f:'Todas', f_today:'Hoy', f_tomorrow:'Mañana', f_week:'Esta semana', f_curso:'En curso', f_month:'Este mes', f_mes_h:'Mes', f_archive:'Archivo', g_archive:'Archivo: lo que ya pasó', place_video:'Video de este espacio', send_err:'No pudimos enviarlo ahora. Revisa tu conexión e inténtalo de nuevo.', dup_err:'Ya registraste tu experiencia en este evento o lugar. ¡Gracias!', rec_dup:'Esta recomendación ya fue enviada. ¡Gracias!', sending:'Enviando…', rec_consent:'Acepto que CUCO ARTS guarde mi recomendación y, después de revisarla, la publique con mi alias.', cuco_tag:'Un evento de CUCO ARTS', soon_h:'Muy pronto', soon_p:'Estamos preparando los check-ins, las calificaciones y las recomendaciones de la comunidad. Mientras tanto, mira qué hay y planea tu visita.', suggest_mail:'Sugerir una edición', suggest_subj:'Sugerencia para /mty', play:'Reproducir video', watch_yt:'Ver en YouTube ↗', photo_maps:'Foto: perfil de Google Maps (por sus colaboradores)', ex_month_h:'O elige un mes', f_year:'Año', f_zone:'Zona: {0}', remove_filter:'Quitar filtro',
- g_today:'Hoy', g_tomorrow:'Mañana', g_week:'Esta semana', g_curso:'En curso ahora', g_month:'Este mes', g_year:'Más adelante', none_filter:'No hay eventos con estos filtros.', free:'Entrada libre', prox_h:'Próximas inauguraciones', prox_all:'Ver todas', ven_h:'Ventas de arte de diciembre', ven_sub:'Bazares, ferias y ventas de temporada para regalar arte local', ven_past:'Ya pasó', prox_see:'Ver', evt_nav:'Secciones del evento', evt_top:'Evento', evt_desc:'Descripción', evt_where:'Dónde', evt_pub:'Publicaciones', evt_eval:'Evaluaciones', evt_tec:'Técnica', evt_disc:'Disciplina', evt_inf:'(inferida del cartel)', evt_inf_low:'(por confirmar: poca evidencia en la fuente)', tipo_i:'Individual', tipo_c:'Colectiva', prox_prev:'Anteriores', prox_next:'Siguientes', prox_d1:'Mañana', prox_dn:'En {0} días', fer_cur:'En curso', fer_past1:'1 edición pasada', fer_pastn:'{0} ediciones pasadas', cur_h:'En curso ahora',
+ g_today:'Hoy', g_tomorrow:'Mañana', g_week:'Esta semana', g_curso:'En curso ahora', g_month:'Este mes', g_year:'Más adelante', none_filter:'No hay eventos con estos filtros.', free:'Entrada libre', prox_h:'Próximas inauguraciones', prox_all:'Ver todas', ven_h:'Ventas de arte de diciembre', ven_sub:'Bazares, ferias y ventas de temporada para regalar arte local', ven_past:'Ya pasó', prox_see:'Ver', evt_nav:'Secciones del evento', evt_top:'Evento', evt_desc:'Descripción', evt_where:'Dónde', evt_pub:'Publicaciones', evt_eval:'Opinión de quienes fueron', pts_chip:'{0} pts', pts_aria:'{0} puntos RIPPLE', pts_title:'{0} puntos RIPPLE', pts_sub:'Lo que la gente publicó, comentó y compartió de este evento.', pts_pubs1:'1 publicación', pts_pubsN:'{0} publicaciones', pts_cta1:'1 cuenta', pts_ctaN:'{0} cuentas', pts_go:'Ver RIPPLE', pts_upd:'Se actualiza hasta el {0}.', evt_tec:'Técnica', evt_disc:'Disciplina', evt_inf:'(inferida del cartel)', evt_inf_low:'(por confirmar: poca evidencia en la fuente)', tipo_i:'Individual', tipo_c:'Colectiva', prox_prev:'Anteriores', prox_next:'Siguientes', prox_d1:'Mañana', prox_dn:'En {0} días', fer_cur:'En curso', fer_past1:'1 edición pasada', fer_pastn:'{0} ediciones pasadas', cur_h:'En curso ahora',
  b_hoy:'HOY', b_manana:'Mañana', b_semana:'Esta semana', b_mes:'Este mes', b_ano:'Este año', b_mas:'Más adelante', b_curso:'En curso', b_archivo:'Archivo',
  back:'Volver', share:'Compartir', share_copy:'Copiar enlace', copied:'¡Copiado!', share_more:'Más…', share_note:'El enlace funcionará cuando /mty esté publicado.', share_thanks:'Cuéntale a alguien',
  cal_add:'Agregar a Google Calendar', directions:'Cómo llegar', src_post:'Ver publicación original ↗', src_art:'Leer la reseña ↗', src_org:'Instagram del organizador ↗',
@@ -6835,7 +6958,7 @@ en:{
  zone_artists:'CUCO ARTS artists in this zone', zone_no_artists:'No store artists registered in this zone yet.', support:'Support them in the store',
  zone_no_places:"We haven't loaded places in this zone yet. Know one?", tell_us:'Tell us', see_events:'See events in this zone ↓', event_one:'event', event_many:'events',
  ev_h:'Events', ev_h_zone:'Events in {0}', filters:'Filters', f_when:'When', f_cat:'Category', f_all:'All', f_all_f:'All', f_today:'Today', f_tomorrow:'Tomorrow', f_week:'This week', f_curso:'Ongoing', f_month:'This month', f_mes_h:'Month', f_archive:'Archive', g_archive:'Archive: what already happened', place_video:'Video from this space', send_err:"We couldn't send it right now. Check your connection and try again.", dup_err:'You already shared your experience for this event or place. Thank you!', rec_dup:'This recommendation was already sent. Thank you!', sending:'Sending…', rec_consent:'I agree that CUCO ARTS stores my recommendation and, after reviewing it, publishes it with my nickname.', cuco_tag:'A CUCO ARTS event', soon_h:'Coming soon', soon_p:'We are preparing community check-ins, ratings and recommendations. In the meantime, see what is on and plan your visit.', suggest_mail:'Suggest an edit', suggest_subj:'Suggestion for /mty', play:'Play video', watch_yt:'Watch on YouTube ↗', photo_maps:'Photo: Google Maps listing (by its contributors)', ex_month_h:'Or pick a month', f_year:'Year', f_zone:'Zone: {0}', remove_filter:'Remove filter',
- g_today:'Today', g_tomorrow:'Tomorrow', g_week:'This week', g_curso:'Ongoing now', g_month:'This month', g_year:'Later on', none_filter:'No events match these filters.', free:'Free entry', prox_h:'Coming up', prox_all:'See all', ven_h:'December art sales', ven_sub:'Bazaars, fairs and seasonal sales to gift local art', ven_past:'Past', prox_see:'View', evt_nav:'Event sections', evt_top:'Event', evt_desc:'About', evt_where:'Where', evt_pub:'Posts', evt_eval:'Reviews', evt_tec:'Technique', evt_disc:'Discipline', evt_inf:'(inferred from the poster)', evt_inf_low:'(to be confirmed: little evidence in the source)', tipo_i:'Solo show', tipo_c:'Group show', prox_prev:'Previous', prox_next:'Next', prox_d1:'Tomorrow', prox_dn:'In {0} days', fer_cur:'On now', fer_past1:'1 past edition', fer_pastn:'{0} past editions', cur_h:'On now',
+ g_today:'Today', g_tomorrow:'Tomorrow', g_week:'This week', g_curso:'Ongoing now', g_month:'This month', g_year:'Later on', none_filter:'No events match these filters.', free:'Free entry', prox_h:'Coming up', prox_all:'See all', ven_h:'December art sales', ven_sub:'Bazaars, fairs and seasonal sales to gift local art', ven_past:'Past', prox_see:'View', evt_nav:'Event sections', evt_top:'Event', evt_desc:'About', evt_where:'Where', evt_pub:'Posts', evt_eval:'Feedback from attendees', pts_chip:'{0} pts', pts_aria:'{0} RIPPLE points', pts_title:'{0} RIPPLE points', pts_sub:'What people posted, commented on and shared about this event.', pts_pubs1:'1 post', pts_pubsN:'{0} posts', pts_cta1:'1 account', pts_ctaN:'{0} accounts', pts_go:'See RIPPLE', pts_upd:'Updates until {0}.', evt_tec:'Technique', evt_disc:'Discipline', evt_inf:'(inferred from the poster)', evt_inf_low:'(to be confirmed: little evidence in the source)', tipo_i:'Solo show', tipo_c:'Group show', prox_prev:'Previous', prox_next:'Next', prox_d1:'Tomorrow', prox_dn:'In {0} days', fer_cur:'On now', fer_past1:'1 past edition', fer_pastn:'{0} past editions', cur_h:'On now',
  b_hoy:'TODAY', b_manana:'Tomorrow', b_semana:'This week', b_mes:'This month', b_ano:'This year', b_mas:'Later on', b_curso:'Ongoing', b_archivo:'Archive',
  back:'Back', share:'Share', share_copy:'Copy link', copied:'Copied!', share_more:'More…', share_note:'The link will work once /mty is published.', share_thanks:'Tell someone',
  cal_add:'Add to Google Calendar', directions:'Get directions', src_post:'View original post ↗', src_art:'Read the review ↗', src_org:"Organizer's Instagram ↗",
@@ -6937,6 +7060,10 @@ const zEmo=z=>ZEMOJI[zKey(z)]||'';
 const zRaw=z=>L(z,'nombre');
 const zN=z=>(zEmo(z)?zEmo(z)+' ':'')+L(z,'nombre'), zC=z=>(zEmo(z)?zEmo(z)+' ':'')+L(z,'corto');
 const pN=p=>L(p,'nombre'), pC=p=>L(p,'corto')||L(p,'nombre');
+/* Puntos RIPPLE del evento: SOLO se leen de EV_PTS (08f_puntos_evento.js, generado con el motor de RIPPLE; aquí no se calcula nada). null = sin publicaciones: no se pinta. */
+const ptsEvento=id=>{const r=typeof EV_PTS!=='undefined'&&EV_PTS.ev[id]; return r?{pts:r[0],pubs:r[1],cuentas:r[2],hasta:r[3]}:null};
+/* Título corto para tarjetas y filas: en inglés, si el título viene como «Original (Translation)», se muestra solo el original (los nombres de exposición no se traducen); la ficha del evento conserva el completo. */
+const eTc=e=>(LANG==='en'&&e.titulo_en&&e.titulo&&e.titulo_en.startsWith(e.titulo+' ('))?e.titulo:L(e,'titulo');
 const eT=e=>L(e,'titulo'), eA=e=>{const a=L(e,'artista'), p=String(a||'').split(/,\s*|\s+(?:y|and)\s+/); return p.length>10?p.slice(0,10).join(', ')+' et al.':a};
 const cN=c=>(c.e?c.e+' ':'')+L(c,'n'), cS=c=>L(c,'s')||L(c,'n');   /* con emoji de la disciplina; cS = nombre corto */
 
@@ -7651,25 +7778,29 @@ function excerpt(s,n){return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'�
 /* Tarjeta corta: la imagen manda; el tipo de arte va como insignia con emoji sobre la foto; fecha, título y lugar debajo. */
 function catBadge(ev,sm){const c=CATS[ev.cat]||CATS.pendiente; return `<span class="catb${sm?' sm':''}" style="--c:${c.c}" title="${esc(L(c,'n'))}"><i aria-hidden="true">${c.e}</i><b>${esc(cS(c))}</b></span>`}
 function evWhen(ev){const h=L(ev,'hora'); return fmtShort(ev.inicio)+(ev.fin?' → '+fmtShort(ev.fin):'')+(h&&h.length<=20?' · '+esc(h):'')}
+/* Puntos RIPPLE del evento (16-dic-2026): chip en la tarjeta y botón que abre la ventanita en la ficha. Sin puntos no se pinta nada. */
+const ptsNum=n=>n.toLocaleString(LANG==='en'?'en-US':'es-MX');
+function ptsChip(pt,corner){return pt?`<span class="rpt${corner?' corner':''}" data-n="${pt.pts}" aria-label="${esc(t('pts_aria',ptsNum(pt.pts)))}"><i aria-hidden="true">🎮</i><b>${esc(t('pts_chip',ptsNum(pt.pts)))}</b></span>`:''}
+function ptsBtn(ev){const pt=ptsEvento(ev.id); return pt?`<div class="pts-row"><button type="button" class="rpt rpt-btn" data-n="${pt.pts}" data-info="pts" aria-expanded="false" aria-controls="info-pts" aria-label="${esc(t('pts_aria',ptsNum(pt.pts)))}"><i aria-hidden="true">🎮</i><b>${esc(t('pts_chip',ptsNum(pt.pts)))}</b></button></div>`:''}
 function compactCard(ev){
-  const p=PLACES[ev.lugar], z=ZONES[p.zona], r=RO?{n:0}:rating('evento',ev.id);
+  const p=PLACES[ev.lugar], z=ZONES[p.zona], pt=ptsEvento(ev.id);
   return `<a class="card cc2${ev.feria?' feria':''}" href="#/evento/${ev.id}">
-    <div class="thumb" style="--bg:url('${esc(ev.imgs[0])}')"><img src="${esc(ev.imgs[0])}" alt="${esc(eT(ev))}" loading="lazy">${badge(ev)}${ev.feria?`<span class="ferb">${esc(t('fer_tag'))}</span>`:''}${catBadge(ev)}${RO?'':hypeChip(ev)}</div>
+    <div class="thumb" style="--bg:url('${esc(ev.imgs[0])}')"><img src="${esc(ev.imgs[0])}" alt="${esc(eT(ev))}" loading="lazy">${badge(ev)}${ev.feria?`<span class="ferb">${esc(t('fer_tag'))}</span>`:''}${catBadge(ev)}${ptsChip(pt,true)}${RO?'':hypeChip(ev)}</div>
     <div class="cbody">
       <span class="tag">${evWhen(ev)}</span>
-      <h3>${esc(eT(ev))}</h3>
+      <h3>${esc(eTc(ev))}</h3>
       <div class="meta"><span class="zdot" style="background:var(${z.color})"></span>${esc(pN(p))}${ev.sedes?' +'+ev.sedes.length:''} · ${esc(zC(z))}${p.santiago?'<span class="ast">*</span>':''}</div>
-      ${(ev.gratis===true||ev.costo||r.n)?`<div class="tags">${freeTag(ev)}${r.n?`<span class="rate">★ ${r.prom.toFixed(1)}</span>`:''}</div>`:''}
+      ${(ev.gratis===true||ev.costo)?`<div class="tags">${freeTag(ev)}</div>`:''}
     </div></a>`;
 }
 /* Fila de la vista de lista: miniatura cuadrada + dos líneas; caben ~8 eventos por pantalla en celular. */
 function eventRow(ev){
-  const p=PLACES[ev.lugar], z=ZONES[p.zona];
-  return `<a class="erow" href="#/evento/${ev.id}"><span class="rthumb" style="--bg:url('${esc(ev.imgs[0])}')"><img src="${esc(ev.imgs[0])}" alt="" loading="lazy"></span>
-    <span class="rbody"><span class="tag">${evWhen(ev)}</span><b class="rt">${esc(eT(ev))}</b>
+  const p=PLACES[ev.lugar], z=ZONES[p.zona], pt=ptsEvento(ev.id);
+  return `<a class="erow${pt?' hasp':''}" href="#/evento/${ev.id}"><span class="rthumb" style="--bg:url('${esc(ev.imgs[0])}')"><img src="${esc(ev.imgs[0])}" alt="" loading="lazy"></span>
+    <span class="rbody"><span class="tag">${evWhen(ev)}</span><b class="rt">${esc(eTc(ev))}</b>
     <span class="meta"><span class="zdot" style="background:var(${z.color})"></span>${esc(pN(p))}${ev.sedes?' +'+ev.sedes.length:''} · ${esc(zC(z))}</span>
     <span class="rtags">${catBadge(ev,true)}${ev.gratis===true?`<span class="free">${esc(t('free'))}</span>`:''}</span></span>
-    <span class="rbadge">${badge(ev)}</span></a>`;
+    <span class="rbadge">${badge(ev)}</span>${ptsChip(pt,true)}</a>`;
 }
 function eventCard(ev,wide){
   if(!wide)return compactCard(ev);
@@ -7677,16 +7808,15 @@ function eventCard(ev,wide){
   const rango=ev.fin?` → ${fmtShort(ev.fin)}`:'';
   const more=wide?`<p class="excerpt">${esc(excerpt(stripRich(L(ev,'detalle')),260))}</p>${p.dir?`<div class="meta addr">${esc(L(p,'dir'))}</div>`:''}${ev.costo?`<div class="meta"><b>${esc(L(ev,'costo'))}</b></div>`:''}`:'';
   return `<a class="card${wide?' wide':''}${ev.feria?' feria':''}" href="#/evento/${ev.id}">
-    <div class="thumb" style="--bg:url('${esc(ev.imgs[0])}')"><img src="${esc(ev.imgs[0])}" alt="${esc(eT(ev))}" loading="lazy">${badge(ev)}${RO?'':hypeChip(ev)}</div>
+    <div class="thumb" style="--bg:url('${esc(ev.imgs[0])}')"><img src="${esc(ev.imgs[0])}" alt="${esc(eT(ev))}" loading="lazy">${badge(ev)}${ptsChip(ptsEvento(ev.id),true)}${RO?'':hypeChip(ev)}</div>
     <div class="cbody">
       <span class="tag">${fmtShort(ev.inicio)}${rango}${L(ev,'hora')?' · '+esc(L(ev,'hora')):''}</span>
-      <h3>${esc(eT(ev))}</h3>
+      <h3>${esc(eTc(ev))}</h3>
       <div class="meta">${esc(eA(ev))}</div>
       <div class="meta" style="margin-top:6px"><span class="zdot" style="background:var(${z.color})"></span>${esc(pN(p))} · ${esc(zC(z))}${p.santiago?'<span class="ast">*</span>':''}</div>
       ${ev.sedes?`<div class="meta">${evZones(ev).map(zk=>`<span class="zdot" style="background:var(${ZONES[zk].color})"></span>`).join('')}${esc(t('sedes_n',ev.sedes.length+1,evZones(ev).length))}</div>`:''}
       ${more}
       <div class="tags">${feriaTag(ev)}${catTag(ev)}${fmtTag(ev)}${freeTag(ev)}</div>
-      ${ratingHTML('evento',ev.id)}
       ${wide?`<span class="btn alt cta">${esc(t('see_event'))}</span>`:''}
     </div></a>`;
 }
@@ -7963,8 +8093,8 @@ function renderProximas(){
   el.hidden=false;
   el.innerHTML=`<div class="evhead"><h2 class="sec">${esc(t('prox_h'))}</h2><a class="pxall" href="#" data-pxall>${esc(t('prox_all'))} →</a></div>
   <div class="pxwrap"><div class="pxrow" role="list" tabindex="0" aria-label="${esc(t('prox_h'))}">${list.map(e=>{const d=diasPara(e), x=parse(e.inicio), im=e.imgs&&e.imgs[0], cat=CATS[e.cat], when=dn[x.getDay()]+' '+fmtShort(e.inicio)+' · '+(d===1?t('prox_d1'):t('prox_dn',d));
-    const zk=evZones(e)[0], z=zk&&ZONES[zk], tp=e.tipo?t(e.tipo==='i'?'tipo_i':'tipo_c'):'', ttl=eT(e), whenAria=(d===1?t('prox_d1'):t('prox_dn',d));
-    return `<a class="pxc" role="listitem" href="#/evento/${e.id}"${z?` style="--zc:var(${z.color});--zo:var(${z.on})"`:''} aria-label="${esc(ttl+' · '+whenAria)}"><span class="pxim">${im?`<img src="${esc(im)}" alt="${esc(ttl)}" loading="lazy">`:`<span class="pxph"${cat&&e.cat!=='pendiente'?` style="--c:${cat.c}"`:''}><b>${x.getDate()}</b><i>${esc(MESES[LANG][x.getMonth()])}</i><em>${esc(ttl)}</em></span>`}<span class="pxgo" aria-hidden="true"><span class="pxgot">${esc(t('prox_see'))}</span><b>→</b></span></span><span class="pxmeta"><span class="pxd">${esc(dn[x.getDay()]+' '+x.getDate()+' '+MESES[LANG][x.getMonth()])}</span>${cat?`<span class="cat" style="--c:${cat.c}">${esc((cat.e?cat.e+' ':'')+cS(cat))}</span>`:''}</span><span class="pxz">${z?`<i class="zdot" style="background:var(${z.color})"></i>${esc(L(z,'corto'))}`:''}${z&&tp?' · ':''}${esc(tp)}</span></a>`}).join('')}</div>
+    const zk=evZones(e)[0], z=zk&&ZONES[zk], tp=e.tipo?t(e.tipo==='i'?'tipo_i':'tipo_c'):'', ttl=eTc(e), whenAria=(d===1?t('prox_d1'):t('prox_dn',d));
+    return `<a class="pxc" role="listitem" href="#/evento/${e.id}"${z?` style="--zc:var(${z.color});--zo:var(${z.on})"`:''} aria-label="${esc(ttl+' · '+whenAria)}"><span class="pxim">${im?`<img src="${esc(im)}" alt="${esc(ttl)}" loading="lazy">`:`<span class="pxph"${cat&&e.cat!=='pendiente'?` style="--c:${cat.c}"`:''}><b>${x.getDate()}</b><i>${esc(MESES[LANG][x.getMonth()])}</i><em>${esc(ttl)}</em></span>`}${ptsChip(ptsEvento(e.id),true)}<span class="pxgo" aria-hidden="true"><span class="pxgot">${esc(t('prox_see'))}</span><b>→</b></span></span><span class="pxmeta"><span class="pxd">${esc(dn[x.getDay()]+' '+x.getDate()+' '+MESES[LANG][x.getMonth()])}</span>${cat?`<span class="cat" style="--c:${cat.c}">${esc((cat.e?cat.e+' ':'')+cS(cat))}</span>`:''}</span><span class="pxz">${z?`<i class="zdot" style="background:var(${z.color})"></i>${esc(L(z,'corto'))}`:''}${z&&tp?' · ':''}${esc(tp)}</span></a>`}).join('')}</div>
   <button class="pxnav prev" type="button" aria-label="${esc(t('prox_prev'))}" hidden>←</button><button class="pxnav next" type="button" aria-label="${esc(t('prox_next'))}">→</button></div>`;
   { const row=$('.pxrow',el), pv=$('.pxnav.prev',el), nx=$('.pxnav.next',el);
     const sync=()=>{pv.hidden=row.scrollLeft<8; nx.hidden=row.scrollLeft+row.clientWidth>=row.scrollWidth-8};
@@ -7982,7 +8112,7 @@ function renderVentas(){
   const dn=LANG==='en'?COST_DAYS.en:COST_DAYS.es;
   el.hidden=false;
   el.innerHTML=`<div class="evhead"><h2 class="sec">${esc(t('ven_h'))}</h2></div><p class="sub" style="margin:2px 0 10px">${esc(t('ven_sub'))}</p>
-  <div class="pxwrap"><div class="pxrow" role="list" tabindex="0" aria-label="${esc(t('ven_h'))}">${rows.map(({v,e,past})=>{const x=parse(e.inicio), im=e.imgs&&e.imgs[0], ttl=eT(e), zk=evZones(e)[0], z=zk&&ZONES[zk];
+  <div class="pxwrap"><div class="pxrow" role="list" tabindex="0" aria-label="${esc(t('ven_h'))}">${rows.map(({v,e,past})=>{const x=parse(e.inicio), im=e.imgs&&e.imgs[0], ttl=eTc(e), zk=evZones(e)[0], z=zk&&ZONES[zk];
     const dates=dn[x.getDay()]+' '+x.getDate()+' '+MESES[LANG][x.getMonth()]+(e.fin&&e.fin!==e.inicio?' → '+fmtShort(e.fin):'');
     return `<a class="pxc${past?' vpast':''}" role="listitem" href="#/evento/${e.id}"${z?` style="--zc:var(${z.color});--zo:var(${z.on})"`:''} aria-label="${esc(ttl+' · '+dates)}"><span class="pxim">${im?`<img src="${esc(im)}" alt="${esc(ttl)}" loading="lazy">`:`<span class="pxph"><b>${x.getDate()}</b><i>${esc(MESES[LANG][x.getMonth()])}</i><em>${esc(ttl)}</em></span>`}<span class="pxgo" aria-hidden="true"><span class="pxgot">${esc(t('prox_see'))}</span><b>→</b></span></span><span class="pxmeta"><span class="pxd">${esc(dates)}</span>${past?`<span class="cat vpastag">${esc(t('ven_past'))}</span>`:''}</span><span class="pxz">${esc(LANG==='en'?v.nota_en:v.nota)}</span></a>`}).join('')}</div>
   <button class="pxnav prev" type="button" aria-label="${esc(t('prox_prev'))}" hidden>←</button><button class="pxnav next" type="button" aria-label="${esc(t('prox_next'))}">→</button></div>`;
@@ -8325,6 +8455,7 @@ function viewEvent(id){
         ${(estado(ev).k==='archivo'||(estado(ev).k==='curso'&&ev.finIncierto&&!ev.fin))?'':`<a class="sbtn ibtn" href="${esc(calUrl(ev))}" target="_blank" rel="noopener" title="${esc(t('cal_add'))}" aria-label="${esc(t('cal_add'))}"><span aria-hidden="true">📅</span></a>`}
         <a class="sbtn ibtn" href="${mapsHref}" target="_blank" rel="noopener" title="${esc(t('directions'))}" aria-label="${esc(t('directions'))}"><span aria-hidden="true">📍</span></a>
       </div>
+      ${ptsBtn(ev)}
       ${eventInfoPanels(ev)}
       ${RO?'':hypeBox(ev)}
     </div>
@@ -9630,6 +9761,20 @@ $('#qrCopy').onclick=async()=>{const st=qrBuild();try{await navigator.clipboard.
 /* solo para pruebas locales: devuelve el PNG del QR sin descargarlo */
 async function qrToServer(key,camp,framed,ci){qrKey=key;$('#qrCamp').value=camp||'';if(ci!=null)qrCol=ci;const st=qrBuild();const c=framed?await qrDrawFramed(st.url,st.tg):qrDrawPlain(st.url);const b=await new Promise(r=>c.toBlob(r,'image/png'));const r=await fetch('/__save?name=qr-'+(framed?'marco':'plano')+'.png',{method:'POST',body:b});return {st:r.status,url:st.url,w:c.width,h:c.height}}
 
+/* Puntos RIPPLE que «suben» al aparecer (16-dic-2026): al entrar a pantalla cuentan de 0 al valor, una sola vez por chip; sin animación si la persona pidió menos movimiento. */
+(function(){
+  if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  const fmt=n=>n.toLocaleString(typeof LANG!=='undefined'&&LANG==='en'?'en-US':'es-MX');
+  const io=new IntersectionObserver(es=>es.forEach(en=>{
+    if(!en.isIntersecting)return; const el=en.target; io.unobserve(el); const b=el.querySelector('b'), n=+el.dataset.n; if(!b||!n)return;
+    const base=b.textContent, t0=performance.now(), D=Math.min(900,350+n/12);
+    const step=now=>{const k=Math.min(1,(now-t0)/D), v=Math.round(n*(1-Math.pow(1-k,3))); b.textContent=base.replace(fmt(n),fmt(v)); if(k<1)requestAnimationFrame(step); else b.textContent=base};
+    requestAnimationFrame(step);
+  }),{threshold:.6});
+  const scan=()=>document.querySelectorAll('.rpt[data-n]:not([data-v])').forEach(el=>{el.dataset.v=1; io.observe(el)});
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true}); scan();
+})();
+
 /* ============ COMPARTIR (portada de /mty): agenda · hoy · esta semana · un evento ============
  * La ventana de "Comparte" tiene cuatro pestañas. Agenda y evento usan los diseños que ya existían; "Hoy" y "Esta semana" son historias nuevas
  * (1080×1920) con el mismo lenguaje de marca: fondo plano de la paleta, listón oscuro arriba, titular en Montreal y datos en Courier.
@@ -10881,6 +11026,7 @@ async function drawLunesRipple(){
   c._endY=y; return c;
 }
 
+
 /* ============ COMPARTIR: zoom «a detalle», respuesta de los botones y vibración (4-nov-2026) ============
  * Tocar la imagen (o la lupa) la abre a tamaño grande dentro de la misma ventana: ahí se acerca con rueda del ratón, pellizco, doble toque o los botones +/−,
  * y se mueve arrastrando. Los botones responden con movimiento y una vibración distinta según la acción. */
@@ -11215,13 +11361,14 @@ function eventInfos(ev){
   const out=[], fk=ev.feria||ev.parte, T=MVSA_T[LANG]||MVSA_T.es, H=MVSA_H[LANG]||MVSA_H.es, pl=mvsaPlayer();
   if(fk&&FERIAS[fk]){const f=FERIAS[fk], name=f.corto||f.nombre; out.push({id:'feria',ico:'🎪',cls:'fer',title:ev.feria?t('fer_banner_main',name):t('fer_banner',name),sub:t('fer_banner_sub'),href:'#/feria/'+fk,cta:H.more})}
   else if(ev.id==='husky-expo'){const h=PLACES.husky&&PLACES.husky.cucoEvento; out.push({id:'husky',ico:'🐕',cls:'husky',title:t('husky_banner'),sub:t('husky_banner_sub').replace(/\s*→\s*$/,''),href:h?(LANG==='en'?h.href_en:h.href):'/husky',cta:H.more})}
+  {const pt=typeof ptsEvento==='function'?ptsEvento(ev.id):null; if(pt){const n=pt.pts.toLocaleString(LANG==='en'?'en-US':'es-MX'); out.push({id:'pts',ico:'🎮',cls:'pts',nobtn:true,title:t('pts_title',n),sub:t('pts_sub')+' '+(pt.pubs>1?t('pts_pubsN',pt.pubs):t('pts_pubs1'))+(pt.cuentas?' · '+(pt.cuentas>1?t('pts_ctaN',pt.cuentas):t('pts_cta1')):'')+'.'+(pt.hasta&&iso(today())<=pt.hasta?' '+t('pts_upd',fmtShort(pt.hasta)):''),href:'/ripple/mty?utm_source=evento_pts&utm_content='+ev.id,cta:t('pts_go')})}}
   out.push({id:'game',ico:'🎮',cls:'game',title:T.h,sub:T.p,href:'/ripple/mty?utm_source=evento&utm_content='+(ev&&ev.id||'')+(pl?'':'#unete'),cta:pl?T.b:T.claim});
   return out;
 }
 /* solo el juego (páginas de feria, que ya son la página de la feria) */
 const gameInfoBtn=id=>{const T=MVSA_T[LANG]||MVSA_T.es; return '<button type="button" class="sbtn ibtn info-game" data-info="game" aria-expanded="false" aria-controls="info-game" title="'+esc(T.h)+'" aria-label="'+esc(T.h)+'"><span aria-hidden="true">🎮</span></button>'};
 const gameInfoPanel=id=>{const T=MVSA_T[LANG]||MVSA_T.es, pl=mvsaPlayer(); return '<div class="infopanels"><div class="infopanel game" id="info-game" hidden><span class="ip-ic" aria-hidden="true">🎮</span><div class="ip-tx"><b>'+esc(T.h)+'</b><span>'+esc(T.p)+'</span></div><a class="ip-go" href="/ripple/mty?utm_source=feria&utm_content='+esc(id)+(pl?'':'#unete')+'">'+esc(pl?T.b:T.claim)+' →</a></div></div>'};
-const eventInfoBtns=ev=>eventInfos(ev).map(i=>'<button type="button" class="sbtn ibtn info-'+i.cls+'" data-info="'+i.id+'" aria-expanded="false" aria-controls="info-'+i.id+'" title="'+esc(i.title)+'" aria-label="'+esc(i.title)+'"><span aria-hidden="true">'+i.ico+'</span></button>').join('');
+const eventInfoBtns=ev=>eventInfos(ev).filter(i=>!i.nobtn).map(i=>'<button type="button" class="sbtn ibtn info-'+i.cls+'" data-info="'+i.id+'" aria-expanded="false" aria-controls="info-'+i.id+'" title="'+esc(i.title)+'" aria-label="'+esc(i.title)+'"><span aria-hidden="true">'+i.ico+'</span></button>').join('');
 const eventInfoPanels=ev=>'<div class="infopanels">'+eventInfos(ev).map(i=>'<div class="infopanel '+i.cls+'" id="info-'+i.id+'" hidden><span class="ip-ic" aria-hidden="true">'+i.ico+'</span><div class="ip-tx"><b>'+esc(i.title)+'</b><span>'+esc(i.sub)+'</span></div><a class="ip-go" href="'+esc(i.href)+'">'+esc(i.cta)+' →</a></div>').join('')+'</div>';
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-info]'); if(!b)return; const p=document.getElementById('info-'+b.dataset.info); if(!p)return;
