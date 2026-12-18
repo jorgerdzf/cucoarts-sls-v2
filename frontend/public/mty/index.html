@@ -2700,6 +2700,10 @@ html[data-theme=night] #mapSvg[data-mxl="2"] #mxSt .mxs,html[data-theme=night] #
 .mxmb::after{content:"";position:absolute;inset:-6px -3px}
 .mxmb:focus-visible{outline:3px solid #067DFF;outline-offset:2px}
 
+/* rendimiento 18-dic-2026: durante el movimiento del mapa no se pintan relieve ni calles menores (vuelven al soltar) */
+#mapWrap.mmv #mapSvg .cn,#mapWrap.mmv #mapSvg .rd2,#mapWrap.mmv #mapSvg .rd3,#mapWrap.mmv #mxSt{visibility:hidden}
+#mapWrap.mmv #mapSvg{shape-rendering:optimizeSpeed}
+
 /* Menú de cucoarts.com para la página pública /mty. Mismo contenido y mismo comportamiento que SiteMenu.tsx de la landing. */
 .cl-menubtn{display:inline-flex;align-items:center;gap:10px;font:700 12px "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--ink);
   border:2px solid var(--ink);border-radius:999px;padding:7px 15px 7px 13px;cursor:pointer;position:relative;transition:background .2s,color .2s,translate .15s,box-shadow .15s;box-shadow:3px 3px 0 #EA663D}
@@ -8017,11 +8021,17 @@ const MAP_W=600, MAP_H=520, MAP_MINW=14;
 const MAP_EX={x0:-259,y0:-245,x1:832,y1:826};
 /* encuadre inicial: las 5 zonas completas con un margen (en cualquier proporción de pantalla) */
 const MAP_ZF={x0:-30,x1:630,y0:-20,y1:540};
-function mapWMax(){const svg=$('#mapSvg'),w0=$('#mapWrap');if(svg&&w0&&w0.classList.contains('full')&&svg.clientWidth>0&&svg.clientHeight>0)return Math.max(MAP_ZF.x1-MAP_ZF.x0,(MAP_ZF.y1-MAP_ZF.y0)*svg.clientWidth/svg.clientHeight);return MAP_W}
+let mapMovT=0;
+/* rendimiento (18-dic-2026): mientras el mapa se mueve se ocultan las capas finas (relieve, calles menores) y se vuelven a mostrar 180 ms después de parar */
+function mapMoving(){const w=document.getElementById('mapWrap'); if(!w)return; if(!w.classList.contains('mmv'))w.classList.add('mmv'); clearTimeout(mapMovT); mapMovT=setTimeout(()=>{w.classList.remove('mmv')},180)}
+let mapGest=null;   /* medidas cacheadas mientras dura un gesto de arrastre/pellizco */
+/* tamaño del mapa: durante un gesto (arrastre/pellizco) se usa el medido al empezar, así no se fuerza un layout por cada evento (rendimiento 18-dic-2026) */
+function mapCW(svg){return mapGest?mapGest.cw:svg.clientWidth} function mapCH(svg){return mapGest?mapGest.ch:svg.clientHeight}
+function mapWMax(){const svg=$('#mapSvg'),w0=$('#mapWrap');if(svg&&w0&&w0.classList.contains('full')&&mapCW(svg)>0&&mapCH(svg)>0)return Math.max(MAP_ZF.x1-MAP_ZF.x0,(MAP_ZF.y1-MAP_ZF.y0)*mapCW(svg)/mapCH(svg));return MAP_W}
 function mapVB(){const svg=$('#mapSvg');return svg?svg.getAttribute('viewBox').split(' ').map(Number):[0,0,MAP_W,MAP_H]}
 function mapNormVB(v){
-  const svg=$('#mapSvg'), wrap0=$('#mapWrap'), full=!!(svg&&wrap0&&wrap0.classList.contains('full')&&svg.clientHeight>0&&svg.clientWidth>0);
-  const asp=full?svg.clientHeight/svg.clientWidth:(v&&v[3]>0&&v[2]>0?v[3]/v[2]:MAP_H/MAP_W);
+  const svg=$('#mapSvg'), wrap0=$('#mapWrap'), full=!!(svg&&wrap0&&wrap0.classList.contains('full')&&mapCH(svg)>0&&mapCW(svg)>0);
+  const asp=full?mapCH(svg)/mapCW(svg):(v&&v[3]>0&&v[2]>0?v[3]/v[2]:MAP_H/MAP_W);
   if(!v||v.length<4||!v.every(Number.isFinite)||v[2]<=0||v[3]<=0){const c=svg&&svg.getAttribute('viewBox');const q=c&&c.split(' ').map(Number);return(q&&q.length===4&&q.every(Number.isFinite)&&q[2]>0&&q[3]>0)?q:[0,0,MAP_W,MAP_H]}   /* contenedor oculto o medida inválida: conserva la vista actual */
   const w=Math.max(MAP_MINW,Math.min(mapWMax(),v[2])), h=w*asp, cl=(val,lo,hi)=>hi<lo?(lo+hi)/2:Math.max(lo,Math.min(hi,val));
   const cx=(val,size,lo,hi)=>{const a=lo-size*.1,b=hi-size*.9;return a>b?(lo+hi-size)/2:Math.max(a,Math.min(b,val))};   /* se puede explorar toda el area ampliada; asoma un poco el desvanecido del borde */
@@ -8031,13 +8041,15 @@ function mxHudOv(){const l=document.querySelector('#mxHud .mxh-l'); if(!l)return
 function mapCompass(svg,n){const c=svg.querySelector('.compass'),cw=svg.clientWidth; if(!c||!(cw>0))return; const k=n[2]/cw, pn=document.getElementById('zonePanel'), off=(pn&&pn.classList.contains('on')&&innerWidth>820)?pn.offsetWidth+44:0; let top=30; const hud=document.getElementById('mxHud'); if(hud&&hud.classList.contains('on')){const sr=svg.getBoundingClientRect(), hr=hud.getBoundingClientRect(); if(hr.right-sr.left>cw-(30+off)-24)top=Math.max(top,hr.bottom-sr.top+36)}
   c.setAttribute('transform','translate('+(n[0]+n[2]-(30+off)*k).toFixed(1)+' '+(n[1]+top*k).toFixed(1)+') scale('+k.toFixed(4)+')')}
 function wrap0full(){const w=$('#mapWrap'); return !!(w&&w.classList.contains('full'))}
+let mapCompassRaf=0, mapCompassPend=null;   /* mapGest = medidas cacheadas mientras dura un gesto de arrastre */
 function mapSetVB(v){
   const svg=$('#mapSvg'); if(!svg)return;
   const n=mapNormVB(v), w=n[2];
   if(!n.every(Number.isFinite)||n[2]<=0||n[3]<=0)return;
-  svg.setAttribute('viewBox',n.join(' '));
-  mapCompass(svg,n);   /* la brújula queda fija en la esquina de la pantalla */
-  const zm=w<mapWMax()-1; svg.style.touchAction=(zm||(wrap0full()))?'none':'pan-y';
+  const zm=w<(mapGest?mapGest.wmax:mapWMax())-1;   /* rendimiento 18-dic: se LEE antes de escribir el viewBox (evita un layout síncrono por evento) */
+  svg.setAttribute('viewBox',n.join(' ')); mapMoving();
+  mapCompassPend=n; if(!mapCompassRaf)mapCompassRaf=requestAnimationFrame(()=>{mapCompassRaf=0; const s2=$('#mapSvg'),p=mapCompassPend; mapCompassPend=null; if(s2&&p)mapCompass(s2,p)});   /* la brújula queda fija en la esquina; se coloca una sola vez por cuadro */
+  svg.style.touchAction=(zm||(wrap0full()))?'none':'pan-y';
   const wrap=$('#mapWrap'); if(wrap)wrap.classList.toggle('zoomed',zm);
   drawPinsSoon();
 }
@@ -8084,6 +8096,7 @@ function bindMapGestures(){
   const ptrs=new Map(); let last=null, moved=0, pinch0=null;
   svg.addEventListener('pointerdown',e=>{
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0; cancelAnimationFrame(vbAnim);
+    if(!mapGest){mapGest=null; const r0=svg.getBoundingClientRect(); mapGest={w:r0.width,cw:svg.clientWidth,ch:svg.clientHeight,wmax:0}; mapGest.wmax=mapWMax()}   /* medidas del gesto: no se vuelve a leer layout en cada pointermove */
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}
     last={x:e.clientX,y:e.clientY};
   });
@@ -8095,13 +8108,13 @@ function bindMapGestures(){
       if(pinch0&&d>0){mapZoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch0/d);pinch0=d;moved=99}
       return;
     }
-    const v=mapVB(); if(!last||(v[2]>=mapWMax()-1&&!wrap.classList.contains('full')))return;
+    const v=mapVB(), G=mapGest||{w:svg.getBoundingClientRect().width,wmax:mapWMax()}; if(!last||(v[2]>=G.wmax-1&&!wrap.classList.contains('full')))return;
     const dx=e.clientX-last.x, dy=e.clientY-last.y; moved+=Math.abs(dx)+Math.abs(dy);
     if(moved<6)return;
-    const r=svg.getBoundingClientRect(), s=v[2]/r.width;
+    const s=v[2]/G.w;
     mapSetVB([v[0]-dx*s,v[1]-dy*s,v[2],v[3]]); last={x:e.clientX,y:e.clientY};
   };
-  const up=e=>{ptrs.delete(e.pointerId);pinch0=null;if(ptrs.size===1){const q=[...ptrs.values()][0];last={x:q.x,y:q.y}}else last=null};
+  const up=e=>{ptrs.delete(e.pointerId);pinch0=null;if(!ptrs.size)mapGest=null;if(ptrs.size===1){const q=[...ptrs.values()][0];last={x:q.x,y:q.y}}else last=null};
   window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
   // si se arrastró, el clic que sigue no debe abrir una zona o pin
   svg.addEventListener('click',e=>{if(moved>=6){e.stopPropagation();e.preventDefault();moved=0}},true);
@@ -8254,7 +8267,7 @@ function zoomTo(vb){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){mapSetVB(vb);return;}
   const t0=performance.now(),d=300;
   const step=tt=>{const k=Math.min(1,(tt-t0)/d),e=1-Math.pow(1-k,3);
-    {const nv=cur.map((c,i)=>c+(vb[i]-c)*e); if(nv.every(Number.isFinite)&&nv[2]>0&&nv[3]>0){svg.setAttribute('viewBox',nv.join(' '));mapCompass(svg,nv)}} drawPinsSoon();
+    {const nv=cur.map((c,i)=>c+(vb[i]-c)*e); if(nv.every(Number.isFinite)&&nv[2]>0&&nv[3]>0){svg.setAttribute('viewBox',nv.join(' '));mapMoving();mapCompass(svg,nv)}} drawPinsSoon();
     if(k<1)vbAnim=requestAnimationFrame(step); else mapSetVB(vb)};
   vbAnim=requestAnimationFrame(step);
 }
