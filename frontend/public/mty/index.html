@@ -2734,7 +2734,7 @@ body.mgs #mxHud,body.mgs #zonePanel,body.mgs #pinCard,body.mgs #mapa .maphint,bo
 }
 @keyframes pcSheetIn{from{translate:0 36px;opacity:0}to{translate:0 0;opacity:1}}
 @media(max-width:820px){
-#mapWrap:has(.pincard.sheet.on) .maphint{bottom:calc(var(--shh,0px) + 6px)}
+#mapWrap:has(.pincard.sheet.on) .maphint{bottom:calc(var(--shh,0px) + 6px);max-width:calc(100% - 150px)}   /* 18-dic-2026: la atribución no pasa por debajo de los botones +/− */
 #mapWrap:has(.pincard.sheet[data-sh="full"].on) .maphint{display:none}
 }
 @media(prefers-reduced-motion:reduce){#mapa .pincard[data-anc].sheet{animation:none}}
@@ -8279,7 +8279,17 @@ function pinCardClose(focus){const id=selPin; mxPinPanel='auto'; renderPinCard(n
 /* en el teléfono la ficha ocupa la parte baja: los botones de zoom pasan a una fila justo arriba de ella (o se ocultan si no cabe) para no quedar tapados */
 function mxZoomAvoid(top,H){const z=$('#mapa .mapzoom'); if(!z)return; if(top==null){z.classList.remove('zrow','zhide');z.style.bottom='';return} if(top>=64){z.classList.add('zrow');z.classList.remove('zhide');z.style.bottom=Math.round(H-top+8)+'px'}else{z.classList.remove('zrow');z.classList.add('zhide')} mxCompassAvoid()}
 /* hoja inferior (teléfono): estado 'peek' (nombre + acciones) o 'full'; se cambia tocando/arrastrando el encabezado o con «Ver más» */
-function pcSheet(st){const box=$('#pinCard'); if(!box)return; box.dataset.sh=st; const g=box.querySelector('.pc-grab'); if(g)g.setAttribute('aria-expanded',st==='full'?'true':'false'); placePinCard(true)}
+function pcSheet(st){const box=$('#pinCard'); if(!box)return; box.dataset.sh=st; const g=box.querySelector('.pc-grab'); if(g)g.setAttribute('aria-expanded',st==='full'?'true':'false'); placePinCard(true); if(selPin)pcPinBand(selPin)}
+/* 18-dic-2026: al extender/encoger la hoja, el pin se desliza (sin cambiar el zoom) a la franja libre entre el encabezado y la hoja */
+function pcPinBand(id){
+  const p=PLACES[id], sv=$('#mapSvg'), box=$('#pinCard'); if(!p||!sv||!box||!box.classList.contains('sheet')||innerWidth>820)return;
+  const cur=mapVB(), sr=sv.getBoundingClientRect(), W=sr.width, H=sr.height; if(!(W>0&&H>0&&cur[3]>0))return;
+  const hud=$('#mxHud'); let top=0; if(hud&&hud.classList.contains('on')){const hb=hud.getBoundingClientRect().bottom-sr.top; if(hb>0&&hb<H*.5)top=hb+10}
+  const bot=box.getBoundingClientRect().top-sr.top-12, sy=(p.pin[1]-cur[1])/cur[3]*H, sx=(p.pin[0]-cur[0])/cur[2]*W;
+  if(bot-top<70)return; if(sy>top+36&&sy<bot-8&&sx>W*.08&&sx<W*.92)return;
+  const ty=Math.max(top+36,Math.min(bot-8,(top+bot)/2+10)), ny=p.pin[1]-ty/H*cur[3], nx=(sx>W*.08&&sx<W*.92)?cur[0]:p.pin[0]-W*.5/W*cur[2];
+  zoomTo([Math.max(MAP_EX.x0-cur[2]*.1,Math.min(MAP_EX.x1-cur[2]*.9,nx)),Math.max(MAP_EX.y0-cur[3]*.1,Math.min(MAP_EX.y1-cur[3]*.9,ny)),cur[2],cur[3]]);
+}
 function pcSheetBind(box){ if(box._shB)return; box._shB=1;
   box.addEventListener('pointerdown',e=>{ if(!box.classList.contains('sheet'))return; const h=e.target.closest('.pc-h,.pc-grab'); if(!h)return; const b=e.target.closest('button,a'); if(b&&!b.classList.contains('pc-grab'))return; box._dy0=e.clientY });
   box.addEventListener('pointerup',e=>{ if(box._dy0==null)return; const dy=e.clientY-box._dy0; box._dy0=null; const full=box.dataset.sh==='full'; if(dy<-28)pcSheet('full'); else if(dy>28){ if(full)pcSheet('peek'); else pinCardClose(true) } else if(Math.abs(dy)<10)pcSheet(full?'peek':'full') });
