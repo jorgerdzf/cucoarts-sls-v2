@@ -2703,6 +2703,11 @@ html[data-theme=night] #mapSvg[data-mxl="2"] #mxSt .mxs,html[data-theme=night] #
 /* rendimiento 18-dic-2026: durante el movimiento del mapa no se pintan relieve ni calles menores (vuelven al soltar) */
 #mapWrap.mmv #mapSvg .cn,#mapWrap.mmv #mapSvg .rd2,#mapWrap.mmv #mapSvg .rd3,#mapWrap.mmv #mxSt{visibility:hidden}
 #mapWrap.mmv #mapSvg{shape-rendering:optimizeSpeed}
+/* 18-dic-2026: en pantallas táctiles, mientras se arrastra o pellizca el mapa se atenúan las barras y paneles (no cambia el tamaño del mapa) */
+@media(pointer:coarse){
+body.mgs #mxHud,body.mgs #zonePanel,body.mgs #pinCard,body.mgs #mapa .maphint,body.mgs .mxmuni,body.mgs .mxstbtn{opacity:0!important;pointer-events:none!important;transition:opacity .15s ease}
+}
+@media(prefers-reduced-motion:reduce){body.mgs #mxHud,body.mgs #zonePanel,body.mgs #pinCard{transition:none}}
 
 /* Menú de cucoarts.com para la página pública /mty. Mismo contenido y mismo comportamiento que SiteMenu.tsx de la landing. */
 .cl-menubtn{display:inline-flex;align-items:center;gap:10px;font:700 12px "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--ink);
@@ -8116,16 +8121,16 @@ function bindMapGestures(){
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(ptrs.size>=2){
       const [a,b]=[...ptrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(pinch0&&d>0){mapZoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch0/d);pinch0=d;moved=99}
+      if(pinch0&&d>0){mapGestFlag();mapZoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch0/d);pinch0=d;moved=99}
       return;
     }
     const v=mapVB(), G=mapGest||{w:svg.getBoundingClientRect().width,wmax:mapWMax()}; if(!last||(v[2]>=G.wmax-1&&!wrap.classList.contains('full')))return;
     const dx=e.clientX-last.x, dy=e.clientY-last.y; moved+=Math.abs(dx)+Math.abs(dy);
     if(moved<6)return;
-    const s=v[2]/G.w;
+    const s=v[2]/G.w; mapGestFlag();
     mapSetVB([v[0]-dx*s,v[1]-dy*s,v[2],v[3]]); last={x:e.clientX,y:e.clientY};
   };
-  const up=e=>{ptrs.delete(e.pointerId);pinch0=null;if(!ptrs.size)mapGest=null;if(ptrs.size===1){const q=[...ptrs.values()][0];last={x:q.x,y:q.y}}else last=null};
+  const up=e=>{ptrs.delete(e.pointerId);pinch0=null;if(!ptrs.size){mapGest=null;mapGestEnd()}if(ptrs.size===1){const q=[...ptrs.values()][0];last={x:q.x,y:q.y}}else last=null};
   window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
   // si se arrastró, el clic que sigue no debe abrir una zona o pin
   svg.addEventListener('click',e=>{if(moved>=6){e.stopPropagation();e.preventDefault();moved=0}},true);
@@ -8203,6 +8208,8 @@ function pcEvsHTML(evs){
   const vig=evs.filter(e=>estado(e).k!=='archivo'), arc=evs.filter(e=>estado(e).k==='archivo');
   return vig.map(row).join('')+(arc.length?'<div class="pc-evh">'+esc(t('b_archivo'))+'</div>'+arc.map(row).join(''):'');
 }
+/* 18-dic-2026: la ficha usa una miniatura (pt-*.jpg, 640 px) en vez de la foto original de hasta 500 KB; si no existe, cae a la original */
+function pcThumb(f){return f?String(f).replace(/\/p-([a-z0-9\-]+\.jpg)$/,'/pt-$1'):f}
 function renderPinCard(id){
   const box=$('#pinCard'); if(!box)return; mxClearMon(); mxCloseZPop&&mxCloseZPop();
   if(!id){mxZoomAvoid(null);selPin=null;box.classList.remove('on');box.removeAttribute('data-anc');box.innerHTML='';markPins();mapSRSay('');return}
@@ -8213,7 +8220,7 @@ function renderPinCard(id){
   box.setAttribute('data-anc','1'); box.setAttribute('role','dialog'); box.setAttribute('aria-label',pN(p));
   box.innerHTML=`<div class="pc-h"><div class="pc-tx"><h4>${esc(pN(p))}</h4><div class="pc-meta"><span class="tag">${esc(L(p,'tipo'))}</span><span class="pc-z" style="--zc:var(${z.color})">${esc(zN(z))}</span>${likeHTML(id)}</div></div><button class="pc-x" type="button" id="pcClose" aria-label="${esc(t('close'))}">×</button></div>
     <div class="pc-b" id="pcB">
-      <div class="pc-top">${p.foto?`<img class="pc-img" src="${esc(p.foto)}" alt="" loading="lazy"${p.fotopos?` style="--fp:${esc(p.fotopos)}"`:''}>`:''}
+      <div class="pc-top">${p.foto?`<img class="pc-img" src="${esc(pcThumb(p.foto))}" alt="" loading="lazy" decoding="async"${p.fotopos?` style="--fp:${esc(p.fotopos)}"`:''}>`:''}
       ${short?`<p class="pc-desc" id="pcShort">${esc(short)}</p>`:''}</div>
       ${mxArtistBlock(p)}
       <div class="pc-more" id="pcMore" hidden>
@@ -8225,7 +8232,7 @@ function renderPinCard(id){
     </div>
     <div class="pc-actions">${mxHasDir(p)?`<a class="btn" href="${href}" target="_blank" rel="noopener">📍 ${esc(t('directions'))}</a>`:''}<button class="pc-evbtn" type="button" id="pcMoreBtn" aria-expanded="false" aria-controls="pcMore">${esc(t('mx_more'))}</button><button class="pc-evbtn" type="button" id="pcShare">↗ ${esc(t('mx_share'))}</button></div>`;
   box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
-  const im=box.querySelector('.pc-img'); if(im){const chk=()=>{if(im.naturalWidth&&im.naturalWidth<160){im.remove();placePinCard()}};im.addEventListener('load',()=>{chk();placePinCard()});im.addEventListener('error',()=>{im.remove();placePinCard()});if(im.complete)chk()}
+  const im=box.querySelector('.pc-img'); if(im){const chk=()=>{if(im.naturalWidth&&im.naturalWidth<160){im.remove();placePinCard()}};im.addEventListener('load',()=>{chk();placePinCard()});im.addEventListener('error',()=>{if(im.dataset.fb!=='1'&&pcThumb(p.foto)!==p.foto){im.dataset.fb='1';im.src=p.foto}else{im.remove();placePinCard()}});if(im.complete)chk()}
   const mb=$('#pcMoreBtn'); mb.onclick=()=>{const m=$('#pcMore'),o=m.hidden; m.hidden=!o; $('#pcShort')&&($('#pcShort').hidden=o&&!!m.querySelector('.full')); mb.setAttribute('aria-expanded',o); mb.textContent=t(o?'mx_less':'mx_more'); $('#pcB').scrollTop=0; placePinCard()};
   $('#pcShare').onclick=async()=>{const url=SHARE_BASE+'/l/'+id+'.html?utm_source=share'; try{if(navigator.share){await navigator.share({title:pN(p),url});return}}catch(e){if(e&&e.name==='AbortError')return} try{await navigator.clipboard.writeText(url);const b=$('#pcShare');b.textContent='✓ '+t('mx_copied');setTimeout(()=>{b.textContent='↗ '+t('mx_share')},1800)}catch(e){prompt(t('mx_share'),url)}};
   $('#pcClose').onclick=()=>pinCardClose(true);
@@ -8293,7 +8300,10 @@ function evCount(id){return EVENTS.filter(e=>evPlaces(e).includes(id)&&estado(e)
 let hovPin=null, hovShown=null, hovT=0;
 let drawPinsRaf=0, labCtx=null; const labW={};
 /* rendimiento 18-dic-2026: mientras el mapa se mueve (arrastre, rueda, zoom animado al tocar un lugar) los pines solo se reescalan; el diseño completo (cúmulos, rótulos, anticolisión) se rehace una vez al terminar */
-let drawLiteRaf=0, drawFullT=0;
+let drawLiteRaf=0, drawFullT=0, mgsT=0;
+/* 18-dic-2026: al mover el mapa con el dedo se atenúan las barras y paneles (solo táctil) para darle espacio a la navegación; vuelven al soltar */
+function mapGestFlag(){ if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return; document.body.classList.add('mgs'); clearTimeout(mgsT); mgsT=setTimeout(()=>document.body.classList.remove('mgs'),520) }
+function mapGestEnd(){ if(!document.body.classList.contains('mgs'))return; clearTimeout(mgsT); mgsT=setTimeout(()=>document.body.classList.remove('mgs'),260) }
 function drawPinsLite(){
   const svg=$('#mapSvg'),pins=$('#pins'); if(!svg||!pins)return; const vb=mapVB(), W=mapCW(svg), H=mapCH(svg); if(!W||!H)return;
   const k=1/Math.min(W/vb[2],H/vb[3]); svg.style.setProperty('--k',k.toFixed(4));
@@ -8378,7 +8388,7 @@ function drawPins(withPop){
     if(!it.lab&&sel){const q=c[0];it.lab={x:q[0]+2,a:'start',y:q[1]+h/2-4,r:[0,0,0,0],f}}
     if(!it.lab&&T>=.3&&it.x>=0&&it.x<=W&&it.y>=0&&it.y<=H)hidden++;
   });
-  const sig=selZone+'|'+selPin+'|'+LANG+'|'+PH;
+  const sig=selZone+'|'+LANG+'|'+PH;   /* 18-dic-2026: ya no depende de selPin; al elegir otro lugar solo se cambian las clases (abajo) */
   if(withPop||pins.dataset.sig!==sig){
     pins.dataset.sig=sig;
     const order=items.slice().sort((a,b)=>a.y-b.y);
@@ -8392,6 +8402,7 @@ function drawPins(withPop){
   }
   items.forEach(it=>{
     const g=pins.querySelector('.pin[data-p="'+it.id+'"]'); if(!g)return;
+    g.classList.toggle('sel',it.id===selPin); g.classList.toggle('dimp',!!selPin&&it.id!==selPin);
     if(it.cl){g.style.display='none';return}
     g.style.display='';
     g.querySelector('.pk').setAttribute('transform','translate('+it.p.pin[0]+' '+it.p.pin[1]+') scale('+k+')');
