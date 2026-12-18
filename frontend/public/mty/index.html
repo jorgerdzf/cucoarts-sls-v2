@@ -8062,7 +8062,7 @@ function mapSetVB(v){
   mapCompassPend=n; if(!mapCompassRaf)mapCompassRaf=requestAnimationFrame(()=>{mapCompassRaf=0; const s2=$('#mapSvg'),p=mapCompassPend; mapCompassPend=null; if(s2&&p)mapCompass(s2,p)});   /* la brújula queda fija en la esquina; se coloca una sola vez por cuadro */
   svg.style.touchAction=(zm||(wrap0full()))?'none':'pan-y';
   const wrap=$('#mapWrap'); if(wrap)wrap.classList.toggle('zoomed',zm);
-  drawPinsSoon();
+  drawPinsMoveSoon();
 }
 function mapPt(svg,cx,cy){const m=svg.getScreenCTM(); if(!m)return null; const p=svg.createSVGPoint(); p.x=cx; p.y=cy; return p.matrixTransform(m.inverse())}
 function mapZoomAt(cx,cy,k){
@@ -8278,8 +8278,8 @@ function zoomTo(vb){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){mapSetVB(vb);return;}
   const t0=performance.now(),d=300;
   const step=tt=>{const k=Math.min(1,(tt-t0)/d),e=1-Math.pow(1-k,3);
-    {const nv=cur.map((c,i)=>c+(vb[i]-c)*e); if(nv.every(Number.isFinite)&&nv[2]>0&&nv[3]>0){svg.setAttribute('viewBox',nv.join(' '));mapMoving();mapCompass(svg,nv)}} drawPinsSoon();
-    if(k<1)vbAnim=requestAnimationFrame(step); else mapSetVB(vb)};
+    {const nv=cur.map((c,i)=>c+(vb[i]-c)*e); if(nv.every(Number.isFinite)&&nv[2]>0&&nv[3]>0){svg.setAttribute('viewBox',nv.join(' '));mapMoving();mapCompass(svg,nv)}} drawPinsLite();
+    if(k<1)vbAnim=requestAnimationFrame(step); else{mapSetVB(vb); clearTimeout(drawFullT); drawPinsSoon()}};
   vbAnim=requestAnimationFrame(step);
 }
 function evCount(id){return EVENTS.filter(e=>evPlaces(e).includes(id)&&estado(e).k!=='archivo').length}
@@ -8292,6 +8292,20 @@ function evCount(id){return EVENTS.filter(e=>evPlaces(e).includes(id)&&estado(e)
  * al acercar, todos acaban cabiendo. */
 let hovPin=null, hovShown=null, hovT=0;
 let drawPinsRaf=0, labCtx=null; const labW={};
+/* rendimiento 18-dic-2026: mientras el mapa se mueve (arrastre, rueda, zoom animado al tocar un lugar) los pines solo se reescalan; el diseño completo (cúmulos, rótulos, anticolisión) se rehace una vez al terminar */
+let drawLiteRaf=0, drawFullT=0;
+function drawPinsLite(){
+  const svg=$('#mapSvg'),pins=$('#pins'); if(!svg||!pins)return; const vb=mapVB(), W=mapCW(svg), H=mapCH(svg); if(!W||!H)return;
+  const k=1/Math.min(W/vb[2],H/vb[3]); svg.style.setProperty('--k',k.toFixed(4));
+  const re=/scale\([^)]*\)/, sc='scale('+k+')';
+  pins.querySelectorAll('.pk').forEach(e=>{const m=e.getAttribute('transform'); if(m)e.setAttribute('transform',m.replace(re,sc))});
+  const pcl=$('#pcl'); if(pcl)pcl.querySelectorAll('.pcluster').forEach(e=>{const m=e.getAttribute('transform'); if(m)e.setAttribute('transform',m.replace(re,sc))});
+  placePinCard();
+}
+function drawPinsMoveSoon(){
+  if(!drawLiteRaf)drawLiteRaf=requestAnimationFrame(()=>{drawLiteRaf=0;drawPinsLite()});
+  clearTimeout(drawFullT); drawFullT=setTimeout(drawPinsSoon,170);
+}
 function drawPinsSoon(){if(drawPinsRaf)return; drawPinsRaf=requestAnimationFrame(()=>{drawPinsRaf=0;drawPins(false)}); clearTimeout(window.__dcT); window.__dcT=setTimeout(()=>{const sv=$('#mapSvg'); if(sv)mxDeclutter(sv)},220)}   /* al terminar el movimiento se vuelve a ordenar los rótulos */
 function labelWidth(txt,px){
   const key=txt+'|'+px; if(labW[key])return labW[key];
@@ -8311,6 +8325,8 @@ const MX_GC={galeria:'#FA2713',cultural:'#ABCFDD',publico:'#CDE8D8',escena:'#EA6
 let mxPSt=null,mxPStK='';
 function mxPlaceStates(){const k=String(today())+'|'+EVENTS.length;if(mxPSt&&mxPStK===k)return mxPSt;mxPStK=k;mxPSt={};EVENTS.forEach(e=>{const q=estado(e).k,v=(q==='hoy'||q==='curso')?3:q==='archivo'?1:2;evPlaces(e).forEach(id=>{if((mxPSt[id]||0)<v)mxPSt[id]=v})});return mxPSt}
 function rfx(n){try{if(window.RFX)RFX.play(n)}catch(e){}}
+/* rendimiento 18-dic-2026: crear el AudioContext cuesta ~80 ms; se hace en reposo y no dentro del primer toque a un lugar */
+(window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:4000})):(f=>setTimeout(f,2500)))(()=>{try{if(window.RFX&&RFX.warm)RFX.warm()}catch(e){}});
 function drawPins(withPop){
   const pins=$('#pins'), svg=$('#mapSvg'); if(!pins||!svg)return;
   let pcl=$('#pcl'); if(!pcl){pcl=document.createElementNS('http://www.w3.org/2000/svg','g'); pcl.id='pcl'; pins.after(pcl)}
@@ -12365,6 +12381,7 @@ window.RFX = (function () {
     get on() { return on; },
     state() { return ctx ? ctx.state : 'none'; },
     toggle() { on = !on; try { localStorage.setItem('rpl_snd', on ? '1' : '0'); } catch (e) {} if (on) this.play('pop'); return on; },
+    warm() { if (on && !ctx && AC) { try { ctx = new AC(); } catch (e) {} } },
     play(name, delay) { if (!on || reduce()) return; const c = C(); if (c && S[name]) S[name](c, c.currentTime + (delay || 0)); },
     vib(pattern) { if (on && !reduce() && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(pattern); } catch (e) {} } }
   };
