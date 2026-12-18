@@ -9204,7 +9204,8 @@ function mapInertSync(on){
 function mapOvlSync(){
   const m=$('#mapa'), w=$('#mapWrap'); if(!m||!w){mapInertSync(false);return} const on=!m.hidden; mapInertSync(on);
   w.classList.toggle('full',on);
-  if(on)requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(typeof zoomTo==='function'&&typeof mapFitVB==='function')zoomTo((mapFrame&&typeof mapFitPanel==='function')?mapFitPanel(mapFrame):mapFitVB(mapFrame||MAP_ZF)) }));
+  if(on)requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(window.__keepVB){const k=window.__keepVB; window.__keepVB=null; cancelAnimationFrame(vbAnim); mapSetVB(mapNormVB(k)); drawPinsSoon(); placePinCard(true); return}   /* 18-dic-2026: al volver de la página del lugar se conserva el acercamiento */
+    if(typeof zoomTo==='function'&&typeof mapFitVB==='function')zoomTo((mapFrame&&typeof mapFitPanel==='function')?mapFitPanel(mapFrame):mapFitVB(mapFrame||MAP_ZF)) }));
 }
 window.addEventListener('resize',()=>{const m=$('#mapa'); if(m&&!m.hidden){clearTimeout(window.__mapRs);window.__mapRs=setTimeout(mapOvlSync,120)}});
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&mapOpen&&!popKind&&!document.body.classList.contains('overlay-open')){const m=$('#mapa'); if(m&&!m.hidden)setMap(false,false)} });
@@ -10394,7 +10395,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 })();
 function go2(h){
   if(h==='#mapa'||h==='#evsec'){anchorTo(h);return}
-  if(window.__fromMap&&h.startsWith('#/lugar/')){mapReturn={zone:selZone,pin:h.split('/')[2]};}
+  if(window.__fromMap&&h.startsWith('#/lugar/')){mapReturn={zone:selZone,pin:h.split('/')[2]}; window.__mapVB=$('#mapSvg')?mapVB():null;}   /* 18-dic-2026: recuerda el acercamiento para volver igual */
   window.__fromMap=false;
   if(h!==current){scrollMap[current]=window.scrollY;hist.push(current)}
   /* entrar a la portada o a una zona desde otra página empieza limpio: un filtro de fecha o categoría olvidado dejaba la lista vacía (Volver sí los conserva) */
@@ -10456,6 +10457,7 @@ function route(){
    window.__routed=true;
    track('page_view',{page_title:document.title,page_location:location.href,page_path:'/mty'+(location.hash||'')});}
   eagerTop();
+  if(window.__mapVB&&window.__toMap&&h==='#/'){const v=window.__mapVB; window.__mapVB=null; if($('#mapSvg')&&v.every(Number.isFinite)){window.__keepVB=v; setTimeout(()=>{window.__keepVB=null},1500); cancelAnimationFrame(vbAnim); mapSetVB(mapNormVB(v)); drawPinsSoon(); placePinCard(true)}}   /* al volver de la página del lugar, el mapa queda como estaba */
   if(window.__restoreY!=null){const y=window.__restoreY;window.__restoreY=null;window.scrollTo({top:y,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:y,left:0,behavior:'instant'}));return}
   if(h==='#/'&&!window.__novParam){novFromURL(); if(window.__novHold)return}
   if(window.__toMap&&h==='#/'){window.__toMap=false;const m=$('#mapa');if(m){m.scrollIntoView({behavior:'instant',block:'start'});return}}
