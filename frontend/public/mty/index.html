@@ -7712,8 +7712,8 @@ function estado(ev){
   return {k:'archivo',orden:9};
 }
 /* Formato de las descripciones: **negritas**, ==resaltado==, ~~subrayado~~ (con párrafos separados por línea en blanco). stripRich quita las marcas donde se necesita texto plano. */
-const stripRich=s=>String(s==null?'':s).replace(/\*\*(.+?)\*\*|==(.+?)==|~~(.+?)~~|__(.+?)__/g,(m,a,b,c,d)=>a||b||c||d);
-const richHTML=h=>String(h).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/==(.+?)==/g,'<mark class="hl">$1</mark>').replace(/~~(.+?)~~/g,'<u class="ul">$1</u>').replace(/__(.+?)__/g,'<span class="md">$1</span>');
+const stripRich=s=>String(s==null?'':s).replace(/\*\*(.+?)\*\*|==(.+?)==|~~(.+?)~~|(?:^|(?<=[^\w@_/]))__(.+?)__(?!\w)/g,(m,a,b,c,d)=>a||b||c||d);
+const richHTML=h=>String(h).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/==(.+?)==/g,'<mark class="hl">$1</mark>').replace(/~~(.+?)~~/g,'<u class="ul">$1</u>').replace(/(?:^|(?<=[^\w@_/]))__(.+?)__(?!\w)/g,'<span class="md">$1</span>');
 const BCLASS={hoy:'b-hoy',manana:'b-manana',semana:'b-semana',mes:'b-mes',ano:'b-ano',mas:'b-ano',curso:'b-curso',archivo:'b-archivo'};
 const BKEY={hoy:'b_hoy',manana:'b_manana',semana:'b_semana',mes:'b_mes',ano:'b_ano',mas:'b_mas',curso:'b_curso',archivo:'b_archivo'};
 /* Cuenta regresiva: de 2 a 9 días antes del inicio la etiqueta dice 'En N días' (menos de 10 días); antes y después usa el rango de siempre. */
