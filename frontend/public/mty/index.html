@@ -7700,7 +7700,8 @@ function estado(ev){
     return {k:'mas',orden:5};
   }
   if(diff===0)return {k:'hoy',orden:0};
-  if(f?t0<=f:ev.finIncierto)return {k:'curso',orden:1.5};
+  /* sin fecha de cierre: «en curso» vence solo a los 30 días del inicio, salvo que el evento traiga sinVence:true (18-dic-2026) */
+  if(f?t0<=f:(ev.finIncierto&&(ev.sinVence||Math.round((t0-s)/DAY)<=30)))return {k:'curso',orden:1.5};
   return {k:'archivo',orden:9};
 }
 /* Formato de las descripciones: **negritas**, ==resaltado==, ~~subrayado~~ (con párrafos separados por línea en blanco). stripRich quita las marcas donde se necesita texto plano. */
@@ -8862,7 +8863,7 @@ function mxRenderPop(){const p=$('#mxPop');
  * Refleja lo cargado en CUCO ARTS, no la actividad real de la ciudad. */
 let mxActKey='',mxActVal=null;
 function mxEstadoEv(ev){const P=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])},DAY=864e5,t0=today(),s=P(ev.inicio),f=ev.fin?P(ev.fin):null,diff=Math.round((s-t0)/DAY);
-  if(diff>0)return diff<=14?'pronto':'lejano'; if(f)return t0<=f?'ahora':'archivo'; if(diff===0)return 'ahora'; if(ev.finIncierto)return -diff<=30?'ahora':'archivo'; return 'archivo'}
+  if(diff>0)return diff<=14?'pronto':'lejano'; if(f)return t0<=f?'ahora':'archivo'; if(diff===0)return 'ahora'; if(ev.finIncierto)return (ev.sinVence||-diff<=30)?'ahora':'archivo'; return 'archivo'}
 function mxActividad(){
   const key=String(typeof todayStr!=='undefined'?todayStr:'')+'|'+EVENTS.length; if(mxActVal&&mxActKey===key)return mxActVal; mxActKey=key;
   const act={}; EVENTS.forEach(ev=>{const st=mxEstadoEv(ev); if(st!=='ahora'&&st!=='pronto')return; evPlaces(ev).forEach(id=>{if(PLACES[id])act[id]=st==='ahora'?'ahora':(act[id]||'pronto')})});
