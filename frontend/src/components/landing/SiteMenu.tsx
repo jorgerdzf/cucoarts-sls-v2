@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, Lang } from './copy';
 import { lp } from './lang';
+import { chooseRound, Round } from './menuPreviews';
 import './assets/styles/menu.css';
 
 /* Menú del sitio como recorrido curatorial en 6 pilares: Descubre MTY → Artistas → Catálogo → Eventos y expos → Proyectos → RIPPLE.
@@ -16,8 +17,15 @@ const TXT = {
     i1: 'Hoy', s1: 'Exposiciones y eventos vigentes', i2: 'Mapa y zonas', s2: 'Encuentra arte por zona', i3: 'Artistas', s3: 'Quiénes son y cómo trabajan',
     i4: 'Arte en la calle', s4: 'Murales alrededor de la ciudad', i5: 'Guía de la ciudad', s5: 'Por dónde empezar', i6: 'Comprar obra', s6: 'Obra original y ediciones',
     i7: 'Encargar', s7: 'Murales, obra por encargo y cotizador',
-    p1k: 'Arte urbano', p1t: 'Murales alrededor de la ciudad', p1d: 'Quién los pintó, con qué estilo y dónde encontrar su obra en la tienda.', p1c: 'Recorrer murales',
-    p3k: 'Concluida', p3t: 'Expo en Santiago', p3d: 'Arte local en HUSKY Coffee Shop. Concluyó el 30 de noviembre: revive el recorrido.', p3c: 'Ver recorrido',
+      v: {
+        today: { k: 'Agenda', t: 'Qué ver en Monterrey', d: 'Exposiciones y eventos de arte vigentes, con fecha y lugar.', c: 'Ver agenda', cr: 'Foto: Rob' },
+        map: { k: 'Mapa', t: 'Arte por zona', d: 'Elige una zona de la ciudad y mira qué espacios de arte hay en ella.', c: 'Abrir mapa', cr: 'Foto: Andrés Tsez' },
+        artists: { k: 'Artistas', t: 'Conoce a quien lo crea', d: 'Su historia, su técnica, su taller y dónde ver su obra.', c: 'Ver perfiles', cr: 'Mina Martins en su taller' },
+        street: { k: 'Arte urbano', t: 'Murales de la ciudad', d: 'Los primeros murales registrados: quién los pintó, con qué estilo y dónde están.', c: 'Recorrer murales', cr: 'Mural: Greometría · Foto: @xnl.artecalle' },
+        guide: { k: 'Guía', t: '¿No sabes por dónde empezar?', d: 'Qué hay esta semana, un día por zona, murales y artistas en un solo lugar.', c: 'Ver la guía', cr: 'Foto: Palmira del Río' },
+        buy: { k: 'Tienda', t: 'Llévate arte de aquí', d: 'Obra original y ediciones de artistas de Monterrey.', c: 'Ir a la tienda', cr: 'Obra: Ana Ahedo' },
+        order: { k: 'Por encargo', t: 'Tu idea, hecha por un artista', d: 'Un mural o una obra a tu medida: cuéntanos qué quieres y cotiza.', c: 'Empezar', cr: 'Mural: Eliezer Blanco' },
+      },
   },
   en: {
     menu: 'Menu', close: 'Close menu', here: 'you are here', label: 'Main menu', city: 'City', cityMore: 'More cities soon', g1: 'In Monterrey', g2: 'Take it home or commission',
@@ -25,28 +33,59 @@ const TXT = {
     i1: 'Today', s1: 'Current shows and events', i2: 'Map and zones', s2: 'Find art by area', i3: 'Artists', s3: 'Who they are and how they work',
     i4: 'Street art', s4: 'Murals around the city', i5: 'City guide', s5: 'Where to start', i6: 'Buy art', s6: 'Original work and editions',
     i7: 'Commission', s7: 'Murals, custom work and quotes',
-    p1k: 'Street art', p1t: 'Murals around the city', p1d: 'Who painted them, in what style, and where to find their work in the store.', p1c: 'Explore murals',
-    p3k: 'Ended', p3t: 'Expo in Santiago', p3d: 'Local art at HUSKY Coffee Shop. It ended on November 30: relive the tour.', p3c: 'See the tour',
+      v: {
+        today: { k: 'Agenda', t: 'What to see in Monterrey', d: 'Current art shows and events, with dates and venue.', c: 'See the agenda', cr: 'Photo: Rob' },
+        map: { k: 'Map', t: 'Art by area', d: 'Pick a part of the city and see which art spaces are there.', c: 'Open the map', cr: 'Photo: Andrés Tsez' },
+        artists: { k: 'Artists', t: 'Meet the people who make it', d: 'Their story, their technique, their studio and where to see their work.', c: 'See the profiles', cr: 'Mina Martins in her studio' },
+        street: { k: 'Street art', t: 'Murals of the city', d: 'The first murals on record: who painted them, in what style and where they are.', c: 'Explore murals', cr: 'Mural: Greometría · Foto: @xnl.artecalle' },
+        guide: { k: 'Guide', t: 'Not sure where to start?', d: 'This week, a day by area, murals and artists in one place.', c: 'Open the guide', cr: 'Photo: Palmira del Río' },
+        buy: { k: 'Store', t: 'Take local art home', d: 'Original work and editions by Monterrey artists.', c: 'Go to the store', cr: 'Artwork: Ana Ahedo' },
+        order: { k: 'Commission', t: 'Your idea, made by an artist', d: 'A mural or a custom piece: tell us what you want and get a quote.', c: 'Get started', cr: 'Mural: Eliezer Blanco' },
+      },
   },
 };
 
-export type MenuPreview = { img: string; k: string; t: string; d: string; c: string; href: string };
+export type MenuPreview = { img: string; pos?: string; href?: string; k: string; t: string; d: string; c: string; cr: string };
 export type MenuItem = { group?: string; id: string; label: string; sub?: string; href?: string; onClick?: () => void; badge?: string; current?: boolean; external?: boolean; prev?: MenuPreview };
 export type MenuPage = 'home' | 'murales' | 'arte' | 'husky' | 'descubre';
 export type MenuFoot = { sellHref: string; onSell?: () => void; quoteHref: string; onQuote?: () => void };
 
+/* Imagen de cada entrada: solo fotos y obra propias o acreditadas que ya están en el sitio y no caducan (nada de carteles). */
+const IMG: Record<string, { img: string }> = {
+  today: { img: '/landing-pool/foto-rob-5.jpg' },
+  map: { img: '/landing-pool/foto-andres-tsez-2.jpg' },
+  artists: { img: '/artistas/img/min-taller.jpg' },
+  street: { img: '/mty/img/murales/greometria-puente-sn-b1-2-m.jpg' },
+  guide: { img: '/landing-pool/foto-palmira-del-rio-1.jpg' },
+  buy: { img: '/landing-pool/ahedo-49.jpg' },
+  order: { img: '/murales/full/cuco-eliezer-1.jpg' },
+};
+
+/* Celular y tableta: un icono de línea fijo por entrada en lugar de imagen (se ve igual en iOS y Android). Mismos trazos que sitemenu.js. */
+const ICON: Record<string, string> = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  map: '<path d="M12 21.5s-7-6.1-7-11.7a7 7 0 0 1 14 0c0 5.6-7 11.7-7 11.7z"/><circle cx="12" cy="9.8" r="2.5"/>',
+  artists: '<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1.1-1.4-1.1-2.5 0-.9.8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.500 17 3 12 3z"/><path d="M7.5 12h.01M9 8h.01M13 6.8h.01M16.8 9h.01"/>',
+  street: '<rect x="6" y="10" width="9" height="11" rx="2"/><path d="M8.5 10V6.5h4V10M10.5 6.5v-3M6 14.5h9M16.500 4.500h.01M19.500 3h.01M19.500 6.500h.01M17 8.500h.01"/>',
+  guide: '<circle cx="12" cy="12" r="9"/><path d="M15.8 8.200l-2.100 5.500-5.500 2.100 2.100-5.500z"/>',
+  buy: '<path d="M5 8h14l-1 13H6zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>',
+  order: '<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7l3.500 3.500"/>',
+};
+const WIDE = '(min-width: 960px)';   // desde aquí hay tarjetas de vista previa
+
 /** Las entradas del menú (las mismas en todas las páginas), en dos grupos por intención. */
 export function buildMenu(lang: Lang, _c: Copy, page: MenuPage): MenuItem[] {
   const t = TXT[lang];
-  return [
+  const list: MenuItem[] = [
     { id: 'today', group: t.g1, label: t.i1, sub: t.s1, href: '/mty' },
     { id: 'map', label: t.i2, sub: t.s2, href: '/mty#mapa' },
     { id: 'artists', label: t.i3, sub: t.s3, href: '/artistas' },
-    { id: 'street', label: t.i4, sub: t.s4, href: lp(lang, '/mty/arte-urbano'), prev: { img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', k: t.p1k, t: t.p1t, d: t.p1d, c: t.p1c, href: lp(lang, '/mty/arte-urbano') } },
+    { id: 'street', label: t.i4, sub: t.s4, href: lp(lang, '/mty/arte-urbano') },
     { id: 'guide', label: t.i5, sub: t.s5, href: lp(lang, '/descubre-monterrey'), current: page === 'descubre' },
     { id: 'buy', group: t.g2, label: t.i6, sub: t.s6, href: STORE, external: true },
     { id: 'order', label: t.i7, sub: t.s7, href: lp(lang, '/murales'), current: page === 'murales' || page === 'arte' },
   ];
+  return list.map(it => ({ ...it, prev: { ...IMG[it.id], ...t.v[it.id as keyof typeof t.v] } }));
 }
 
 /** Enlaces del pie: "¿Eres artista?" y "Cotizador rápido" (en la portada abren sus paneles; en el resto llevan a la portada / a /murales). */
@@ -59,8 +98,13 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
   const [open, setOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [ready, setReady] = useState(false);   // true cuando terminó la animación de entrada: antes, el cursor no activa las filas que se mueven debajo de él
-  const [active, setActive] = useState('street');
+  const current = items.find(i => i.current)?.id || 'today';
+  const [active, setActive] = useState(current);
+  const [seen, setSeen] = useState(false);   // las imágenes no se piden hasta que el menú se abre por primera vez
   const [copied, setCopied] = useState(false);
+  const [round, setRound] = useState<Round | null>(null);   // opciones de esta apertura; null = eligiendo
+  const roundN = useRef(0);
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -74,7 +118,29 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
       }
       return !o;
     });
+    setSeen(true);
+    setActive(current);
+  }, [current]);
+
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE), on = () => setWide(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
   }, []);
+
+  // cada apertura elige otra combinación de vistas previas (solo en escritorio: en celular no se descarga nada)
+  useEffect(() => {
+    if (!open || !wide) return;
+    const n = ++roundN.current;
+    setRound(null);
+    chooseRound().then(r => { if (n === roundN.current) setRound(r); });
+  }, [open, wide]);
+  // la vista de una entrada: la opción elegida o, si no hay, la fija
+  const view = (it: MenuItem): MenuPreview | undefined => {
+    if (!it.prev || !round) return undefined;
+    const o = round[it.id];
+    return o ? { img: o.img, pos: o.pos, href: (lang === 'en' && o.hrefEn) || o.href, ...o[lang] } : it.prev;
+  };
   const close = useCallback(() => { setOpen(false); btn.current?.focus(); }, []);
 
   useEffect(() => {
@@ -115,7 +181,6 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
     setCopied(true); window.setTimeout(() => setCopied(false), 1800);
   };
   const tab = open ? 0 : -1;
-  const activeHasCard = items.some(i => i.id === active && i.prev);
 
   return (
     <>
@@ -123,7 +188,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
         <span className="cl-menuicon" aria-hidden="true"><i /><i /><i /></span>
         <span className="cl-menutxt">{open ? t.close : t.menu}</span>
       </button>
-      <div ref={panel} id="site-menu" className={`cl-menu${open ? ' is-open' : ''}${ready ? ' is-ready' : ''}`} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.label} aria-hidden={!open}>
+      <div ref={panel} id="site-menu" className={`cl-menu${open ? ' is-open' : ''}${ready ? ' is-ready' : ''}${open && !round ? ' is-wait' : ''}`} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.label} aria-hidden={!open}>
         <div className="cl-menu-in">
           <div className="cl-menu-top">
             <span className="cl-menu-logo" aria-hidden="true" />
@@ -145,6 +210,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
                     {...(it.external ? { rel: 'noopener' } : {})} {...(it.current ? { 'aria-current': 'page' as const, title: t.here } : {})}>
                     <span className="cl-mi-n">{it.current ? '●' : String(i + 1).padStart(2, '0')}</span>
                     <span className="cl-mi-tx"><span className="cl-mi-t">{it.label}</span>{it.sub && <span className="cl-mi-s">{it.sub}</span>}</span>
+                    {ICON[it.id] && <span className="cl-mi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICON[it.id] }} /></span>}
                     {it.badge && <span className="cl-live cl-mi-b">{it.badge}</span>}
                     <span className="cl-mi-go" aria-hidden="true">{it.external ? '↗' : '→'}</span>
                   </a>
@@ -152,13 +218,18 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
                 </React.Fragment>
               ))}
             </ol>
-            <div className={`cl-menu-side${activeHasCard ? '' : ' is-none'}`} aria-hidden="true">
-              {items.filter(i => i.prev).map(it => (
-                <a key={it.id} className={`cl-card${it.id === active ? ' is-on' : ''}`} href={it.prev!.href} tabIndex={-1}>
-                  <span className="cl-card-img"><img src={it.prev!.img} alt="" loading="lazy" onError={e => { const im = e.currentTarget; im.parentElement?.classList.add('is-empty'); im.remove(); }} /></span>
-                  <span className="cl-card-b"><span className="cl-card-k">{it.prev!.k}</span><span className="cl-card-t">{it.prev!.t}</span><span className="cl-card-d">{it.prev!.d}</span><span className="cl-card-c">{it.prev!.c} →</span></span>
-                </a>
-              ))}
+            <div className="cl-menu-side" aria-hidden="true">
+              {items.filter(i => i.prev).map(it => {
+                const v = view(it) || it.prev!;
+                const href = v.href || it.href;
+                const pic = seen && view(it) ? v.img : '';
+                return (
+                  <a key={it.id} className={`cl-card${it.id === active ? ' is-on' : ''}`} href={href} tabIndex={-1} onClick={pick({ href })} {...(it.external ? { rel: 'noopener' } : {})}>
+                    <span key={v.img} className="cl-card-img">{pic && <img src={pic} style={{ objectPosition: v.pos }} alt="" loading="lazy" decoding="async" onError={e => { const im = e.currentTarget; im.parentElement?.classList.add('is-empty'); im.style.display = 'none'; }} />}<span className="cl-card-cr">{v.cr}</span></span>
+                    <span className="cl-card-b"><span className="cl-card-k">{v.k}</span><span className="cl-card-t">{v.t}</span><span className="cl-card-d">{v.d}</span><span className="cl-card-c">{v.c} →</span></span>
+                  </a>
+                );
+              })}
             </div>
           </div>
           <div className="cl-menu-foot">

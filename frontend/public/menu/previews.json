@@ -1,0 +1,791 @@
+{
+  "_como_agregar": [
+    "Vista previa del menu (SiteMenu.tsx y sitemenu.js leen este archivo al abrir el menu).",
+    "Para agregar una opcion: copia un bloque dentro de su seccion (today, map, artists, street, guide, buy, order) con un id unico.",
+    "img = imagen de la tarjeta (solo se ve en escritorio; celular y tableta usan un icono fijo); pos = encuadre CSS (opcional); href y hrefEn = destino de la tarjeta; es/en: k etiqueta, t titulo, d frase, c boton, cr credito.",
+    "Reglas: solo imagenes ya publicadas en el sitio y con credito comprobado; sin carteles con fecha ni cifras; murales solo de data/murales.json.",
+    "Si el archivo no carga, el menu usa las tarjetas fijas que trae el codigo."
+  ],
+  "secciones": {
+    "today": [
+      {
+        "id": "sala-rob-5",
+        "img": "/landing-pool/foto-rob-5.jpg",
+        "href": "/mty",
+        "es": {
+          "k": "Agenda",
+          "t": "Qué ver en Monterrey",
+          "d": "Exposiciones y eventos de arte vigentes, con fecha y lugar.",
+          "c": "Ver agenda",
+          "cr": "Foto: Rob"
+        },
+        "en": {
+          "k": "Agenda",
+          "t": "What to see in Monterrey",
+          "d": "Current art shows and events, with dates and venue.",
+          "c": "See the agenda",
+          "cr": "Photo: Rob"
+        }
+      },
+      {
+        "id": "sala-rob-1",
+        "img": "/landing-pool/foto-rob-1.jpg",
+        "href": "/mty",
+        "es": {
+          "k": "Agenda",
+          "t": "Sal a ver arte",
+          "d": "Revisa qué está en curso y elige a dónde ir.",
+          "c": "Ver agenda",
+          "cr": "Foto: Rob"
+        },
+        "en": {
+          "k": "Agenda",
+          "t": "Go see some art",
+          "d": "Check what is on now and pick where to go.",
+          "c": "See the agenda",
+          "cr": "Photo: Rob"
+        }
+      },
+      {
+        "id": "sala-rob-3",
+        "img": "/landing-pool/foto-rob-3.jpg",
+        "href": "/mty",
+        "es": {
+          "k": "Agenda",
+          "t": "Tu próxima sala",
+          "d": "La agenda reúne exposiciones de distintos espacios de la ciudad.",
+          "c": "Ver agenda",
+          "cr": "Foto: Rob"
+        },
+        "en": {
+          "k": "Agenda",
+          "t": "Your next gallery room",
+          "d": "The agenda brings together shows from venues around the city.",
+          "c": "See the agenda",
+          "cr": "Photo: Rob"
+        }
+      },
+      {
+        "id": "sala-rob-8",
+        "img": "/landing-pool/foto-rob-8.jpg",
+        "href": "/mty",
+        "es": {
+          "k": "Agenda",
+          "t": "Arte para ver de cerca",
+          "d": "Pintura, escultura, gráfica y más en la agenda.",
+          "c": "Ver agenda",
+          "cr": "Foto: Rob"
+        },
+        "en": {
+          "k": "Agenda",
+          "t": "Art to see up close",
+          "d": "Painting, sculpture, printmaking and more in the agenda.",
+          "c": "See the agenda",
+          "cr": "Photo: Rob"
+        }
+      },
+      {
+        "id": "sala-rob-7",
+        "img": "/landing-pool/foto-rob-7.jpg",
+        "href": "/mty",
+        "es": {
+          "k": "Agenda",
+          "t": "¿Plan de hoy?",
+          "d": "Mira lo vigente antes de salir.",
+          "c": "Ver agenda",
+          "cr": "Foto: Rob"
+        },
+        "en": {
+          "k": "Agenda",
+          "t": "Plans for today?",
+          "d": "See what is on before you head out.",
+          "c": "See the agenda",
+          "cr": "Photo: Rob"
+        }
+      }
+    ],
+    "map": [
+      {
+        "id": "zona-norte",
+        "img": "/landing-pool/foto-faty-reyes-5.jpg",
+        "href": "/mty#/zona/norte",
+        "es": {
+          "k": "Mapa y zonas",
+          "t": "Zona Norte",
+          "d": "Mira qué espacios de arte hay en esta zona.",
+          "c": "Ver la zona",
+          "cr": "Foto: Faty Reyes"
+        },
+        "en": {
+          "k": "Map and zones",
+          "t": "North zone",
+          "d": "See which art spaces are in this part of the city.",
+          "c": "See the zone",
+          "cr": "Photo: Faty Reyes"
+        }
+      },
+      {
+        "id": "zona-sur",
+        "img": "/landing-pool/foto-andres-tsez-2.jpg",
+        "href": "/mty#/zona/sur",
+        "es": {
+          "k": "Mapa y zonas",
+          "t": "Zona Sur",
+          "d": "Mira qué espacios de arte hay en esta zona.",
+          "c": "Ver la zona",
+          "cr": "Foto: Andrés Tsez"
+        },
+        "en": {
+          "k": "Map and zones",
+          "t": "South zone",
+          "d": "See which art spaces are in this part of the city.",
+          "c": "See the zone",
+          "cr": "Photo: Andrés Tsez"
+        }
+      },
+      {
+        "id": "zona-oriente",
+        "img": "/landing-pool/foto-cindy-zavala-4.jpg",
+        "href": "/mty#/zona/oriente",
+        "es": {
+          "k": "Mapa y zonas",
+          "t": "Zona Oriente",
+          "d": "Mira qué espacios de arte hay en esta zona.",
+          "c": "Ver la zona",
+          "cr": "Foto: Cindy Zavala"
+        },
+        "en": {
+          "k": "Map and zones",
+          "t": "East zone",
+          "d": "See which art spaces are in this part of the city.",
+          "c": "See the zone",
+          "cr": "Photo: Cindy Zavala"
+        }
+      },
+      {
+        "id": "zona-centro",
+        "img": "/landing-pool/foto-palmira-del-rio-5.jpg",
+        "href": "/mty#/zona/centro",
+        "es": {
+          "k": "Mapa y zonas",
+          "t": "Zona Centro",
+          "d": "Mira qué espacios de arte hay en esta zona.",
+          "c": "Ver la zona",
+          "cr": "Foto: Palmira del Río"
+        },
+        "en": {
+          "k": "Map and zones",
+          "t": "Downtown zone",
+          "d": "See which art spaces are in this part of the city.",
+          "c": "See the zone",
+          "cr": "Photo: Palmira del Río"
+        }
+      },
+      {
+        "id": "zona-poniente",
+        "img": "/landing-pool/foto-abner-fabian-2.jpg",
+        "pos": "center 60%",
+        "href": "/mty#/zona/poniente",
+        "es": {
+          "k": "Mapa y zonas",
+          "t": "Zona Poniente",
+          "d": "Mira qué espacios de arte hay en esta zona.",
+          "c": "Ver la zona",
+          "cr": "Foto: Abner Fabian"
+        },
+        "en": {
+          "k": "Map and zones",
+          "t": "West zone",
+          "d": "See which art spaces are in this part of the city.",
+          "c": "See the zone",
+          "cr": "Photo: Abner Fabian"
+        }
+      }
+    ],
+    "artists": [
+      {
+        "id": "ana-ahedo",
+        "img": "/artistas/img/ana-taller.jpg",
+        "pos": "70% center",
+        "href": "/artistas/ana-ahedo",
+        "es": {
+          "k": "Artistas",
+          "t": "Ana Ahedo",
+          "d": "Óleo, retrato y símbolo. Conoce su historia y su taller.",
+          "c": "Ver su perfil",
+          "cr": "Ana Ahedo en su taller"
+        },
+        "en": {
+          "k": "Artists",
+          "t": "Ana Ahedo",
+          "d": "Oil, portraiture and symbol. Get to know her story and studio.",
+          "c": "See the profile",
+          "cr": "Ana Ahedo in the studio"
+        }
+      },
+      {
+        "id": "salvador-lopez",
+        "img": "/artistas/img/sal-taller.jpg",
+        "pos": "60% center",
+        "href": "/artistas/salvador-lopez",
+        "es": {
+          "k": "Artistas",
+          "t": "Salvador López",
+          "d": "Pintura al óleo: mar, cielo, figura y color.",
+          "c": "Ver su perfil",
+          "cr": "Salvador López en su taller"
+        },
+        "en": {
+          "k": "Artists",
+          "t": "Salvador López",
+          "d": "Oil painting: sea, sky, figure and colour.",
+          "c": "See the profile",
+          "cr": "Salvador López in the studio"
+        }
+      },
+      {
+        "id": "mizael-valero",
+        "img": "/artistas/img/miz-taller.jpg",
+        "pos": "60% center",
+        "href": "/artistas/mizael-valero",
+        "es": {
+          "k": "Artistas",
+          "t": "Mizael Valero",
+          "d": "Pintura circular, tinta y linograbado.",
+          "c": "Ver su perfil",
+          "cr": "Mizael Valero en su taller"
+        },
+        "en": {
+          "k": "Artists",
+          "t": "Mizael Valero",
+          "d": "Circular painting, ink and linocut.",
+          "c": "See the profile",
+          "cr": "Mizael Valero in the studio"
+        }
+      },
+      {
+        "id": "dario-diario",
+        "img": "/artistas/img/dar-taller.jpg",
+        "pos": "65% center",
+        "href": "/artistas/dario-diario",
+        "es": {
+          "k": "Artistas",
+          "t": "Darío Diario",
+          "d": "Grabado: linóleo, aguafuerte y serigrafía.",
+          "c": "Ver su perfil",
+          "cr": "Darío Diario en su taller"
+        },
+        "en": {
+          "k": "Artists",
+          "t": "Darío Diario",
+          "d": "Printmaking: linocut, etching and screen print.",
+          "c": "See the profile",
+          "cr": "Darío Diario in the studio"
+        }
+      },
+      {
+        "id": "mina-martins",
+        "img": "/artistas/img/min-taller.jpg",
+        "pos": "center",
+        "href": "/artistas/mina-martins",
+        "es": {
+          "k": "Artistas",
+          "t": "Mina Martins",
+          "d": "Retrato, figura y simbolismo al óleo.",
+          "c": "Ver su perfil",
+          "cr": "Mina Martins en su taller"
+        },
+        "en": {
+          "k": "Artists",
+          "t": "Mina Martins",
+          "d": "Portraits, figure and symbolism in oil.",
+          "c": "See the profile",
+          "cr": "Mina Martins in the studio"
+        }
+      },
+      {
+        "id": "jhoseph-mata",
+        "img": "/artistas/img/jho-taller.jpg",
+        "pos": "80% center",
+        "href": "/artistas/jhoseph-mata",
+        "es": {
+          "k": "Artistas",
+          "t": "Jhoseph Mata",
+          "d": "Pintura y dibujo: naturaleza, luz e historias.",
+          "c": "Ver su perfil",
+          "cr": "Jhoseph Mata dibujando"
+        },
+        "en": {
+          "k": "Artists",
+          "t": "Jhoseph Mata",
+          "d": "Painting and drawing: nature, light and stories.",
+          "c": "See the profile",
+          "cr": "Jhoseph Mata drawing"
+        }
+      }
+    ],
+    "street": [
+      {
+        "id": "greometria-puente-sn-b1-2",
+        "img": "/mty/img/murales/greometria-puente-sn-b1-2-m.jpg",
+        "href": "/mty/arte-urbano#mural=greometria-puente-sn",
+        "hrefEn": "/en/mty/arte-urbano#mural=greometria-puente-sn",
+        "es": {
+          "k": "Arte urbano",
+          "t": "Geometría bajo el puente",
+          "d": "Una mano, patrones y color bajo un puente de San Nicolás.",
+          "c": "Ver el mural",
+          "cr": "Mural: Greometría · Foto: @xnl.artecalle"
+        },
+        "en": {
+          "k": "Street art",
+          "t": "Geometry under the bridge",
+          "d": "A hand, patterns and colour under a bridge in San Nicolás.",
+          "c": "See the mural",
+          "cr": "Mural: Greometría · Photo: @xnl.artecalle"
+        }
+      },
+      {
+        "id": "greometria-puente-sn-b1-1",
+        "img": "/mty/img/murales/greometria-puente-sn-b1-1-m.jpg",
+        "href": "/mty/arte-urbano#mural=greometria-puente-sn",
+        "hrefEn": "/en/mty/arte-urbano#mural=greometria-puente-sn",
+        "es": {
+          "k": "Arte urbano",
+          "t": "Murales de la ciudad",
+          "d": "Mira quién lo pintó, su estilo y dónde está.",
+          "c": "Ver el mural",
+          "cr": "Mural: Greometría · Foto: @xnl.artecalle"
+        },
+        "en": {
+          "k": "Street art",
+          "t": "Murals of the city",
+          "d": "See who painted it, the style and where it is.",
+          "c": "See the mural",
+          "cr": "Mural: Greometría · Photo: @xnl.artecalle"
+        }
+      },
+      {
+        "id": "belinda-salazar-vaquero-sn-b1-2",
+        "img": "/mty/img/murales/belinda-salazar-vaquero-sn-b1-2-m.jpg",
+        "href": "/mty/arte-urbano#mural=belinda-salazar-vaquero-sn",
+        "hrefEn": "/en/mty/arte-urbano#mural=belinda-salazar-vaquero-sn",
+        "es": {
+          "k": "Arte urbano",
+          "t": "Flores y luna",
+          "d": "Un vaquero recostado entre flores, bajo la luna.",
+          "c": "Ver el mural",
+          "cr": "Mural: Belinda Salazar · Foto: @xnl.artecalle"
+        },
+        "en": {
+          "k": "Street art",
+          "t": "Flowers and moon",
+          "d": "A cowboy lying among flowers, under the moon.",
+          "c": "See the mural",
+          "cr": "Mural: Belinda Salazar · Photo: @xnl.artecalle"
+        }
+      },
+      {
+        "id": "belinda-salazar-vaquero-sn-b1-1",
+        "img": "/mty/img/murales/belinda-salazar-vaquero-sn-b1-1-m.jpg",
+        "href": "/mty/arte-urbano#mural=belinda-salazar-vaquero-sn",
+        "hrefEn": "/en/mty/arte-urbano#mural=belinda-salazar-vaquero-sn",
+        "es": {
+          "k": "Arte urbano",
+          "t": "Para ver en persona",
+          "d": "Conoce el mural y ubícalo para ir a verlo.",
+          "c": "Ver el mural",
+          "cr": "Mural: Belinda Salazar · Foto: @xnl.artecalle"
+        },
+        "en": {
+          "k": "Street art",
+          "t": "Worth seeing in person",
+          "d": "Get to know the mural and find it to go see it.",
+          "c": "See the mural",
+          "cr": "Mural: Belinda Salazar · Photo: @xnl.artecalle"
+        }
+      },
+      {
+        "id": "ezkor-snap-angeles-sn-b1-4",
+        "img": "/mty/img/murales/ezkor-snap-angeles-sn-b1-4-m.jpg",
+        "href": "/mty/arte-urbano#mural=ezkor-snap-angeles-sn",
+        "hrefEn": "/en/mty/arte-urbano#mural=ezkor-snap-angeles-sn",
+        "es": {
+          "k": "Arte urbano",
+          "t": "Ángeles en la calle",
+          "d": "Rostros y alas de estilo clásico en gran formato.",
+          "c": "Ver el mural",
+          "cr": "Mural: Ezkor y Snap Santoyo · Foto: @xnl.artecalle"
+        },
+        "en": {
+          "k": "Street art",
+          "t": "Angels on the street",
+          "d": "Classical-style faces and wings in large format.",
+          "c": "See the mural",
+          "cr": "Mural: Ezkor and Snap Santoyo · Photo: @xnl.artecalle"
+        }
+      },
+      {
+        "id": "ezkor-snap-angeles-sn-b1-1",
+        "img": "/mty/img/murales/ezkor-snap-angeles-sn-b1-1-m.jpg",
+        "href": "/mty/arte-urbano#mural=ezkor-snap-angeles-sn",
+        "hrefEn": "/en/mty/arte-urbano#mural=ezkor-snap-angeles-sn",
+        "es": {
+          "k": "Arte urbano",
+          "t": "Un muro, dos artistas",
+          "d": "Quiénes lo pintaron y cómo llegar.",
+          "c": "Ver el mural",
+          "cr": "Mural: Ezkor y Snap Santoyo · Foto: @xnl.artecalle"
+        },
+        "en": {
+          "k": "Street art",
+          "t": "One wall, two artists",
+          "d": "Who painted it and how to get there.",
+          "c": "See the mural",
+          "cr": "Mural: Ezkor and Snap Santoyo · Photo: @xnl.artecalle"
+        }
+      }
+    ],
+    "guide": [
+      {
+        "id": "foto-palmira-del-rio-1",
+        "img": "/landing-pool/foto-palmira-del-rio-1.jpg",
+        "href": "/descubre-monterrey",
+        "hrefEn": "/en/discover-monterrey",
+        "es": {
+          "k": "Guía",
+          "t": "¿No sabes por dónde empezar?",
+          "d": "Qué hay esta semana, un día por zona, murales y artistas en un solo lugar.",
+          "c": "Ver la guía",
+          "cr": "Foto: Palmira del Río"
+        },
+        "en": {
+          "k": "Guide",
+          "t": "Not sure where to start?",
+          "d": "This week, a day by area, murals and artists in one place.",
+          "c": "Open the guide",
+          "cr": "Photo: Palmira del Río"
+        }
+      },
+      {
+        "id": "foto-faty-reyes-1",
+        "img": "/landing-pool/foto-faty-reyes-1.jpg",
+        "href": "/descubre-monterrey",
+        "hrefEn": "/en/discover-monterrey",
+        "es": {
+          "k": "Guía",
+          "t": "Tengo un día",
+          "d": "Elige una zona y arma tu recorrido.",
+          "c": "Ver la guía",
+          "cr": "Foto: Faty Reyes"
+        },
+        "en": {
+          "k": "Guide",
+          "t": "I have one day",
+          "d": "Pick an area and plan your route.",
+          "c": "Open the guide",
+          "cr": "Photo: Faty Reyes"
+        }
+      },
+      {
+        "id": "foto-yahel-3",
+        "img": "/landing-pool/foto-yahel-3.jpg",
+        "href": "/descubre-monterrey",
+        "hrefEn": "/en/discover-monterrey",
+        "es": {
+          "k": "Guía",
+          "t": "Sal a caminar la ciudad",
+          "d": "Ideas para acercarte al arte de Monterrey.",
+          "c": "Ver la guía",
+          "cr": "Foto: Yahel"
+        },
+        "en": {
+          "k": "Guide",
+          "t": "Walk the city",
+          "d": "Ways to get close to Monterrey art.",
+          "c": "Open the guide",
+          "cr": "Photo: Yahel"
+        }
+      },
+      {
+        "id": "foto-cindy-zavala-3",
+        "img": "/landing-pool/foto-cindy-zavala-3.jpg",
+        "pos": "center 35%",
+        "href": "/descubre-monterrey",
+        "hrefEn": "/en/discover-monterrey",
+        "es": {
+          "k": "Guía",
+          "t": "Monterrey por su arte",
+          "d": "Tienda, artistas, murales y exposiciones desde una página.",
+          "c": "Ver la guía",
+          "cr": "Foto: Cindy Zavala"
+        },
+        "en": {
+          "k": "Guide",
+          "t": "Monterrey through its art",
+          "d": "Store, artists, murals and exhibitions from one page.",
+          "c": "Open the guide",
+          "cr": "Photo: Cindy Zavala"
+        }
+      },
+      {
+        "id": "foto-andres-tsez-5",
+        "img": "/landing-pool/foto-andres-tsez-5.jpg",
+        "href": "/descubre-monterrey",
+        "hrefEn": "/en/discover-monterrey",
+        "es": {
+          "k": "Guía",
+          "t": "Cinco zonas, una ciudad",
+          "d": "Descubre qué ver según la parte de la ciudad.",
+          "c": "Ver la guía",
+          "cr": "Foto: Andrés Tsez"
+        },
+        "en": {
+          "k": "Guide",
+          "t": "Five zones, one city",
+          "d": "Find what to see by part of town.",
+          "c": "Open the guide",
+          "cr": "Photo: Andrés Tsez"
+        }
+      }
+    ],
+    "buy": [
+      {
+        "id": "ahedo-49",
+        "img": "/landing-pool/ahedo-49.jpg",
+        "href": "https://store.cucoarts.com/collections/ana-ahedo",
+        "es": {
+          "k": "Tienda",
+          "t": "Llévate arte de aquí",
+          "d": "Conoce la obra de Ana Ahedo en la tienda de CUCO ARTS.",
+          "c": "Ver su obra",
+          "cr": "Obra: Ana Ahedo"
+        },
+        "en": {
+          "k": "Store",
+          "t": "Take local art home",
+          "d": "See work by Ana Ahedo in the CUCO ARTS store.",
+          "c": "See the work",
+          "cr": "Artwork: Ana Ahedo"
+        }
+      },
+      {
+        "id": "salvador-15",
+        "img": "/landing-pool/salvador-15.jpg",
+        "href": "https://store.cucoarts.com/collections/salvador-lopez",
+        "es": {
+          "k": "Tienda",
+          "t": "Color para tu pared",
+          "d": "Conoce la obra de Salvador López en la tienda de CUCO ARTS.",
+          "c": "Ver su obra",
+          "cr": "Obra: Salvador López"
+        },
+        "en": {
+          "k": "Store",
+          "t": "Colour for your wall",
+          "d": "See work by Salvador López in the CUCO ARTS store.",
+          "c": "See the work",
+          "cr": "Artwork: Salvador López"
+        }
+      },
+      {
+        "id": "dario-60",
+        "img": "/landing-pool/dario-60.jpg",
+        "href": "https://store.cucoarts.com/collections/dario-diario",
+        "es": {
+          "k": "Tienda",
+          "t": "Gráfica hecha aquí",
+          "d": "Conoce la obra de Darío Diario en la tienda de CUCO ARTS.",
+          "c": "Ver su obra",
+          "cr": "Obra: Darío Diario"
+        },
+        "en": {
+          "k": "Store",
+          "t": "Prints made here",
+          "d": "See work by Darío Diario in the CUCO ARTS store.",
+          "c": "See the work",
+          "cr": "Artwork: Darío Diario"
+        }
+      },
+      {
+        "id": "correoppola-09",
+        "img": "/landing-pool/correoppola-09.jpg",
+        "href": "https://store.cucoarts.com/collections/correoppola",
+        "es": {
+          "k": "Tienda",
+          "t": "Ilustración con humor",
+          "d": "Conoce la obra de Correoppola en la tienda de CUCO ARTS.",
+          "c": "Ver su obra",
+          "cr": "Obra: Correoppola"
+        },
+        "en": {
+          "k": "Store",
+          "t": "Illustration with a wink",
+          "d": "See work by Correoppola in the CUCO ARTS store.",
+          "c": "See the work",
+          "cr": "Artwork: Correoppola"
+        }
+      },
+      {
+        "id": "porras-26",
+        "img": "/landing-pool/porras-26.jpg",
+        "href": "https://store.cucoarts.com/collections/porras-visual",
+        "es": {
+          "k": "Tienda",
+          "t": "Mundos en tinta y color",
+          "d": "Conoce la obra de Porras Visual en la tienda de CUCO ARTS.",
+          "c": "Ver su obra",
+          "cr": "Obra: Porras Visual"
+        },
+        "en": {
+          "k": "Store",
+          "t": "Worlds in ink and colour",
+          "d": "See work by Porras Visual in the CUCO ARTS store.",
+          "c": "See the work",
+          "cr": "Artwork: Porras Visual"
+        }
+      },
+      {
+        "id": "chema-09",
+        "img": "/landing-pool/chema-09.jpg",
+        "href": "https://store.cucoarts.com/collections/chema-chapa",
+        "es": {
+          "k": "Tienda",
+          "t": "Un paisaje en casa",
+          "d": "Conoce la obra de Chema Chapa en la tienda de CUCO ARTS.",
+          "c": "Ver su obra",
+          "cr": "Obra: Chema Chapa"
+        },
+        "en": {
+          "k": "Store",
+          "t": "A landscape at home",
+          "d": "See work by Chema Chapa in the CUCO ARTS store.",
+          "c": "See the work",
+          "cr": "Artwork: Chema Chapa"
+        }
+      }
+    ],
+    "order": [
+      {
+        "id": "cuco-eliezer-1",
+        "img": "/murales/full/cuco-eliezer-1.jpg",
+        "href": "/murales",
+        "hrefEn": "/en/murals",
+        "es": {
+          "k": "Por encargo",
+          "t": "Tu idea, hecha por un artista",
+          "d": "Un mural a tu medida: cuéntanos qué quieres y cotiza.",
+          "c": "Empezar",
+          "cr": "Mural: Eliezer Blanco"
+        },
+        "en": {
+          "k": "Commission",
+          "t": "Your idea, made by an artist",
+          "d": "A mural made for your space: tell us what you want and get a quote.",
+          "c": "Get started",
+          "cr": "Mural: Eliezer Blanco"
+        }
+      },
+      {
+        "id": "servimascota",
+        "img": "/murales/proyectos/servimascota/03-m.jpg",
+        "href": "/murales",
+        "hrefEn": "/en/murals",
+        "es": {
+          "k": "Por encargo",
+          "t": "Un mural para tu negocio",
+          "d": "Cortinas y fachadas con la identidad de tu marca.",
+          "c": "Empezar",
+          "cr": "Mural: Wale González y Claudette Rosas"
+        },
+        "en": {
+          "k": "Commission",
+          "t": "A mural for your business",
+          "d": "Shutters and storefronts with your brand identity.",
+          "c": "Get started",
+          "cr": "Mural: Wale González and Claudette Rosas"
+        }
+      },
+      {
+        "id": "citadel",
+        "img": "/murales/proyectos/citadel/20-m.jpg",
+        "href": "/murales",
+        "hrefEn": "/en/murals",
+        "es": {
+          "k": "Por encargo",
+          "t": "Color para tu espacio",
+          "d": "Diseñamos el mural contigo y el artista.",
+          "c": "Empezar",
+          "cr": "Mural: Jaaska"
+        },
+        "en": {
+          "k": "Commission",
+          "t": "Colour for your space",
+          "d": "We shape the mural with you and the artist.",
+          "c": "Get started",
+          "cr": "Mural: Jaaska"
+        }
+      },
+      {
+        "id": "grillteam",
+        "img": "/murales/proyectos/grillteam/05-m.jpg",
+        "href": "/murales",
+        "hrefEn": "/en/murals",
+        "es": {
+          "k": "Por encargo",
+          "t": "Haz que tu patio hable",
+          "d": "Muros para restaurantes, patios y locales.",
+          "c": "Empezar",
+          "cr": "Mural: Silvestre Madera"
+        },
+        "en": {
+          "k": "Commission",
+          "t": "Make your patio talk",
+          "d": "Walls for restaurants, patios and shops.",
+          "c": "Get started",
+          "cr": "Mural: Silvestre Madera"
+        }
+      },
+      {
+        "id": "cuco-mizael-2",
+        "img": "/murales/full/cuco-mizael-2.jpg",
+        "href": "/murales",
+        "hrefEn": "/en/murals",
+        "es": {
+          "k": "Por encargo",
+          "t": "También puertas e interiores",
+          "d": "Cuéntanos el espacio y lo que te imaginas.",
+          "c": "Empezar",
+          "cr": "Mural: Mizael Valero"
+        },
+        "en": {
+          "k": "Commission",
+          "t": "Doors and interiors too",
+          "d": "Tell us about the space and what you picture.",
+          "c": "Get started",
+          "cr": "Mural: Mizael Valero"
+        }
+      },
+      {
+        "id": "obra-mina",
+        "img": "/landing-pool/mina-27.jpg",
+        "href": "/arte-por-encargo",
+        "hrefEn": "/en/custom-art",
+        "es": {
+          "k": "Por encargo",
+          "t": "Obra hecha para ti",
+          "d": "Retrato u otra pieza a tu medida: elige estilo y cotiza.",
+          "c": "Empezar",
+          "cr": "Obra: Mina Martins"
+        },
+        "en": {
+          "k": "Commission",
+          "t": "Art made for you",
+          "d": "A portrait or another custom piece: pick a style and get a quote.",
+          "c": "Get started",
+          "cr": "Artwork: Mina Martins"
+        }
+      }
+    ]
+  }
+}

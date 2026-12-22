@@ -243,7 +243,7 @@ function useMosaico() {
     if (ref.current) io.observe(ref.current);
     const id = window.setInterval(() => {
       const el = ref.current;
-      if (!el || !visible || document.hidden || el.matches(':hover, :focus-within')) return;   // no se mueve si alguien va a tocarlo
+      if (!el || !visible || document.hidden || document.querySelector('.cl-menu.is-open') || el.matches(':hover, :focus-within')) return;   // no se mueve si alguien va a tocarlo
       const cambia = () => setOrden(o => reparto(o));
       const doc = document as unknown as { startViewTransition?: (f: () => void) => unknown };
       if (doc.startViewTransition) doc.startViewTransition(() => flushSync(cambia)); else cambia();
