@@ -35,6 +35,16 @@ async function post(path: string, body: unknown) {
   return json;
 }
 
+export type ContactTopic = 'obra' | 'eventos';
+
+/** Captura de correo / WhatsApp. Cada canal viaja con su propio consentimiento; el servidor lo vuelve a validar. */
+export async function sendContact(a: { lang: string; origen: string; temas: ContactTopic[]; correo: string; ok_correo: boolean; whatsapp: string; ok_whatsapp: boolean; website: string }): Promise<{ ok: true }> {
+  return post('requests', {
+    type: 'contacto', lang: a.lang, website: a.website,
+    values: { correo: a.correo, ok_correo: a.ok_correo ? 'on' : '', whatsapp: a.whatsapp, ok_whatsapp: a.ok_whatsapp ? 'on' : '', temas: a.temas.join(','), origen: a.origen },
+  });
+}
+
 export async function sendRequest(args: { type: RequestType; lang: string; values: Record<string, string>; summary: string; files: File[] }): Promise<SendResult> {
   const { type, lang, values, summary, files } = args;
   let uploaded: { key: string }[] = [];

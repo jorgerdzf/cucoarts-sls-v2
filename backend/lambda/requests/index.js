@@ -4,19 +4,21 @@
  *  POST /requests/upload-url  -> devuelve URLs firmadas para subir archivos (CV, colección, imágenes) a S3.
  *  POST /requests             -> valida la solicitud, la guarda en DynamoDB y la envía por correo (SES) a NOTIFY_TO,
  *                                con los archivos adjuntos cuando caben en el correo.
+ *                                Los tipos 'boletin' y 'contacto' (captura de correo/WhatsApp) solo guardan: sin archivos ni correo.
  * Usa solo el AWS SDK v3 que ya trae el runtime de Lambda (sin node_modules). */
 
 const crypto = require('crypto');
-const { DynamoDBClient, PutItemCommand, GetItemCommand } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBClient, PutItemCommand, GetItemCommand, UpdateItemCommand } = require('@aws-sdk/client-dynamodb');
 const { S3Client, HeadObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { SESv2Client, SendEmailCommand } = require('@aws-sdk/client-sesv2');
+const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
 
 const REGION = process.env.AWS_REGION || 'us-east-2';
 const TABLE = process.env.REQUESTS_TABLE;
 const BUCKET = process.env.UPLOADS_BUCKET;
 const NOTIFY_TO = process.env.NOTIFY_TO;
 const NOTIFY_FROM = process.env.NOTIFY_FROM;
-const POLICY_VERSION = '2026-11-30';   // versión del aviso de privacidad vigente (incluye el boletín semanal de eventos)
+const POLICY_VERSION = '2026-12-22';   // versión del aviso de privacidad vigente (incluye el boletín semanal de eventos)
 
 const MAX_FILES = 4;
 const MAX_FILE = 5 * 1024 * 1024;       // 5 MB por archivo
@@ -30,6 +32,7 @@ const ALLOWED = {
 const ddb = new DynamoDBClient({ region: REGION });
 const s3 = new S3Client({ region: REGION });
 const ses = new SESv2Client({ region: REGION });
+const ssm = new SSMClient({ region: REGION });
 
 const HEADERS = {
   'Content-Type': 'application/json',
@@ -221,14 +224,109 @@ async function boletinSubscribe(body) {
   return reply(200, { ok: true });
 }
 
+/* ---------- captura de contactos (POST /requests, type 'contacto') ----------
+ *  Entrada: values { correo?, ok_correo?, whatsapp?, ok_whatsapp?, temas: 'obra,eventos', origen }. Cada canal lleva su propio
+ *  consentimiento: un dato sin su casilla (o una casilla sin su dato) se rechaza completo.
+ *  Una fila por identidad: id = 'contacto-<canal>-' + sha256(valor). Cada tema guarda fecha, origen y versión del texto aceptado.
+ *  Volver a suscribirse suma temas y reactiva una baja (status 'baja' -> 'activo'; bajaAt se conserva como historial).
+ *  Sin archivos, sin SES, sin escribir el dato en los registros; la respuesta es igual para altas nuevas y repetidas. */
+const CONTACTO_VERSION = '2026-12-22';   // fecha del aviso de privacidad vigente para la captura
+const TEMAS = ['obra', 'eventos'];
+const LIMITE_IP_HORA = 10;                     // varias personas pueden compartir la red (expo, cafetería)
+const LIMITE_DIA = 300;                        // altas de todo el sitio por día
+
+/** WhatsApp en formato internacional (+52XXXXXXXXXX). 10 dígitos = México; otros países solo con '+'. null si no es válido. */
+function normalizaWhatsApp(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!/^\+?[\d\s().-]+$/.test(s)) return null;
+  let d = s.replace(/\D/g, '');
+  if (!s.startsWith('+')) {
+    if (d.length === 10) d = '52' + d;
+    else if (!/^521?\d{10}$/.test(d)) return null;
+  }
+  if (/^521\d{10}$/.test(d)) d = '52' + d.slice(3);            // formato móvil anterior de México
+  if (d.startsWith('52') && d.length !== 12) return null;
+  return d.length >= 8 && d.length <= 15 && d[0] !== '0' ? '+' + d : null;
+}
+
+function validateContacto(v) {
+  const errs = [], canales = [];
+  const correo = oneLine(v.correo, 201).toLowerCase();
+  const wa = oneLine(v.whatsapp, 40);
+  if (correo && !emailOk(correo)) errs.push('correo');
+  else if (correo) { if (v.ok_correo === 'on') canales.push({ canal: 'correo', valor: correo }); else errs.push('ok_correo'); }
+  else if (v.ok_correo === 'on') errs.push('correo');
+  const numero = wa ? normalizaWhatsApp(wa) : null;
+  if (wa && !numero) errs.push('whatsapp');
+  else if (numero) { if (v.ok_whatsapp === 'on') canales.push({ canal: 'whatsapp', valor: numero }); else errs.push('ok_whatsapp'); }
+  else if (v.ok_whatsapp === 'on') errs.push('whatsapp');
+  if (!correo && !wa && !errs.length) errs.push('contacto');
+  const pedidos = String(v.temas || '').split(',');
+  const temas = TEMAS.filter((t) => pedidos.includes(t));
+  if (!temas.length) errs.push('temas');
+  const origen = /^[a-z0-9-]{1,40}$/.test(v.origen || '') ? v.origen : 'sitio';
+  return { errs, canales, temas, origen };
+}
+
+/* Sal de la huella de IP: se reutiliza el secreto de firma de /mty (SSM). Sin él no hay límite por IP, pero sigue el tope diario. */
+let saltCache = null;
+async function getSalt() {
+  if (saltCache) return saltCache;
+  if (!process.env.CONTACTO_SALT_PARAM) return null;
+  try { saltCache = (await ssm.send(new GetParameterCommand({ Name: process.env.CONTACTO_SALT_PARAM, WithDecryption: true }))).Parameter.Value; }
+  catch (e) { console.error('ssm contacto', e && e.name); }
+  return saltCache;
+}
+
+/* Contadores con caducidad (atributo TTL "expira") en la misma tabla: id 'limite-...'. */
+async function contar(id, ttlSeg, now) {
+  const r = await ddb.send(new UpdateItemCommand({
+    TableName: TABLE, Key: { id: { S: id } }, UpdateExpression: 'SET #type = :type, #expira = :expira ADD #n :uno',
+    ExpressionAttributeNames: { '#type': 'type', '#expira': 'expira', '#n': 'n' },
+    ExpressionAttributeValues: { ':type': { S: 'limite' }, ':expira': { N: String(Math.floor(now.getTime() / 1000) + ttlSeg) }, ':uno': { N: '1' } },
+    ReturnValues: 'UPDATED_NEW',
+  }));
+  return Number(r.Attributes.n.N);
+}
+
+async function contactSubscribe(event, body) {
+  const { errs, canales, temas, origen } = validateContacto(body.values || {});
+  if (errs.length) return reply(400, { ok: false, error: 'validation', fields: errs });
+  const now = new Date(), iso = now.toISOString(), lang = body.lang === 'en' ? 'en' : 'es';
+  try {
+    const ip = event.requestContext && event.requestContext.identity && event.requestContext.identity.sourceIp;
+    const salt = ip ? await getSalt() : null;
+    if (salt && await contar('limite-ip-' + hmac(salt, 'contacto|' + ip + '|' + iso.slice(0, 13)).toString('hex'), 2 * 3600, now) > LIMITE_IP_HORA) return reply(429, { ok: false, error: 'limite' });
+    if (await contar('limite-contacto-' + iso.slice(0, 10), 3 * 86400, now) > LIMITE_DIA) return reply(429, { ok: false, error: 'limite' });
+
+    const consentimiento = { S: JSON.stringify({ fecha: iso, origen, version: CONTACTO_VERSION, lang }) };
+    for (const c of canales) {
+      const names = { '#type': 'type', '#canal': 'canal', '#valor': 'valor', '#status': 'status', '#created': 'createdAt', '#updated': 'updatedAt', '#lang': 'lang', '#policy': 'policyVersion' };
+      temas.forEach((t) => { names['#tema_' + t] = 'tema_' + t; });
+      await ddb.send(new UpdateItemCommand({
+        TableName: TABLE, Key: { id: { S: 'contacto-' + c.canal + '-' + sha256(c.valor) } },
+        UpdateExpression: 'SET #type = :type, #canal = :canal, #valor = :valor, #status = :status, #created = if_not_exists(#created, :now), #updated = :now, #lang = :lang, #policy = :policy, '
+          + temas.map((t) => `#tema_${t} = :consent`).join(', '),
+        ExpressionAttributeNames: names,
+        ExpressionAttributeValues: {
+          ':type': { S: 'contacto' }, ':canal': { S: c.canal }, ':valor': { S: c.valor }, ':status': { S: 'activo' },
+          ':now': { S: iso }, ':lang': { S: lang }, ':policy': { S: CONTACTO_VERSION }, ':consent': consentimiento,
+        },
+      }));
+    }
+  } catch (e) { console.error('dynamodb contacto', e && e.name); return reply(500, { ok: false, error: 'storage' }); }
+  return reply(200, { ok: true });
+}
+
 /* ---------- POST /requests ---------- */
 async function submit(event) {
   const body = parse(event);
   if (!body) return reply(400, { ok: false, error: 'json' });
   if (body.website) return reply(200, { ok: true, id: 'ok' });                  // trampa para bots: se ignora en silencio
-  const type = ['sell', 'quote', 'rob', 'perfil', 'encuesta', 'boletin'].includes(body.type) ? body.type : null;
+  const type = ['sell', 'quote', 'rob', 'perfil', 'encuesta', 'boletin', 'contacto'].includes(body.type) ? body.type : null;
   if (!type) return reply(400, { ok: false, error: 'type' });
   if (type === 'boletin') return boletinSubscribe(body);
+  if (type === 'contacto') return contactSubscribe(event, body);
   const { errs, out } = validate(type, body.values || {});
   if (errs.length) return reply(400, { ok: false, error: 'validation', fields: errs });
 
@@ -321,4 +419,4 @@ async function draftLoad(event) {
   return reply(200, { ok: true, artista: it.artista.S, datos: it.datos.S, updatedAt: it.updatedAt.S });
 }
 
-module.exports = { uploadUrl, submit, draftSave, draftLoad, _test: { presignPut, validate, buildRaw, emailText, safeName } };
+module.exports = { uploadUrl, submit, draftSave, draftLoad, _test: { presignPut, validate, validateContacto, normalizaWhatsApp, buildRaw, emailText, safeName } };

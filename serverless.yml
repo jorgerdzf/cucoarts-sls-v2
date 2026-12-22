@@ -31,6 +31,7 @@ provider:
           Action:
             - dynamodb:PutItem
             - dynamodb:GetItem
+            - dynamodb:UpdateItem   # captura de contactos: sumar temas, reactivar una baja y contadores antiabuso
           Resource: !GetAtt RequestsTable.Arn
         - Effect: Allow
           Action:
@@ -140,6 +141,7 @@ functions:
       UPLOADS_BUCKET: ${self:custom.uploadsBucketName}
       NOTIFY_TO: ${self:custom.notifyEmail}
       NOTIFY_FROM: ${self:custom.notifyEmail}
+      CONTACTO_SALT_PARAM: ${self:custom.mtySecretParam}   # sal de la huella de IP del límite de altas
 
   # ---- agenda cucoarts.com/mty: check-ins, calificaciones y recomendaciones con moderación por correo ----
   mtySubmit:

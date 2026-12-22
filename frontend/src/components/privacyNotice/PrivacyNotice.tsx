@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { applySeo } from '../landing/seo'
 import './privacy.css'
 
-// Aviso de privacidad de CUCO ARTS (persona moral). Actualizado el 30 de noviembre de 2026 (boletín semanal de /mty; revisión del abogado pendiente).
+// Aviso de privacidad de CUCO ARTS (persona moral). Actualizado el 22 de diciembre de 2026 (suscripción a novedades en cucoarts.com; revisión del abogado pendiente).
 // El texto vive en SECCIONES para que sea fácil de mantener; revisar con un abogado antes de publicar cambios.
 
 type Seccion = { titulo: string; parrafos?: string[]; lista?: string[]; cierre?: string[] }
@@ -32,6 +32,7 @@ const SECCIONES: Seccion[] = [
       'Cuentas públicas de medios, organizaciones y creadores de artes visuales de Monterrey a las que les escribimos un mensaje directo desde @cucoarts: el usuario de la cuenta, la fecha del mensaje, tu respuesta y, si nos lo das, tu correo.',
       'Personas que participan en la agenda cultural cucoarts.com/mty (check-in, calificación, comentario, recomendación o sugerencia de edición): correo o WhatsApp, calificación, comentario, nombre o alias, su red social y la liga a su contenido, según lo que decidan compartir. No recibimos archivos en la agenda: solo ligas.',
       'Personas que se suscriben al boletín semanal de eventos en cucoarts.com/mty: tu correo, el idioma de la página en que te suscribiste (español o inglés), la fecha y hora de alta y la versión de este aviso que aceptaste. No te pedimos nombre ni teléfono para el boletín.',
+      'Personas que se suscriben a novedades desde cucoarts.com: tu correo, tu WhatsApp o ambos, los temas que aceptaste (novedades de obra, promociones y eventos) por cada canal, la página desde la que te suscribiste, el idioma, la fecha y hora, y la versión de este aviso. No te pedimos nombre. Para frenar abusos guardamos temporalmente una huella cifrada de tu dirección IP, no la dirección.',
     ],
     cierre: [
       'No solicitamos datos personales sensibles; te pedimos no incluirlos en tus mensajes ni en los archivos que nos envíes. Los datos bancarios de artistas solo se usan para pagarles y los tratamos con su consentimiento expreso.',
@@ -54,7 +55,8 @@ const SECCIONES: Seccion[] = [
     ],
     cierre: [
       'Finalidades opcionales: invitarte y recomendarte eventos y artes visuales, y avisarte de retos y colaboraciones de RIPPLE, cuando nos das tu correo o WhatsApp para eso; escribirte un solo mensaje directo desde @cucoarts si tu cuenta pública comparte arte visual de Monterrey, para preguntarte si quieres recibir un boletín de eventos y recomendaciones, y enviarte ese boletín solo si respondes que sí y nos das tu correo; enviarte novedades, promociones y encuestas (incluidas las noticias de la tienda, si marcaste esa casilla en un formulario), y publicar en nuestras redes fotos o videos de eventos donde apareces. Si no quieres que usemos tus datos para estas finalidades, escríbenos a ' + CORREO + '. Negarte no afecta tus compras ni los servicios que te damos.',
-      'Además, como finalidad opcional: enviarte, los martes, el boletín semanal con los eventos de artes visuales de Monterrey, si te suscribes en cucoarts.com/mty. Usamos tu correo solo para eso: no lo usamos para promociones de la tienda ni para otros envíos. Puedes darte de baja cuando quieras.',
+      'Además, como finalidad opcional: si te suscribes a novedades, enviarte por los canales que marcaste novedades de obra, lanzamientos y promociones de la tienda, y avisos de eventos de arte. Cada canal (correo o WhatsApp) se acepta por separado y ninguno viene marcado.',
+      'También como finalidad opcional: enviarte, los martes, el boletín semanal con los eventos de artes visuales de Monterrey, si te suscribes en cucoarts.com/mty. Usamos tu correo solo para eso: no lo usamos para promociones de la tienda ni para otros envíos. Puedes darte de baja cuando quieras.',
     ],
   },
   {
@@ -64,6 +66,7 @@ const SECCIONES: Seccion[] = [
       'Con los artistas, cuando hace falta para entregar una obra o un encargo.',
       'Con empresas de paquetería, para enviarte tus pedidos.',
       'Con los proveedores de tecnología que usamos para operar: Shopify y sus procesadores de pago (tienda en línea), Google (correo, almacenamiento y Google Analytics), EmailJS (envío del formulario de contacto) y Amazon Web Services (hospedaje del sitio, almacenamiento seguro de las solicitudes y de los archivos que nos envías, y envío de los avisos por correo).',
+      'Con Meta (WhatsApp), si aceptaste que te escribamos por ese medio: trata tu número bajo sus propias condiciones.',
       'Con autoridades, cuando la ley lo exige.',
       'Con cualquier persona que visite la agenda cucoarts.com/mty, pero solo lo que apruebas publicar: tu comentario, calificación, alias, red social y liga (nunca tu correo ni tu WhatsApp).',
       'Con cualquier persona que visite RIPPLE, la clasificación pública: tu usuario de Instagram, tu nombre público (si lo pones), tu categoría, tu puntaje y tu rango, solo si te registraste y verificamos tu cuenta (puedes pedir que te mostremos con un alias en lugar de tu usuario). De quien no se ha registrado no mostramos el usuario ni el puntaje individual con su nombre; nunca mostramos tu correo, tu WhatsApp ni tu código de verificación.',
@@ -79,6 +82,7 @@ const SECCIONES: Seccion[] = [
       'En RIPPLE, las solicitudes de reclamar un usuario que no se verifican se eliminan a los 90 días y las rechazadas a los 30. Una vez verificado, guardamos tu usuario, tu nombre público y tu puntaje mientras participes o hasta que pidas retirarlos; tu correo o WhatsApp lo borramos cuando lo pidas. Los puntajes se reinician cada mes y conservamos el historial mensual solo con totales por evento, sin usuarios de Instagram de quien no se registró.',
       'Si te escribimos un mensaje directo y no respondes, borramos el registro de ese mensaje a los 90 días. Si respondes que no quieres recibir más, guardamos solo tu usuario en una lista de no contactar para respetar tu decisión.',
       'Boletín semanal: guardamos tu correo mientras sigas suscrito y lo eliminamos de la lista de envío en un máximo de 5 días hábiles después de que pidas la baja.',
+      'Suscripción a novedades: guardamos tu correo o WhatsApp mientras sigas suscrito. Si pides la baja dejamos de escribirte en un máximo de 5 días hábiles y conservamos el dato en una lista de no contactar, solo para respetar tu decisión.',
     ],
   },
   {
@@ -88,6 +92,7 @@ const SECCIONES: Seccion[] = [
       'Te respondemos en un plazo máximo de 20 días hábiles. Si tu solicitud procede, la aplicamos dentro de los 15 días hábiles siguientes.',
       'Si solo quieres que retiremos tu usuario de la clasificación, dejar de recibir mensajes o borrar tu correo o WhatsApp, no necesitas mandar identificación: escríbenos a ' + CORREO + ' desde el correo que nos diste, o mándanos un mensaje directo a @cucoarts desde tu cuenta, y lo hacemos en un máximo de 5 días hábiles.',
       'Para darte de baja del boletín o borrar tu correo de la lista no necesitas mandar identificación: escribe a ' + CORREO + ' desde el correo que nos diste y lo hacemos en un máximo de 5 días hábiles.',
+      'Para dejar de recibir novedades tampoco necesitas identificación: escribe a ' + CORREO + ' desde el correo que nos diste o, por WhatsApp, responde BAJA a nuestro mensaje.',
     ],
   },
   {
@@ -130,20 +135,27 @@ const SECCIONES: Seccion[] = [
     ],
   },
   {
-    titulo: '11. Cookies y medición',
+    titulo: '11. Suscripción a novedades (cucoarts.com)',
+    parrafos: [
+      'Al final de las páginas de cucoarts.com puedes abrir «Recibe novedades», escribir tu correo, tu WhatsApp o ambos y marcar la casilla de cada canal. Solo guardamos el canal cuya casilla marcaste. La suscripción es para personas de 18 años o más.',
+      'Los envíos los hace una persona del equipo de CUCO ARTS. Si empezamos a usar un proveedor de envío masivo, lo indicaremos aquí antes de usarlo.',
+    ],
+  },
+  {
+    titulo: '12. Cookies y medición',
     parrafos: [
       'Usamos Google Analytics para medir de forma estadística cómo se usa el sitio. Puedes borrar o bloquear las cookies desde la configuración de tu navegador.',
       'La página de RIPPLE guarda en tu navegador el usuario que reclamaste y su código de verificación, para que no tengas que escribirlo otra vez. Puedes borrarlos desde la configuración de tu navegador.',
     ],
   },
   {
-    titulo: '12. Personas fuera de México',
+    titulo: '13. Personas fuera de México',
     parrafos: [
       `Si vives fuera de México, por ejemplo en la Unión Europea, puedes ejercer los mismos derechos escribiendo a ${CORREO}.`,
     ],
   },
   {
-    titulo: '13. Cambios a este aviso',
+    titulo: '14. Cambios a este aviso',
     parrafos: [
       'Si este aviso cambia, publicaremos la versión nueva en cucoarts.com/privacidad con su fecha de actualización.',
       'Si consideras que tu derecho a la protección de datos personales fue vulnerado, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, autoridad en materia de protección de datos personales en posesión de los particulares.',
@@ -152,7 +164,7 @@ const SECCIONES: Seccion[] = [
 ]
 
 const FECHA_ALTA = '31 de marzo de 2023'
-const FECHA_ACT = '30 de noviembre de 2026'
+const FECHA_ACT = '22 de diciembre de 2026'
 
 // El modo día / noche comparte la llave "cucoarts-theme" con la landing y /rob.
 function usePageTheme() {

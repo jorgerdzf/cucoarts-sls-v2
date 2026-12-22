@@ -1,6 +1,7 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom'
 import './footer.css'
+import CapturaContacto from '../captura/CapturaContacto'
 
 // Pie de página de todo cucoarts.com. Misma identidad que la landing: bloque oscuro plano, Neue Montreal para el mensaje
 // y Courier para los datos. El idioma sigue a la llave "cucoarts-lang" (la misma de la landing y de /rob).
@@ -31,6 +32,13 @@ const COPY = {
   },
 }
 
+// Página desde la que se suscriben (se guarda con cada contacto). La ruta se toma en español, sin /en.
+const ORIGEN: Record<string, string> = {
+  '/': 'portada', '/husky': 'husky', '/murales': 'murales', '/murals': 'murales', '/arte-por-encargo': 'arte-por-encargo',
+  '/custom-art': 'arte-por-encargo', '/descubre-monterrey': 'descubre', '/discover-monterrey': 'descubre', '/privacidad': 'privacidad',
+}
+const origenDe = (pathname: string) => ORIGEN[pathname.replace(/^\/en(?=\/|$)/, '').replace(/\/+$/, '') || '/'] || 'sitio'
+
 // El idioma sale de la URL (/en… = inglés, lo demás = español), igual que la landing y /husky.
 function Footer() {
   const { pathname } = useLocation()
@@ -41,6 +49,7 @@ function Footer() {
   return (
     <footer className="cf" lang={lang}>
       <div className="cf-in">
+        <CapturaContacto key={origenDe(pathname)} lang={lang} origen={origenDe(pathname)} />
         <div className="cf-grid">
           <div className="cf-brand">
             <a className="cf-logo" href={lang === 'en' ? '/en' : '/'}><span className="cf-sr">CUCO ARTS</span></a>
