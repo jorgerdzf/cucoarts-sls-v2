@@ -149,3 +149,10 @@ a.cl-mi.is-current:hover .cl-mi-here{color:#232322}
 /* botones del encabezado (idioma, modo noche y Menú): misma altura y contenido centrado, igual que en /mty */
 .cl-pill,.cl-menubtn{box-sizing:border-box;height:42px;min-height:42px;min-width:42px;justify-content:center;align-items:center;line-height:1}
 .cl-menubtn{display:inline-flex}
+
+/* 22-dic-2026: menú por intención (dos grupos) */
+.cl-menu-list li.cl-group{border-bottom:0;padding:clamp(10px,2vh,20px) 4px 4px;font:700 11px/1 "Courier New",Courier,monospace;letter-spacing:.14em;text-transform:uppercase;color:#F7D649}
+.cl-menu-list .cl-mi{padding-block:clamp(4px,.8vh,10px)}
+.cl-menu-list .cl-mi-t{font-size:clamp(24px,min(4.2vw,5vh),46px);line-height:1}
+.cl-city.is-static{cursor:default}
+@media (max-width:520px){.cl-menu-list .cl-mi{row-gap:3px;padding-block:7px}.cl-menu-list .cl-mi-t{font-size:clamp(22px,6.6vw,30px)}}

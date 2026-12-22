@@ -11,38 +11,41 @@ import './assets/styles/menu.css';
 const STORE = 'https://store.cucoarts.com';
 const TXT = {
   es: {
-    menu: 'Menú', close: 'Cerrar menú', here: 'estás aquí', label: 'Menú principal', city: 'Ciudad', cityMore: 'Más ciudades pronto', guide: 'Guía', live: 'Activa',
-    sell: '¿Eres artista? Vende tu obra', quote: 'Cotizador rápido', connect: 'Escríbenos', about: 'Nosotros', copy: 'Copiar enlace', copied: '¡Enlace copiado!', top: 'Arriba', topLabel: 'Volver al menú superior',
-    i1: 'Descubre MTY', s1: 'Tienda, artistas, murales y exposiciones', iA: 'Artistas', sA: 'Quiénes son y cómo trabajan', i2: 'Catálogo', s2: 'Obra original y ediciones', i3: 'Exposiciones', s3: 'Agenda de artes visuales de MTY',
-    i4: 'Proyectos', s4: 'Murales, comisiones y cotizador', i5: 'RIPPLE', s5: 'Gana puntos por descubrir arte local',
-    p1k: 'Arte urbano', p1t: 'Los murales de San Nicolás, zona por zona', p1d: 'Quién los pintó, con qué estilo y dónde encontrar su obra en la tienda.', p1c: 'Recorrer murales',
+    menu: 'Menú', close: 'Cerrar menú', here: 'estás aquí', label: 'Menú principal', city: 'Ciudad', cityMore: 'Más ciudades pronto', g1: 'En Monterrey', g2: 'Llévate o pide',
+    sell: '¿Eres artista? Vende tu obra', ripple: 'RIPPLE · juega y suma puntos', connect: 'Escríbenos', about: 'Nosotros', copy: 'Copiar enlace', copied: '¡Enlace copiado!', top: 'Arriba', topLabel: 'Volver al menú superior',
+    i1: 'Hoy', s1: 'Exposiciones y eventos vigentes', i2: 'Mapa y zonas', s2: 'Encuentra arte por zona', i3: 'Artistas', s3: 'Quiénes son y cómo trabajan',
+    i4: 'Arte en la calle', s4: 'Murales alrededor de la ciudad', i5: 'Guía de la ciudad', s5: 'Por dónde empezar', i6: 'Comprar obra', s6: 'Obra original y ediciones',
+    i7: 'Encargar', s7: 'Murales, obra por encargo y cotizador',
+    p1k: 'Arte urbano', p1t: 'Murales alrededor de la ciudad', p1d: 'Quién los pintó, con qué estilo y dónde encontrar su obra en la tienda.', p1c: 'Recorrer murales',
     p3k: 'Concluida', p3t: 'Expo en Santiago', p3d: 'Arte local en HUSKY Coffee Shop. Concluyó el 30 de noviembre: revive el recorrido.', p3c: 'Ver recorrido',
   },
   en: {
-    menu: 'Menu', close: 'Close menu', here: 'you are here', label: 'Main menu', city: 'City', cityMore: 'More cities soon', guide: 'Guide', live: 'Live',
-    sell: 'Are you an artist? Sell your art', quote: 'Quick quote', connect: 'Write to us', about: 'About us', copy: 'Copy link', copied: 'Link copied!', top: 'Top', topLabel: 'Back to the top menu',
-    i1: 'Discover MTY', s1: 'Store, artists, murals and exhibitions', iA: 'Artists', sA: 'Who they are and how they work', i2: 'Catalog', s2: 'Original work and editions', i3: 'Exhibitions', s3: 'Visual arts agenda of MTY',
-    i4: 'Projects', s4: 'Murals, commissions and quotes', i5: 'RIPPLE', s5: 'Earn points for discovering local art',
-    p1k: 'Street art', p1t: 'San Nicolás murals, zone by zone', p1d: 'Who painted them, in what style, and where to find their work in the store.', p1c: 'Explore murals',
+    menu: 'Menu', close: 'Close menu', here: 'you are here', label: 'Main menu', city: 'City', cityMore: 'More cities soon', g1: 'In Monterrey', g2: 'Take it home or commission',
+    sell: 'Are you an artist? Sell your art', ripple: 'RIPPLE · play and earn points', connect: 'Write to us', about: 'About us', copy: 'Copy link', copied: 'Link copied!', top: 'Top', topLabel: 'Back to the top menu',
+    i1: 'Today', s1: 'Current shows and events', i2: 'Map and zones', s2: 'Find art by area', i3: 'Artists', s3: 'Who they are and how they work',
+    i4: 'Street art', s4: 'Murals around the city', i5: 'City guide', s5: 'Where to start', i6: 'Buy art', s6: 'Original work and editions',
+    i7: 'Commission', s7: 'Murals, custom work and quotes',
+    p1k: 'Street art', p1t: 'Murals around the city', p1d: 'Who painted them, in what style, and where to find their work in the store.', p1c: 'Explore murals',
     p3k: 'Ended', p3t: 'Expo in Santiago', p3d: 'Local art at HUSKY Coffee Shop. It ended on November 30: relive the tour.', p3c: 'See the tour',
   },
 };
 
 export type MenuPreview = { img: string; k: string; t: string; d: string; c: string; href: string };
-export type MenuItem = { id: string; label: string; sub?: string; href?: string; onClick?: () => void; badge?: string; current?: boolean; external?: boolean; prev?: MenuPreview };
+export type MenuItem = { group?: string; id: string; label: string; sub?: string; href?: string; onClick?: () => void; badge?: string; current?: boolean; external?: boolean; prev?: MenuPreview };
 export type MenuPage = 'home' | 'murales' | 'arte' | 'husky' | 'descubre';
 export type MenuFoot = { sellHref: string; onSell?: () => void; quoteHref: string; onQuote?: () => void };
 
-/** Los 6 pilares (los mismos en todas las páginas). */
+/** Las entradas del menú (las mismas en todas las páginas), en dos grupos por intención. */
 export function buildMenu(lang: Lang, _c: Copy, page: MenuPage): MenuItem[] {
   const t = TXT[lang];
   return [
-    { id: 'discover', label: t.i1, sub: t.s1, href: lp(lang, '/descubre-monterrey'), badge: t.guide, current: page === 'descubre', prev: { img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', k: t.p1k, t: t.p1t, d: t.p1d, c: t.p1c, href: lp(lang, '/mty/arte-urbano') } },
-    { id: 'artists', label: t.iA, sub: t.sA, href: '/artistas' },
-    { id: 'catalog', label: t.i2, sub: t.s2, href: STORE, external: true },
-    { id: 'events', label: t.i3, sub: t.s3, href: '/mty', badge: t.live, current: page === 'husky', prev: { img: '/mty/img/husky-expo.jpg', k: t.p3k, t: t.p3t, d: t.p3d, c: t.p3c, href: lp(lang, '/husky') } },
-    { id: 'projects', label: t.i4, sub: t.s4, href: lp(lang, '/murales'), current: page === 'murales' || page === 'arte' },
-    { id: 'ripple', label: t.i5, sub: t.s5, href: '/ripple/mty' },
+    { id: 'today', group: t.g1, label: t.i1, sub: t.s1, href: '/mty' },
+    { id: 'map', label: t.i2, sub: t.s2, href: '/mty#mapa' },
+    { id: 'artists', label: t.i3, sub: t.s3, href: '/artistas' },
+    { id: 'street', label: t.i4, sub: t.s4, href: lp(lang, '/mty/arte-urbano'), prev: { img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', k: t.p1k, t: t.p1t, d: t.p1d, c: t.p1c, href: lp(lang, '/mty/arte-urbano') } },
+    { id: 'guide', label: t.i5, sub: t.s5, href: lp(lang, '/descubre-monterrey'), current: page === 'descubre' },
+    { id: 'buy', group: t.g2, label: t.i6, sub: t.s6, href: STORE, external: true },
+    { id: 'order', label: t.i7, sub: t.s7, href: lp(lang, '/murales'), current: page === 'murales' || page === 'arte' },
   ];
 }
 
@@ -56,8 +59,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
   const [open, setOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [ready, setReady] = useState(false);   // true cuando terminó la animación de entrada: antes, el cursor no activa las filas que se mueven debajo de él
-  const [cityOpen, setCityOpen] = useState(false);
-  const [active, setActive] = useState('discover');
+  const [active, setActive] = useState('street');
   const [copied, setCopied] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
     document.addEventListener('keydown', key);
     const f = window.setTimeout(() => panel.current?.focus({ preventScroll: true }), 120);
     const r = window.setTimeout(() => setReady(true), 1000);
-    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); window.clearTimeout(f); window.clearTimeout(r); setReady(false); setCityOpen(false); };
+    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); window.clearTimeout(f); window.clearTimeout(r); setReady(false); };
   }, [open, close]);
 
   // botón flotante para volver al menú superior: aparece al bajar un poco y se queda a la mano mientras se navega
@@ -101,7 +103,9 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
     return () => window.removeEventListener('orientationchange', onResize);
   }, []);
 
-  const pick = (it: { onClick?: () => void }) => (e: React.MouseEvent) => {
+  const pick = (it: { onClick?: () => void; href?: string }) => (e: React.MouseEvent) => {
+    const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+    gtag?.('event', 'menu_click', { destino: it.href, origen: window.location.pathname });
     if (it.onClick) { e.preventDefault(); it.onClick(); }
     setOpen(false);
   };
@@ -119,20 +123,14 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
         <span className="cl-menuicon" aria-hidden="true"><i /><i /><i /></span>
         <span className="cl-menutxt">{open ? t.close : t.menu}</span>
       </button>
-      <div ref={panel} id="site-menu" className={`cl-menu${open ? ' is-open' : ''}${ready ? ' is-ready' : ''}`} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.label} aria-hidden={!open}
-        onClick={e => { if (!(e.target as HTMLElement).closest('.cl-city-w')) setCityOpen(false); }}>
+      <div ref={panel} id="site-menu" className={`cl-menu${open ? ' is-open' : ''}${ready ? ' is-ready' : ''}`} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.label} aria-hidden={!open}>
         <div className="cl-menu-in">
           <div className="cl-menu-top">
             <span className="cl-menu-logo" aria-hidden="true" />
             <span className="cl-city-w">
-              <button type="button" className="cl-city" aria-haspopup="true" aria-expanded={cityOpen} aria-label={`${t.city}: Monterrey`} tabIndex={tab} onClick={e => { e.stopPropagation(); setCityOpen(o => !o); }}>
+              <span className="cl-city is-static">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
                 <span>MONTERREY</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-              </button>
-              <span className="cl-city-pop" role="menu" hidden={!cityOpen}>
-                <span className="cl-city-it is-on" role="menuitem" aria-current="true">Monterrey</span>
-                <span className="cl-city-it is-off" aria-disabled="true">{t.cityMore}</span>
               </span>
             </span>
             <button type="button" className="cl-menu-x" onClick={close} tabIndex={tab} aria-label={t.close}><span aria-hidden="true">✕</span></button>
@@ -140,7 +138,9 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
           <div className="cl-menu-body">
             <ol className="cl-menu-list">
               {items.map((it, i) => (
-                <li key={it.id} style={{ ['--i' as string]: i } as React.CSSProperties}>
+                <React.Fragment key={it.id}>
+                {it.group && <li className="cl-group" role="presentation">{it.group}</li>}
+                <li style={{ ['--i' as string]: i } as React.CSSProperties}>
                   <a className={`cl-mi${it.current ? ' is-current' : ''}`} href={it.href} onClick={pick(it)} tabIndex={tab} onMouseEnter={() => setActive(it.id)} onFocus={() => setActive(it.id)}
                     {...(it.external ? { rel: 'noopener' } : {})} {...(it.current ? { 'aria-current': 'page' as const, title: t.here } : {})}>
                     <span className="cl-mi-n">{it.current ? '●' : String(i + 1).padStart(2, '0')}</span>
@@ -149,6 +149,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
                     <span className="cl-mi-go" aria-hidden="true">{it.external ? '↗' : '→'}</span>
                   </a>
                 </li>
+                </React.Fragment>
               ))}
             </ol>
             <div className={`cl-menu-side${activeHasCard ? '' : ' is-none'}`} aria-hidden="true">
@@ -163,7 +164,7 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
           <div className="cl-menu-foot">
             <div className="cl-foot-main">
               <a href={foot.sellHref} tabIndex={tab} onClick={pick({ onClick: foot.onSell })}>{t.sell} →</a>
-              <a href={foot.quoteHref} tabIndex={tab} onClick={pick({ onClick: foot.onQuote })}>{t.quote} →</a>
+              <a href="/ripple/mty" tabIndex={tab} onClick={pick({ href: '/ripple/mty' })}>{t.ripple} →</a>
             </div>
             <div className="cl-foot-sub">
               <a href="/nosotros" tabIndex={tab}>{t.about}</a>
