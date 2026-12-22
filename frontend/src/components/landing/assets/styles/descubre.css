@@ -1,44 +1,19 @@
-/* /descubre-monterrey — "Descubre MTY": cuatro tarjetas compactas (tienda, artistas, arte urbano, exposiciones) + franja de RIPPLE. Prefijo dm-. */
-.dm-intro{padding-block:clamp(20px,3vw,36px) 0}
-.dm-intro h1{margin:6px 0 10px;font:700 clamp(32px,5vw,56px)/.95 var(--display);letter-spacing:-.045em;text-transform:uppercase;text-wrap:balance}
-.dm-intro .cl-lede{max-width:64ch;font-size:clamp(15px,1.6vw,17px);line-height:1.45}
-.dm-hero{display:grid;gap:14px 40px;align-items:center}
-.dm-intro{overflow-x:clip}
-.dm-cred{display:block;margin-top:2px;color:var(--ink-2);font:400 11px/1.3 var(--mono);letter-spacing:.02em}
-.dm-zones{padding-block:clamp(12px,2vw,22px) 0}
-.dm-zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 0 8px}
-.dm-zh b{font:700 clamp(15px,1.6vw,18px)/1 var(--display);letter-spacing:-.02em;text-transform:uppercase}
-.dm-zh span{color:var(--ink-2);font:400 12px/1.3 var(--mono)}
-.dm-zgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.2vw,14px);margin:0;padding:0;list-style:none}
-.dm-zgrid li{min-width:0;animation:dm-fade .5s ease both;animation-delay:calc(var(--i,0)*80ms)}
-.dm-zt{position:relative;display:block;border:2px solid var(--line);background:var(--c);color:#F5F1F1;text-decoration:none;overflow:hidden;transition:transform .18s ease}
-.dm-zt:hover{transform:translateY(-3px)}
-.dm-zt:focus-visible,.dm-card:focus-visible,.dm-rbadge:focus-visible,.dm-go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* /descubre-monterrey — "Descubre MTY": la ciudad en fotos, cartelera, tu día por zona, personas/murales/obra y RIPPLE. Prefijo dm-. */
 /* Caja de proporción fija: el rotador y las fotos van en posición absoluta, así ninguna foto (de cualquier proporción) mueve el diseño al cargar ni al rotar */
 .dm-img{position:relative}
 .dm-img .cy,.dm-zt .cy{position:absolute;inset:0;width:auto;height:auto;--cy-bg:#232322}
 .dm-img .cy-base,.dm-img .cy-top,.dm-zt .cy-base,.dm-zt .cy-top{position:absolute;inset:0;width:auto;height:auto}
 .dm-img img,.dm-zpic img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.dm-credits{padding-block:clamp(10px,1.6vw,18px) clamp(20px,3vw,32px)}
-.dm-credits p{margin:0 0 2px;color:var(--ink-2);font:400 11px/1.45 var(--mono);letter-spacing:.02em}
-.dm-credits b{color:var(--ink);text-transform:uppercase;letter-spacing:.1em}
-.dm-zt{aspect-ratio:1/1.1}
-.dm-zpic{display:block;position:absolute;inset:0;background:var(--c)}
-.dm-zchip{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;background:var(--c);color:#232322;border:2px solid #232322;font:700 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em}
-.dm-zchip i{font-style:normal;font-size:14px;line-height:1}
 @keyframes dm-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes dm-fade{from{opacity:0}to{opacity:1}}
-.dm-pillars{padding-block:clamp(14px,2vw,22px)}
-.dm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,1.6vw,16px)}
-.dm-card{display:flex;flex-direction:row;min-height:140px;border:2px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .18s ease}
+.dm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,16px)}
+.dm-card{display:flex;flex-direction:column;min-height:140px;border:2px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .18s ease}
 .dm-card:hover{transform:translateY(-3px)}
-.dm-img{display:block;flex:0 0 36%;overflow:hidden;border-right:2px solid var(--line);background:var(--c)}
+.dm-img{display:block;flex:0 0 auto;aspect-ratio:4/3;overflow:hidden;border-bottom:2px solid var(--line);background:var(--c)}
 .dm-body{display:flex;flex-direction:column;gap:5px;padding:clamp(12px,1.6vw,18px);flex:1;min-width:0}
 .dm-k{align-self:flex-start;padding:2px 8px;background:var(--c,var(--yellow));color:#232322;font:700 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.14em}
 .dm-card h2{margin:2px 0 0;font:700 clamp(18px,2vw,23px)/1 var(--display);letter-spacing:-.03em;text-transform:uppercase;text-wrap:balance}
 .dm-d{color:var(--ink-2);font-size:14px;line-height:1.38}
-.dm-go{margin-top:auto;padding-top:4px;font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}
-.dm-go i{font-style:normal;display:inline-block;transition:transform .18s ease}
 .dm-card:hover .dm-go i,.dm-ripple .dm-go:hover i{transform:translateX(5px)}
 .dm-ripple{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:clamp(10px,1.6vw,16px);padding:10px clamp(12px,1.6vw,18px);border:2px solid var(--line);background:#ABCFDD;color:#232322;overflow:hidden}
 .dm-rbadge{display:block;flex:0 0 auto;line-height:0;-webkit-tap-highlight-color:transparent}
@@ -53,19 +28,137 @@
 .dm-more h2{margin:0;font:700 clamp(18px,2.2vw,24px)/1 var(--display);letter-spacing:-.03em;text-transform:uppercase}
 .dm-more .mp-lead{margin:0;flex:1 1 280px;max-width:none;font-size:14px}
 .dm-more .cl-actions{margin:0}
-@media (min-width:880px){
-  .dm-hero{grid-template-columns:minmax(0,1fr) auto}
-  .dm-cred{max-width:470px}
+.dm-fold{padding-block:0 clamp(24px,3vw,40px)}
+.dm-fold details{border-top:2px solid var(--line)}
+.dm-fold summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:700 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.dm-fold summary::before{content:"+";margin-right:8px}
+.dm-fold details[open] summary::before{content:"−"}
+.dm-fold .dm-ripple{margin:0 0 12px}
+.dm-ripple .dm-go{display:inline-flex;align-items:center;min-height:44px}
+
+/* Ritmo: un mismo aire entre secciones y una sola esquina redonda para todas las tarjetas */
+.dm{--dm-aire:clamp(48px,6vw,80px);--dm-r:18px}
+.dm-card,.dm-ripple{border-radius:var(--dm-r)}
+.dm-go{font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.dm-go i,.dm-cta i{font-style:normal;display:inline-block;transition:transform .18s ease}
+
+/* Primera pantalla: título, la ciudad en fotos y las tres intenciones */
+.dm-intro{padding-block:clamp(12px,2.4vw,32px) 0;overflow-x:clip;scroll-margin-top:12px}
+.dm-hero{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "city" "intents" "lede";gap:12px}
+.dm-head{grid-area:head}
+.dm-intro h1{margin:6px 0 0;font:700 clamp(32px,4.6vw,56px)/.95 var(--display);letter-spacing:-.045em;text-transform:uppercase;text-wrap:balance}
+.dm-l-corto{display:none}
+.dm-intro .cl-lede{grid-area:lede;max-width:56ch;font-size:clamp(15px,1.6vw,17px);line-height:1.45}
+.dm-city{grid-area:city;min-width:0}
+.dm-zgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,clamp(84px,12vw,140px));grid-template-areas:"poniente norte oriente" "poniente centro oriente" "poniente sur oriente";gap:clamp(6px,.9vw,10px);margin:0;padding:0;list-style:none}
+.dm-zgrid li{min-width:0;animation:dm-asoma .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:calc(var(--i,0)*70ms)}
+.dm-zt{position:relative;display:block;height:100%;border:2px solid var(--line);border-radius:var(--dm-r);background:var(--c);color:#F5F1F1;text-decoration:none;overflow:hidden;isolation:isolate;transition:transform .18s ease,box-shadow .18s ease}
+.dm-zpic{display:block;position:absolute;inset:0;background:var(--c)}
+.dm-zpic img{animation:dm-deriva 14s ease-in-out infinite alternate}
+.dm-zchip{position:absolute;left:6px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border:2px solid #232322;border-radius:999px;background:var(--c);color:#232322;font:700 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.dm-zchip i{font-style:normal;font-size:13px;line-height:1}
+.dm .dm-zh{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 12px;margin-top:16px}
+.dm-zh b{font:700 13px/1.2 var(--display);text-transform:uppercase}
+.dm-zh span{color:var(--ink-2);font:400 11px/1.3 var(--mono)}
+
+/* Intenciones: cada una con su calcomanía que brinca por turnos */
+.dm-intents{grid-area:intents;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-self:start}
+.dm-intents a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:88px;padding:10px 6px;border:2px solid var(--line);border-radius:var(--dm-r);background:var(--soft);color:var(--ink);font:700 11px/1.25 var(--mono);text-align:center;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.dm-intents a:first-child{background:#F7D649;color:#232322;border-color:#232322}
+.dm-stk{display:grid;place-items:center;width:40px;height:40px;border:2px solid #232322;border-radius:50%;background:#fff;font-size:21px;line-height:1;rotate:-8deg;animation:dm-brinco 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*.35s)}
+.dm-intents a:nth-child(2) .dm-stk{background:#ABCFDD;rotate:7deg}
+.dm-intents a:nth-child(3) .dm-stk{background:#EA663D;rotate:-5deg}
+
+/* Secciones */
+.dm-sec,.dm-pillars{padding-block:var(--dm-aire) 0;scroll-margin-top:12px}
+.dm-shead{margin-bottom:16px}
+.dm-shead h2{margin:0;font:700 clamp(24px,2.8vw,32px)/1 var(--display);letter-spacing:-.03em;text-transform:uppercase}
+.dm .dm-hint{margin-bottom:14px;max-width:60ch;color:var(--ink-2);font-size:14px;line-height:1.4}
+
+/* Botón de "ver…": mismo gesto que los botones vivos del sitio (se ladea y proyecta sombra dura) */
+.dm-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:18px;padding:0 20px;border:2px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.dm-cta>span{font-size:18px;line-height:1}
+.dm-sec>.cl-in>.dm-cta{display:flex;width:fit-content;max-width:100%;margin-inline:auto}
+
+/* Hoy y este fin */
+.dm-evs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0;padding:0;list-style:none}
+.dm-evs li{min-width:0;opacity:0}
+.dm-evs li.dm-in{opacity:1;animation:dm-rise .55s cubic-bezier(.2,.8,.3,1.2) backwards;animation-delay:calc(var(--i,0)*110ms)}
+.dm-ev{display:flex;height:100%;min-height:148px;border:2px solid var(--line);border-radius:var(--dm-r);background:var(--soft);color:var(--ink);text-decoration:none;overflow:hidden;isolation:isolate;transition:transform .18s ease,box-shadow .18s ease}
+.dm-evimg{position:relative;flex:0 0 112px;overflow:hidden;background:var(--c);border-right:2px solid var(--line)}
+.dm-evimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:dm-deriva 12s ease-in-out infinite alternate}
+.dm-evs li:nth-child(even) .dm-evimg img{animation-direction:alternate-reverse}
+.dm-evt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:12px;font-size:13px;line-height:1.3}
+.dm-cat{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 7px;border:2px solid #232322;border-radius:999px;background:var(--c);color:#232322;font:700 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.dm-cat-d{color:#F5F1F1}
+.dm-cat i{font-style:normal;font-size:13px;line-height:1}
+.dm-in .dm-cat{animation:dm-pop .4s ease .35s backwards}
+.dm-evt>b{font:700 16px/1.15 var(--display);letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.dm-tipo{font-weight:700;font-size:12px}
+.dm-lug{color:var(--ink-2)}
+.dm-evk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto;padding-top:2px;font:700 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.dm-evk b{padding:1px 8px;border-radius:999px;background:#C7F74E;color:#232322}
+
+/* Tengo un día: las zonas en una sola fila, sin que quede una colgando */
+.dm-zpick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;max-width:640px;margin-bottom:12px}
+.dm-zpick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;min-width:0;padding:6px 2px;border:2px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font:700 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.02em;cursor:pointer;transition:transform .18s ease}
+.dm-zpick button i{font-style:normal;font-size:20px;line-height:1}
+.dm-zpick button[aria-pressed=true]{background:var(--c);color:#232322;border-color:#232322;box-shadow:3px 3px 0 var(--line)}
+.dm-zpick button[aria-pressed=true] i{animation:dm-pop .35s ease}
+.dm-plan{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0;padding:0;list-style:none;counter-reset:dm}
+.dm-plan li{counter-increment:dm;min-width:0}
+.dm-plan a{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 16px;border:2px solid var(--line);border-radius:var(--dm-r);color:var(--ink);text-decoration:none;font-size:13px;line-height:1.35;transition:transform .18s ease,box-shadow .18s ease}
+.dm-plan b{font:700 16px/1.15 var(--display)}
+.dm-plan b::before{content:counter(dm) " · "}
+.dm-plan span{color:var(--ink-2)}
+.dm-card .dm-cta{align-self:flex-start;margin-top:auto;min-height:44px;padding:0 14px;background:var(--paper)}
+.dm-more{margin-top:var(--dm-aire)}
+.dm-fold{margin-top:clamp(12px,2vw,20px)}
+
+/* Interacción */
+.dm-zt:hover,.dm-intents a:hover,.dm-ev:hover,.dm-plan a:hover,.dm-cta:hover,.dm-card:hover .dm-cta{transform:translate(-2px,-3px) rotate(-.6deg);box-shadow:5px 6px 0 var(--line)}
+.dm-zt:active,.dm-intents a:active,.dm-ev:active,.dm-plan a:active,.dm-cta:active,.dm-zpick button:active{transform:scale(.97);box-shadow:none}
+.dm-intents a:hover .dm-stk{animation:dm-wiggle .45s ease-in-out infinite}
+.dm-ev:hover .dm-cat i,.dm-cta:hover>span,.dm-card:hover .dm-cta>span{display:inline-block;animation:dm-wiggle .45s ease-in-out infinite}
+.dm-cta:hover i,.dm-card:hover .dm-cta i{transform:translateX(5px)}
+.dm-zt:focus-visible,.dm-card:focus-visible,.dm-rbadge:focus-visible,.dm-go:focus-visible,.dm-cta:focus-visible,.dm-ev:focus-visible,.dm-plan a:focus-visible,.dm-intents a:focus-visible,.dm-zpick button:focus-visible,.dm-fold summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* mosaico de la cabecera: solo se desliza, nunca empieza invisible (las fotos de la ciudad se ven desde el primer cuadro) */
+@keyframes dm-asoma{from{transform:translateY(6px) rotate(-.6deg)}to{transform:none}}
+@keyframes dm-rise{from{opacity:0;transform:translateY(22px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@keyframes dm-deriva{from{scale:1}to{scale:1.1}}
+@keyframes dm-brinco{0%,70%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 0}92%{translate:0 -3px}}
+@keyframes dm-wiggle{0%,100%{transform:none}30%{transform:rotate(-12deg)}70%{transform:rotate(12deg)}}
+
+@media (min-width:900px){
+  .dm-hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"head city" "lede city" "intents city";grid-template-rows:auto auto 1fr;gap:18px 40px;align-content:center}
+  .dm-head{align-self:end;padding-top:24px}
 }
+@media (min-width:721px){#dia>.cl-in>.dm-cta{margin-inline:0}}
+@media (max-width:900px){.dm-evs{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:720px){
-  .dm-zgrid{grid-template-columns:repeat(6,1fr)}   /* 3 arriba + 2 abajo, siempre dentro de los márgenes */
-  .dm-zgrid li{grid-column:span 2}
-  .dm-zgrid li:nth-child(n+4){grid-column:span 3}
   .dm-d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-  .dm-zchip{left:5px;top:5px;padding:2px 6px 2px 4px;font-size:10px;letter-spacing:.06em}
-  .dm-zt{aspect-ratio:1/1.05}
   .dm-grid{grid-template-columns:1fr}
-  .dm-card{min-height:120px}
-  .dm-img{flex-basis:32%}
+  .dm-card{flex-direction:row;min-height:120px}
+  .dm-img{flex:0 0 32%;aspect-ratio:auto;border-bottom:0;border-right:2px solid var(--line)}
 }
-@media (prefers-reduced-motion:reduce){.dm-card,.dm-go i,.dm-zt,.dm-face,.dm-tip{transition:none}.dm-card:hover,.dm-zt:hover,.dm-face:hover{transform:none!important}.dm-faces li,.dm-zgrid li{animation:none}}
+@media (max-width:620px){.dm-evs,.dm-plan{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .dm *{animation:none!important;transition:none!important}
+  .dm-evs li{opacity:1}
+  .dm a:hover,.dm button:active,.dm-card:hover .dm-cta{transform:none}
+}
+/* revisión del jefe de la cuadrilla: en celular la cartelera sube y las tarjetas no cortan texto ni botón */
+@media (max-width:620px){
+  .dm-intro .cl-lede{font:400 13px/1.45 var(--display);max-width:none;color:var(--ink-2)}
+  .dm-l-largo{display:none}
+  .dm-intro .dm-l-corto{display:inline}
+  .dm-card .dm-d{-webkit-line-clamp:2}
+  .dm-card .dm-img{flex-basis:28%}
+  .dm-card .dm-cta{padding:0 10px;gap:6px;font-size:11px;letter-spacing:.02em;white-space:nowrap}
+}
+@media (max-width:620px){.dm .cl-fab{right:8px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0}.dm .cl-fab b{display:none}.dm-card .dm-body{padding-right:12px}}
+/* cambio de recuadro de las zonas: cada foto viaja y se ajusta a su nuevo tamaño sin deformarse; el resto de la página no parpadea */
+::view-transition-group(*){animation-duration:.8s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}
+::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:cover;overflow:clip}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition{pointer-events:none}

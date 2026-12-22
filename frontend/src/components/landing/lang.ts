@@ -29,7 +29,8 @@ export function useLang(): [Lang, (l: Lang) => void] {
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
   const lang = langOf(pathname);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  /* se guarda en cada visita (no solo al tocar el botón): así /mty, /artistas y RIPPLE abren en el mismo idioma que la página de donde vienes */
+  useEffect(() => { document.documentElement.lang = lang; try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* sin almacenamiento */ } }, [lang]);
   const choose = useCallback((l: Lang) => {
     if (l === lang) return;
     try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* sin almacenamiento */ }

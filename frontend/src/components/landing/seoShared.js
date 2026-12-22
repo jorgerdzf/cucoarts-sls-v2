@@ -104,14 +104,14 @@ const PAGES = {
     paths: { es: '/descubre-monterrey', en: '/en/discover-monterrey' },
     image: '/og-cucoarts.png',
     es: {
-      title: 'Arte en Monterrey: tienda, artistas, murales y expos · CUCO ARTS',
-      description: 'Descubre el arte de Monterrey: compra arte original en venta, conoce a los artistas, recorre los murales de la ciudad y visita las exposiciones.',
+      title: 'Qué ver de arte en Monterrey: expos, murales y artistas',
+      description: 'Ve qué hay esta semana, busca murales, conoce artistas locales y llévate obra original. Tu punto de partida para el arte de Monterrey.',
       ogDescription: 'Tienda de arte, artistas, murales y exposiciones de Monterrey en un solo lugar.',
       imageAlt: 'CUCO ARTS: descubre el arte de Monterrey',
     },
     en: {
-      title: 'Art in Monterrey: store, artists, murals and exhibitions · CUCO ARTS',
-      description: 'Discover the art of Monterrey: buy original art for sale, meet the artists, explore the city’s murals, and visit the exhibitions.',
+      title: 'Monterrey art guide: exhibitions, murals and artists',
+      description: 'See what’s on this week, find murals, meet local artists and take original work home. Your starting point for art in Monterrey.',
       ogDescription: 'Art store, artists, murals, and exhibitions from Monterrey in one place.',
       imageAlt: 'CUCO ARTS: discover the art of Monterrey',
     },

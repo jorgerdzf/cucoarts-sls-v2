@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { COPY } from './copy';
 import { Icon, STORE, useTheme } from './Landing';
 import { useLang, lp } from './lang';
@@ -18,34 +19,40 @@ import './assets/styles/descubre.css';
 const TXT = {
   es: {
     label: 'Descubre MTY',
-    title: 'Descubre el arte de Monterrey',
-    lede: 'CUCO ARTS es una galería de arte en línea de Monterrey. Aquí el arte se descubre de cuatro maneras: llévate obra original, conoce a quien la crea, recorre los murales de la ciudad y visita las exposiciones.',
-    pillarsLabel: 'Cuatro formas de descubrir',
+    title: 'Monterrey también se conoce por su arte',
+    lede: '¿Por dónde empiezas? Ve qué hay esta semana, arma tu día por zona, sal a buscar murales o conoce a quien pinta, graba y esculpe aquí.',
+    ledeCorta: 'Ve qué hay de arte en Monterrey esta semana, busca murales y conoce a artistas locales.',
+    intents: ['Qué hay hoy', 'Tengo un día', 'Quiero obra'],
+    today: { title: 'Hoy y este fin', all: 'Ver toda la agenda', free: 'Gratis', opens: 'Abre', last: 'Termina', until: 'Hasta', on: 'En curso', empty: 'La agenda completa está en /mty.' },
+    day: { title: 'Tengo un día', hint: 'Elige una zona. Estos lugares tienen exposición vigente; confirma el horario en cada ficha.', map: 'Ver la zona en el mapa' },
+    pillarsLabel: 'Personas, murales y obra',
     zonesLabel: 'Cinco zonas, una ciudad', zonesHint: 'Toca una zona: ver mapa', zonesGo: 'Ver zona en el mapa',
     artistsCredit: 'CUCO ARTS · Smuter: su Instagram',
     credits: { title: 'Créditos', zones: 'Fotografía de zonas', portraits: 'Retratos de artistas', works: 'Obra', murals: 'Murales', expo: 'Exposición', agenda: 'Exposiciones', origin: 'Origen' },
     items: [
-      { k: 'Tienda de arte', t: 'Arte original en venta', d: 'Obra original de artistas de Monterrey —pintura, grabado, ilustración y escultura— con envíos a todo México y al mundo.', c: 'Ir a la tienda', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Dragón naranja sobre una montaña nevada, obra de Ana Ahedo', col: '#F7D649' },
       { k: 'Artistas', t: 'Conoce a quien lo crea', d: 'Perfiles con su historia, su técnica, su taller y dónde ver su obra. Detrás de cada pieza hay una persona.', c: 'Ver los perfiles', href: '/artistas', img: '/landing-pool/chema-09.jpg', alt: 'Obra de Chema Chapa, artista de Monterrey', col: '#EA663D' },
       { k: 'Arte urbano', t: 'Los murales de la ciudad', d: 'Recorre los murales de San Nicolás zona por zona: quién los pintó, con qué estilo y dónde encontrar su obra.', c: 'Recorrer murales', href: '/mty/arte-urbano', img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', alt: 'Mural de Greometría en San Nicolás de los Garza', col: '#067DFF' },
-      { k: 'Exposiciones', t: 'Qué pasa hoy en el arte', d: 'La agenda de artes visuales de Monterrey: exposiciones, inauguraciones y eventos, por zona cultural.', c: 'Ver la agenda', href: '/mty', img: '/mty/img/husky-expo.jpg', alt: 'Exposición de arte local en HUSKY Coffee Shop, Santiago, Nuevo León', col: '#C7F74E' },
+      { k: 'Tienda de arte', t: 'Arte original en venta', d: 'Obra original de artistas de Monterrey —pintura, grabado, ilustración y escultura— con envíos a todo México y al mundo.', c: 'Ir a la tienda', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Dragón naranja sobre una montaña nevada, obra de Ana Ahedo', col: '#F7D649' },
     ],
     ripple: { k: 'RIPPLE', t: 'Visita, descubre y suma puntos', d: 'El juego del arte local: cada exposición que visitas suma puntos para ti y para Monterrey.', c: 'Jugar RIPPLE', href: '/ripple/mty' },
     more: { t: '¿Quieres algo hecho para ti?', d: 'También conectamos tu idea con artistas locales para un mural o una obra a tu medida.', c1: 'Crear un mural', c2: 'Arte por encargo' },
   },
   en: {
     label: 'Discover MTY',
-    title: 'Discover the art of Monterrey',
-    lede: 'CUCO ARTS is an online art gallery from Monterrey. Here art is discovered in four ways: take original work home, meet the people who make it, explore the city’s murals, and visit the exhibitions.',
-    pillarsLabel: 'Four ways to discover',
+    title: 'Get to know Monterrey through its art',
+    lede: 'Where do you start? See what’s on this week, plan your day by area, go looking for murals, or meet the people who paint, print and sculpt here.',
+    ledeCorta: 'See what’s on in Monterrey art this week, find murals and meet local artists.',
+    intents: ['What’s on', 'I have one day', 'I want art'],
+    today: { title: 'Today and this weekend', all: 'See the full agenda', free: 'Free', opens: 'Opens', last: 'Ends', until: 'Until', on: 'On now', empty: 'The full agenda is at /mty.' },
+    day: { title: 'I have one day', hint: 'Pick an area. These places have an exhibition on; check opening hours on each page.', map: 'See the area on the map' },
+    pillarsLabel: 'People, murals and artwork',
     zonesLabel: 'Five zones, one city', zonesHint: 'Tap a zone: see map', zonesGo: 'See zone on the map',
     artistsCredit: 'CUCO ARTS · Smuter: his Instagram',
     credits: { title: 'Credits', zones: 'Zone photography', portraits: 'Artist portraits', works: 'Artwork', murals: 'Murals', expo: 'Exhibition', agenda: 'Exhibitions', origin: 'Source' },
     items: [
-      { k: 'Art store', t: 'Original art for sale', d: 'Original work by Monterrey artists —painting, printmaking, illustration, and sculpture— shipped across Mexico and worldwide.', c: 'Go to the store', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Orange dragon on a snowy mountain, artwork by Ana Ahedo', col: '#F7D649' },
       { k: 'Artists', t: 'Meet the people who make it', d: 'Profiles with their story, their technique, their studio, and where to see their work. Behind every piece there is a person.', c: 'See the profiles', href: '/artistas', img: '/landing-pool/chema-09.jpg', alt: 'Artwork by Chema Chapa, a Monterrey artist', col: '#EA663D' },
       { k: 'Street art', t: 'The city’s murals', d: 'Explore the murals of San Nicolás zone by zone: who painted them, in what style, and where to find their work.', c: 'Explore murals', href: '/mty/arte-urbano', img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', alt: 'Mural by Greometría in San Nicolás de los Garza', col: '#067DFF' },
-      { k: 'Exhibitions', t: 'What is happening in art today', d: 'Monterrey’s visual arts agenda: exhibitions, openings, and events, by cultural zone.', c: 'See the agenda', href: '/mty', img: '/mty/img/husky-expo.jpg', alt: 'Local art exhibition at HUSKY Coffee Shop, Santiago, Nuevo León', col: '#C7F74E' },
+      { k: 'Art store', t: 'Original art for sale', d: 'Original work by Monterrey artists —painting, printmaking, illustration, and sculpture— shipped across Mexico and worldwide.', c: 'Go to the store', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Orange dragon on a snowy mountain, artwork by Ana Ahedo', col: '#F7D649' },
     ],
     ripple: { k: 'RIPPLE', t: 'Visit, discover, and earn points', d: 'The local art game: every exhibition you visit earns points for you and for Monterrey.', c: 'Play RIPPLE', href: '/ripple/mty' },
     more: { t: 'Want something made for you?', d: 'We also connect your idea with local artists for a mural or a custom artwork.', c1: 'Create a mural', c2: 'Custom art' },
@@ -90,18 +97,7 @@ const MURALES: Shot[] = [
   mural('belinda-salazar-vaquero-sn-b1-3', 'Belinda Salazar', 'Mural de Belinda Salazar en San Nicolás de los Garza', 'Mural by Belinda Salazar in San Nicolás de los Garza'),
   mural('ezkor-snap-angeles-sn-b1-3', 'Ezkor', 'Mural de Ezkor en un puente de San Nicolás de los Garza', 'Mural by Ezkor on a bridge in San Nicolás de los Garza'),
 ];
-/* Exposiciones: la expo en HUSKY (CUCO ARTS) y cuatro de la agenda /mty (zonas Sur, Poniente, Centro y Norte). Títulos tal como están en la agenda; fuente: "Origen: CUCO ARTS". */
-const HUSKY_WHO = 'CUCO ARTS · HUSKY Coffee Shop';
-const HUSKY_SHOTS: Shot[] = ['/mty/img/husky-expo.jpg', '/husky/husky-1.jpg', '/husky/husky-2.jpg', '/husky/husky-3.jpg'].map(src => ({ src, who: HUSKY_WHO, es: 'Exposición de arte local en HUSKY Coffee Shop, Santiago, Nuevo León', en: 'Local art exhibition at HUSKY Coffee Shop, Santiago, Nuevo León' }));
-const AGENDA_WHO = 'CUCO ARTS';
-const ev = (f: string, es: string, en: string, pos?: string): Shot => ({ src: `/mty/img/${f}.jpg`, who: AGENDA_WHO, es: `Exposición «${es}»`, en: `Exhibition “${en}”`, pos });
-const AGENDA_SHOTS: Shot[] = [
-  ev('ev-capas', 'Capas · exposición de procesos pictóricos', 'Capas · exhibition of painting processes'),
-  ev('ecos-de-un-camino', 'Ecos de un camino', 'Echoes of a path'),
-  ev('ev-escultores-en-nuevo-leon', 'Escultores en Nuevo León, 1945–1995', 'Sculptors in Nuevo León, 1945–1995', 'center 30%'),
-  ev('ev-delirio-diario-2026', 'Delirio', 'Delirio', 'center 30%'),
-];
-const buildShots = (): Shot[][] => [tiendaShots(), artistasShots(), shuffle(MURALES), shuffle([...HUSKY_SHOTS, ...AGENDA_SHOTS])];
+const buildShots = (): Shot[][] => [artistasShots(), shuffle(MURALES), tiendaShots()];
 /* /mty, /artistas y /ripple son páginas bilingües sin versión /en (da 404): se enlazan sin prefijo y toman el idioma de "cucoarts-lang". Arte urbano sí tiene /en. */
 const ruta = (lang: 'es' | 'en', path: string) => (/^\/(mty(?!\/arte-urbano)|artistas|ripple)(\/|$)/.test(path) ? path : lp(lang, path));
 const uniq = (a: string[]) => Array.from(new Set(a));
@@ -177,12 +173,99 @@ function RippleBadge({ href, label }: { href: string; label: string }) {
   );
 }
 
+/* Agenda corta que arma /mty (mty/hoy.json). Si no llega, las dos secciones no se muestran y queda el enlace a /mty. */
+type Ev = { id: string; t: string; te: string; l: string; lid: string; z: string; i: string; f: string | null; g: boolean; img: string | null; cat?: string; fmt?: string; fmte?: string };
+/* Categorías: mismo emoji, nombre corto y color que CATS en /mty (03_data.js). 'pendiente' no lleva etiqueta. */
+const CATS: Record<string, { e: string; s: string; s_en: string; c: string }> = {
+  pintura: { e: '🎨', s: 'Pintura', s_en: 'Painting', c: '#FF4B1F' },
+  escultura: { e: '🗿', s: 'Escultura', s_en: 'Sculpture', c: '#F7D649' },
+  ceramica: { e: '🏺', s: 'Cerámica', s_en: 'Ceramics', c: '#F4A98A' },
+  arquitectura: { e: '🏛️', s: 'Arquitectura', s_en: 'Architecture', c: '#5B5F49' },
+  foto: { e: '📷', s: 'Foto', s_en: 'Photo', c: '#ABCFDD' },
+  grafica: { e: '✒️', s: 'Gráfica', s_en: 'Graphics', c: '#B7A8FF' },
+  urbano: { e: '🏙️', s: 'Urbano', s_en: 'Street art', c: '#C7F74E' },
+  instalacion: { e: '🧩', s: 'Instalación', s_en: 'Installation', c: '#FFE7CF' },
+  digital: { e: '🖥️', s: 'Digital', s_en: 'Digital', c: '#CDE8D8' },
+  popular: { e: '🪅', s: 'Popular', s_en: 'Folk art', c: '#EA663D' },
+  letras: { e: '📚', s: 'Letras', s_en: 'Letters', c: '#D8C3F5' },
+  multi: { e: '🎭', s: 'Multi', s_en: 'Multi', c: '#C1C68F' },
+};
+
+/* Tarjeta de agenda: entra cuando llega a la vista (escalonada); sin IntersectionObserver se muestra de una vez. */
+function EvCard({ i, children }: { i: number; children: React.ReactNode }) {
+  const li = useRef<HTMLLIElement>(null);
+  const [ver, setVer] = useState(false);
+  useEffect(() => {
+    const el = li.current; if (!el) return;
+    if (!('IntersectionObserver' in window)) { setVer(true); return; }
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { setVer(true); io.disconnect(); } }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <li ref={li} className={ver ? 'dm-in' : undefined} style={{ ['--i' as string]: i % 3 }}>{children}</li>;
+}
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const mas = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function useAgenda() {
+  const [ev, setEv] = useState<Ev[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    fetch('/mty/hoy.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(d => { if (vivo) setEv(d.eventos || []); }).catch(() => { /* sin agenda */ });
+    return () => { vivo = false; };
+  }, []);
+  const d = new Date(), hoy = iso(d), domingo = iso(mas(d, (7 - d.getDay()) % 7)), semana = iso(mas(d, 7));
+  const vigentes = ev.filter(e => e.i <= hoy && (e.f ? e.f >= hoy : true));
+  const abren = ev.filter(e => e.i > hoy && e.i <= semana).sort((a, b) => a.i.localeCompare(b.i));
+  const terminan = vigentes.filter(e => e.f && e.f <= (domingo > semana ? domingo : semana)).sort((a, b) => a.f!.localeCompare(b.f!));
+  const resto = vigentes.filter(e => !terminan.includes(e)).sort((a, b) => b.i.localeCompare(a.i));
+  return { hoy, destacados: [...terminan, ...abren, ...resto].slice(0, 6), vigentes };
+}
+const corta = (s: string, lang: 'es' | 'en') => new Date(s + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'short' });
+
+/* Recuadros del mosaico (los nombres son las áreas del grid): dos altos a los lados y tres bajos al centro.
+   Las zonas cambian de recuadro al azar en cada visita y cada pocos segundos, para ver las fotos de cada lugar en distintos tamaños. */
+const RECUADROS = ['poniente', 'oriente', 'norte', 'centro', 'sur'];   // los dos primeros son los altos
+function reparto(prev?: string[]): string[] {
+  for (let n = 0; n < 40; n++) {
+    const r = shuffle(RECUADROS);
+    // cada cambio trae dos zonas nuevas a los recuadros altos
+    if (!prev || r.every((slot, i) => !(RECUADROS.indexOf(slot) < 2 && RECUADROS.indexOf(prev[i]) < 2))) return r;
+  }
+  return shuffle(RECUADROS);
+}
+function useMosaico() {
+  const [orden, setOrden] = useState<string[]>(() => reparto());
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // queda el reparto al azar de la visita, sin moverse
+    let visible = true;
+    const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0.4 });
+    if (ref.current) io.observe(ref.current);
+    const id = window.setInterval(() => {
+      const el = ref.current;
+      if (!el || !visible || document.hidden || el.matches(':hover, :focus-within')) return;   // no se mueve si alguien va a tocarlo
+      const cambia = () => setOrden(o => reparto(o));
+      const doc = document as unknown as { startViewTransition?: (f: () => void) => unknown };
+      if (doc.startViewTransition) doc.startViewTransition(() => flushSync(cambia)); else cambia();
+    }, 7000);
+    return () => { window.clearInterval(id); io.disconnect(); };
+  }, []);
+  return { orden, ref };
+}
+
 export default function Descubre() {
   const [lang, setLang] = useLang();
   const [theme, toggleTheme] = useTheme();
   const c = COPY[lang];
   const t = TXT[lang];
   const dark = theme === 'dark';
+  const agenda = useAgenda();
+  const mosaico = useMosaico();
+  const zonasDia = ZONAS.map((z, zi) => ({ ...z, zi, ev: agenda.vigentes.filter(e => e.z === z.k) })).filter(z => z.ev.length);
+  const [zonaSel, setZonaSel] = useState('');
+  const zona = zonasDia.find(z => z.k === zonaSel) || zonasDia[0];
+  const lugares = zona ? Array.from(new Map(zona.ev.slice().sort((a, b) => b.i.localeCompare(a.i)).map(e => [e.lid, e])).values()).slice(0, 4) : [];
+  const estado = (e: Ev) => (e.i > agenda.hoy ? `${t.today.opens} ${corta(e.i, lang)}` : e.f ? `${t.today.until} ${corta(e.f, lang)}` : t.today.on);
   const [shots] = useState<Shot[][]>(buildShots);   // se baraja una vez por visita, antes del primer render
 
   useEffect(() => {
@@ -190,7 +273,6 @@ export default function Descubre() {
     return () => document.documentElement.removeAttribute('data-page');
   }, []);
   useEffect(() => applySeo('descubre', lang), [lang]);
-  useEffect(() => { try { localStorage.setItem('cucoarts-lang', lang); } catch (e) { /* sin almacenamiento */ } }, [lang]);
 
   return (
     <div className="cl mp dm">
@@ -209,32 +291,84 @@ export default function Descubre() {
 
       <section className="cl-band dm-intro">
         <div className="cl-in dm-hero">
-          <div className="dm-intro-t">
+          <div className="dm-head">
             <span className="cl-label">{t.label}</span>
             <h1>{t.title}</h1>
-            <p className="cl-lede">{t.lede}</p>
           </div>
+          {/* La ciudad de entrada: cinco fotos colocadas como en el mapa (poniente · norte, centro, sur · oriente); cada una abre su zona. */}
+          <div className="dm-city">
+            <ul className="dm-zgrid" ref={mosaico.ref}>
+              {ZONAS.map((z, zi) => (
+                <li key={z.k} style={{ ['--c' as string]: z.col, ['--i' as string]: zi, gridArea: mosaico.orden[zi], viewTransitionName: 'dm-z-' + z.k } as React.CSSProperties}>
+                  <a className="dm-zt" href={ruta(lang, '/mty') + '#/zona/' + z.k}>
+                    <span className="dm-zchip"><i aria-hidden="true">{emojiOf(c.about.zones[zi])}</i>{nameOf(c.about.zones[zi])}</span>
+                    <Cycler<PoolItem> items={z.fotos} offset={zi * 1100} ms={5200} src={p => `/landing-pool/${p.id}.jpg`}
+                      render={p => (
+                        <span className="dm-zpic">
+                          <img src={`/landing-pool/${p.id}.jpg`} width={p.w} height={p.h} alt={lang === 'en' ? p.en : p.es} decoding="async" />
+                        </span>
+                      )} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="dm-zh"><b>{t.zonesLabel}</b><span>{t.zonesHint}</span></p>
+          </div>
+          <p className="cl-lede"><span className="dm-l-largo">{t.lede}</span><span className="dm-l-corto">{t.ledeCorta}</span></p>
+          <nav className="dm-intents" aria-label={t.label}>
+            {['#hoy', '#dia', STORE].map((h, i) => <a key={h} href={h} style={{ ['--i' as string]: i }}><span className="dm-stk" aria-hidden="true">{['🗓️', '🗺️', '🖼️'][i]}</span><span>{t.intents[i]}</span></a>)}
+          </nav>
         </div>
       </section>
 
-      <section className="cl-band dm-zones" aria-label={t.zonesLabel}>
+      <section id="hoy" className="cl-band dm-sec" aria-label={t.today.title}>
         <div className="cl-in">
-          <p className="dm-zh"><b>{t.zonesLabel}</b><span>{t.zonesHint}</span></p>
-          <ul className="dm-zgrid">
-            {ZONAS.map((z, zi) => (
-              <li key={z.k} style={{ ['--c' as string]: z.col, ['--i' as string]: zi }}>
-                <a className="dm-zt" href={ruta(lang, '/mty') + '#/zona/' + z.k}>
-                  <span className="dm-zchip"><i aria-hidden="true">{emojiOf(c.about.zones[zi])}</i>{nameOf(c.about.zones[zi])}</span>
-                  <Cycler<PoolItem> items={z.fotos} offset={zi * 1100} ms={6400} src={p => `/landing-pool/${p.id}.jpg`}
-                    render={p => (
-                      <span className="dm-zpic">
-                        <img src={`/landing-pool/${p.id}.jpg`} width={p.w} height={p.h} alt={lang === 'en' ? p.en : p.es} loading="lazy" decoding="async" />
+          <div className="dm-shead"><h2>{t.today.title}</h2></div>
+          {agenda.destacados.length > 0 && (
+            <ul className="dm-evs">
+              {agenda.destacados.map((e, n) => {
+                const cat = e.cat ? CATS[e.cat] : undefined;
+                const tipo = lang === 'en' ? e.fmte : e.fmt;
+                return (
+                  <EvCard key={e.id} i={n}>
+                    <a className="dm-ev" href={'/mty#/evento/' + e.id} style={{ ['--c' as string]: cat ? cat.c : '#F7D649' }}>
+                      <span className="dm-evimg">{e.img && <img src={e.img} alt="" loading="lazy" decoding="async" />}</span>
+                      <span className="dm-evt">
+                        {cat && <span className={'dm-cat' + (e.cat === 'arquitectura' ? ' dm-cat-d' : '')}><i aria-hidden="true">{cat.e}</i>{lang === 'en' ? cat.s_en : cat.s}</span>}
+                        <b>{lang === 'en' ? e.te : e.t}</b>
+                        {tipo && <span className="dm-tipo">{tipo}</span>}
+                        <span className="dm-lug">{e.l}</span>
+                        <span className="dm-evk">{estado(e)}{e.g && <b>{t.today.free}</b>}</span>
                       </span>
-                    )} />
-                </a>
-              </li>
-            ))}
-          </ul>
+                    </a>
+                  </EvCard>
+                );
+              })}
+            </ul>
+          )}
+          <a className="dm-cta" href="/mty"><span aria-hidden="true">🗓️</span>{t.today.all} <i aria-hidden="true">→</i></a>
+        </div>
+      </section>
+
+      <section id="dia" className="cl-band dm-sec" aria-label={t.day.title}>
+        <div className="cl-in">
+          <div className="dm-shead"><h2>{t.day.title}</h2></div>
+          {zona ? (
+            <>
+              <p className="dm-hint">{t.day.hint}</p>
+              <div className="dm-zpick">
+                {zonasDia.map(z => (
+                  <button key={z.k} type="button" aria-pressed={z.k === zona.k} style={{ ['--c' as string]: z.col }} onClick={() => setZonaSel(z.k)}><i aria-hidden="true">{emojiOf(c.about.zones[z.zi])}</i>{nameOf(c.about.zones[z.zi])}</button>
+                ))}
+              </div>
+              <ol className="dm-plan">
+                {lugares.map(e => (
+                  <li key={e.lid}><a href={'/mty#/evento/' + e.id}><b>{e.l}</b><span>{lang === 'en' ? e.te : e.t} · {estado(e)}</span></a></li>
+                ))}
+              </ol>
+              <a className="dm-cta" href={'/mty#/zona/' + zona.k}><span aria-hidden="true">📍</span>{t.day.map} <i aria-hidden="true">→</i></a>
+            </>
+          ) : <p className="dm-hint">{t.today.empty}</p>}
         </div>
       </section>
 
@@ -251,18 +385,10 @@ export default function Descubre() {
                   <span className="dm-k">{it.k}</span>
                   <h2>{it.t}</h2>
                   <span className="dm-d">{it.d}</span>
-                  <span className="dm-go">{it.c} <i aria-hidden="true">→</i></span>
+                  <span className="dm-cta"><span aria-hidden="true">{['👋', '🎨', '🛍️'][ix]}</span>{it.c} <i aria-hidden="true">→</i></span>
                 </span>
               </a>
             ))}
-          </div>
-          <div className="dm-ripple">
-            <RippleBadge href={ruta(lang, t.ripple.href)} label={t.ripple.c} />
-            <div className="dm-rtxt">
-              <b>{t.ripple.t}</b>
-              <span>{t.ripple.d}</span>
-              <a className="dm-go" href={ruta(lang, t.ripple.href)}>{t.ripple.c} <i aria-hidden="true">→</i></a>
-            </div>
           </div>
         </div>
       </section>
@@ -278,15 +404,27 @@ export default function Descubre() {
         </div>
       </section>
 
-      <section className="cl-band dm-credits" aria-label={t.credits.title}>
+      <section className="cl-band dm-fold">
         <div className="cl-in">
-          <p><b>{t.credits.title}</b></p>
+          <details>
+            <summary>RIPPLE · {t.ripple.t}</summary>
+          <div className="dm-ripple">
+            <RippleBadge href={ruta(lang, t.ripple.href)} label={t.ripple.c} />
+            <div className="dm-rtxt">
+              <b>{t.ripple.t}</b>
+              <span>{t.ripple.d}</span>
+              <a className="dm-go" href={ruta(lang, t.ripple.href)}>{t.ripple.c} <i aria-hidden="true">→</i></a>
+            </div>
+          </div>
+          </details>
+          <details className="dm-credits">
+            <summary>{t.credits.title}</summary>
           <p>{t.credits.zones}: {uniq(ZONAS.flatMap(z => z.fotos.map(p => p.who))).join(', ')}</p>
           <p>{t.credits.portraits}: {t.artistsCredit}</p>
           <p>{t.credits.works}: {nombres.join(', ')}</p>
           <p>{t.credits.murals}: {uniq(MURALES.map(s => s.who)).join(', ')}</p>
-          <p>{t.credits.expo}: {HUSKY_WHO}</p>
-          <p>{t.credits.agenda}: {t.credits.origin}: {AGENDA_WHO}</p>
+          <p>{t.credits.agenda}: {t.credits.origin}: CUCO ARTS</p>
+          </details>
         </div>
       </section>
     </div>
