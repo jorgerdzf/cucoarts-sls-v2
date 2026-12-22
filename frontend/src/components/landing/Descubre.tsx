@@ -22,7 +22,7 @@ const TXT = {
     lede: 'CUCO ARTS es una galería de arte en línea de Monterrey. Aquí el arte se descubre de cuatro maneras: llévate obra original, conoce a quien la crea, recorre los murales de la ciudad y visita las exposiciones.',
     pillarsLabel: 'Cuatro formas de descubrir',
     zonesLabel: 'Cinco zonas, una ciudad', zonesHint: 'Toca una zona: ver mapa', zonesGo: 'Ver zona en el mapa',
-    artistsLabel: 'Artistas de CUCO ARTS', artistsCredit: 'CUCO ARTS · Smuter: su Instagram', portrait: 'Retrato de',
+    artistsCredit: 'CUCO ARTS · Smuter: su Instagram',
     credits: { title: 'Créditos', zones: 'Fotografía de zonas', portraits: 'Retratos de artistas', works: 'Obra', murals: 'Murales', expo: 'Exposición', agenda: 'Exposiciones', origin: 'Origen' },
     items: [
       { k: 'Tienda de arte', t: 'Arte original en venta', d: 'Obra original de artistas de Monterrey —pintura, grabado, ilustración y escultura— con envíos a todo México y al mundo.', c: 'Ir a la tienda', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Dragón naranja sobre una montaña nevada, obra de Ana Ahedo', col: '#F7D649' },
@@ -39,7 +39,7 @@ const TXT = {
     lede: 'CUCO ARTS is an online art gallery from Monterrey. Here art is discovered in four ways: take original work home, meet the people who make it, explore the city’s murals, and visit the exhibitions.',
     pillarsLabel: 'Four ways to discover',
     zonesLabel: 'Five zones, one city', zonesHint: 'Tap a zone: see map', zonesGo: 'See zone on the map',
-    artistsLabel: 'CUCO ARTS artists', artistsCredit: 'CUCO ARTS · Smuter: his Instagram', portrait: 'Portrait of',
+    artistsCredit: 'CUCO ARTS · Smuter: his Instagram',
     credits: { title: 'Credits', zones: 'Zone photography', portraits: 'Artist portraits', works: 'Artwork', murals: 'Murals', expo: 'Exhibition', agenda: 'Exhibitions', origin: 'Source' },
     items: [
       { k: 'Art store', t: 'Original art for sale', d: 'Original work by Monterrey artists —painting, printmaking, illustration, and sculpture— shipped across Mexico and worldwide.', c: 'Go to the store', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Orange dragon on a snowy mountain, artwork by Ana Ahedo', col: '#F7D649' },
@@ -64,8 +64,6 @@ const ZONAS = [
   const i = l.findIndex(p => p.id === z.first);
   return { ...z, fotos: i > 0 ? [l[i], ...l.filter((_, j) => j !== i)] : l };
 });
-/* Retratos publicados en cada perfil (copias de 160 px en landing-pool/retratos). Smuter: crédito propio (ver artistsCredit). */
-const RETRATOS = Object.entries(PERFIL_POR_NOMBRE).map(([name, slug]) => ({ name, slug }));
 /* Imágenes que rotan en las cuatro tarjetas (se barajan en cada visita, ya en el navegador: el HTML prerenderizado solo lleva el <head>).
    Los artistas se reparten en dos grupos por orden alfabético: uno para "Tienda" (solo obra) y otro para "Artistas" (retrato, obra, retrato, obra… del MISMO artista),
    así ninguna obra se repite entre tarjetas. Murales: fotos de /mty/arte-urbano. Expo: fotos de HUSKY + exposiciones de la agenda /mty. El crédito de todo va en la sección final. */
@@ -104,6 +102,8 @@ const AGENDA_SHOTS: Shot[] = [
   ev('ev-delirio-diario-2026', 'Delirio', 'Delirio', 'center 30%'),
 ];
 const buildShots = (): Shot[][] => [tiendaShots(), artistasShots(), shuffle(MURALES), shuffle([...HUSKY_SHOTS, ...AGENDA_SHOTS])];
+/* /mty, /artistas y /ripple son páginas bilingües sin versión /en (da 404): se enlazan sin prefijo y toman el idioma de "cucoarts-lang". Arte urbano sí tiene /en. */
+const ruta = (lang: 'es' | 'en', path: string) => (/^\/(mty(?!\/arte-urbano)|artistas|ripple)(\/|$)/.test(path) ? path : lp(lang, path));
 const uniq = (a: string[]) => Array.from(new Set(a));
 const emojiOf = (z: string) => z.split(' ')[0];
 const nameOf = (z: string) => z.split(' ').slice(1).join(' ');
@@ -184,13 +184,13 @@ export default function Descubre() {
   const t = TXT[lang];
   const dark = theme === 'dark';
   const [shots] = useState<Shot[][]>(buildShots);   // se baraja una vez por visita, antes del primer render
-  const [who, setWho] = useState('');   // nombre del artista bajo el cursor o el foco (cinta fija bajo los retratos: nada se corta)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-page', 'landing');
     return () => document.documentElement.removeAttribute('data-page');
   }, []);
   useEffect(() => applySeo('descubre', lang), [lang]);
+  useEffect(() => { try { localStorage.setItem('cucoarts-lang', lang); } catch (e) { /* sin almacenamiento */ } }, [lang]);
 
   return (
     <div className="cl mp dm">
@@ -214,19 +214,6 @@ export default function Descubre() {
             <h1>{t.title}</h1>
             <p className="cl-lede">{t.lede}</p>
           </div>
-          <div className="dm-who">
-            <ul className="dm-faces" aria-label={t.artistsLabel}>
-              {RETRATOS.map((r, i) => (
-                <li key={r.slug} style={{ ['--i' as string]: i }}>
-                  <a href={`/artistas/${r.slug}?ref=descubre`} className="dm-face" aria-label={r.name}
-                    onMouseEnter={() => setWho(r.name)} onFocus={() => setWho(r.name)} onMouseLeave={() => setWho('')} onBlur={() => setWho('')}>
-                    <img src={`/landing-pool/retratos/${r.slug}.jpg`} width={160} height={160} alt={`${t.portrait} ${r.name}`} loading={i < 8 ? 'eager' : 'lazy'} decoding="async" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <span className="dm-name" aria-hidden="true">{who && <b>{who}</b>}</span>
-          </div>
         </div>
       </section>
 
@@ -236,7 +223,7 @@ export default function Descubre() {
           <ul className="dm-zgrid">
             {ZONAS.map((z, zi) => (
               <li key={z.k} style={{ ['--c' as string]: z.col, ['--i' as string]: zi }}>
-                <a className="dm-zt" href={lp(lang, '/mty') + '#/zona/' + z.k}>
+                <a className="dm-zt" href={ruta(lang, '/mty') + '#/zona/' + z.k}>
                   <span className="dm-zchip"><i aria-hidden="true">{emojiOf(c.about.zones[zi])}</i>{nameOf(c.about.zones[zi])}</span>
                   <Cycler<PoolItem> items={z.fotos} offset={zi * 1100} ms={6400} src={p => `/landing-pool/${p.id}.jpg`}
                     render={p => (
@@ -255,7 +242,7 @@ export default function Descubre() {
         <div className="cl-in">
           <div className="dm-grid">
             {t.items.map((it, ix) => (
-              <a key={it.k} className="dm-card" href={it.ext ? it.href : lp(lang, it.href)} style={{ ['--c' as string]: it.col }} {...(it.ext ? { rel: 'noopener' } : {})}>
+              <a key={it.k} className="dm-card" href={it.ext ? it.href : ruta(lang, it.href)} style={{ ['--c' as string]: it.col }} {...(it.ext ? { rel: 'noopener' } : {})}>
                 <span className="dm-img">
                   <Cycler<Shot> items={shots[ix]} offset={ix * 1300} ms={6200} src={s => s.src}
                     render={s => <img src={s.src} alt={lang === 'en' ? s.en : s.es} loading="lazy" decoding="async"{...(s.pos ? { style: { objectPosition: s.pos } } : {})} />} />
@@ -270,11 +257,11 @@ export default function Descubre() {
             ))}
           </div>
           <div className="dm-ripple">
-            <RippleBadge href={lp(lang, t.ripple.href)} label={t.ripple.c} />
+            <RippleBadge href={ruta(lang, t.ripple.href)} label={t.ripple.c} />
             <div className="dm-rtxt">
               <b>{t.ripple.t}</b>
               <span>{t.ripple.d}</span>
-              <a className="dm-go" href={lp(lang, t.ripple.href)}>{t.ripple.c} <i aria-hidden="true">→</i></a>
+              <a className="dm-go" href={ruta(lang, t.ripple.href)}>{t.ripple.c} <i aria-hidden="true">→</i></a>
             </div>
           </div>
         </div>
