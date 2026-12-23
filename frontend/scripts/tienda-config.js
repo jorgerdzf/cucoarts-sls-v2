@@ -17,7 +17,10 @@ function conectar(html, env) {
   const base = env.REACT_APP_API_ENDPOINT, llave = env.REACT_APP_TIENDA_API_KEY;
   if (!base || !llave) return null;
   const js = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-  return html.replace('<head>', () => `<head>\n<script>window.TIENDA_API=${js(`${base.replace(/\/+$/, '')}/tienda`)};window.TIENDA_KEY=${js(llave)}</script>`);
+  const out = html.replace('<head>', () => `<head>\n<script>window.TIENDA_API=${js(`${base.replace(/\/+$/, '')}/tienda`)};window.TIENDA_KEY=${js(llave)}</script>`);
+  /* con REACT_APP_TIENDA_CATALOGO=panel la tienda lee el catálogo que sube el panel; si aún no existe, el del sitio */
+  if (env.REACT_APP_TIENDA_CATALOGO !== 'panel') return out;
+  return out.replace('<script src="datos.js"></script>', () => `<script src="/fotos/catalogo/datos.js"></script>\n<script>window.CUCO||document.write('<script src="datos.js"><\\/script>')</script>`);
 }
 
 if (require.main === module) {

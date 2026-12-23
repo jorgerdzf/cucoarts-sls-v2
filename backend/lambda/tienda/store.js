@@ -66,6 +66,21 @@ class MemoryStore {
   }
 }
 
+/* Los datos reales viven en sus propias claves («real:…») de la misma tabla: pedidos, piezas, cuentas y topes de
+ * prueba no se ven en modo real ni al revés. El modo de prueba usa las claves de siempre (lo ya guardado sigue igual). */
+function conModo(store, modo) {
+  if (modo !== 'real') return store;
+  const P = 'real:';
+  const pon = (k) => ({ ...k, pk: P + k.pk });
+  const quita = (i) => (i && typeof i.pk === 'string' && i.pk.startsWith(P) ? { ...i, pk: i.pk.slice(P.length) } : i);
+  return {
+    get: async (pk, sk) => quita(await store.get(P + pk, sk)),
+    query: async (pk) => (await store.query(P + pk)).map(quita),
+    transact: (ops) => store.transact(ops.map((o) => (o.put ? { ...o, put: pon(o.put) } : o.update ? { ...o, update: pon(o.update) } : { ...o, del: pon(o.del) }))),
+    sumar: (pk, sk, expira) => store.sumar(P + pk, sk, expira),
+  };
+}
+
 /* ---------- DynamoDB ---------- */
 function marshal(v) {
   if (v === null || v === undefined) return { NULL: true };
@@ -147,4 +162,4 @@ class DynamoStore {
   }
 }
 
-module.exports = { MemoryStore, DynamoStore, traducir, marshalItem, unmarshalItem };
+module.exports = { conModo, MemoryStore, DynamoStore, traducir, marshalItem, unmarshalItem };

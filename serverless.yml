@@ -66,6 +66,13 @@ provider:
         - Effect: Allow
           Action: ssm:GetParameter
           Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/cucoarts/${sls:stage}/tienda/*"
+        # catálogo que sube el panel (bucket de fotos, creado con infra/cloudfront/fotos.js): solo lectura
+        - Effect: Allow
+          Action: s3:GetObject
+          Resource: arn:aws:s3:::${self:custom.tiendaBucket}/catalogo/*
+        - Effect: Allow                     # sin esto, «todavía no existe» se vería como «prohibido»
+          Action: s3:ListBucket
+          Resource: arn:aws:s3:::${self:custom.tiendaBucket}
 
 package:
   individually: true
@@ -374,6 +381,7 @@ custom:
       - backend/lambda/tienda/direcciones.js
       - backend/lambda/tienda/store.js
       - backend/lambda/tienda/stripe.js
+      - backend/lambda/tienda/catalogo_vivo.js
       - backend/lambda/tienda/catalogo.json
       - backend/lambda/tienda/tarifas.json
       - backend/lambda/tienda/package.json
@@ -382,7 +390,12 @@ custom:
       - '!backend/lambda/tienda/node_modules/**/dist-types/**'
       - '!backend/lambda/tienda/node_modules/**/dist-es/**'
       - '!backend/lambda/tienda/node_modules/**/*.{ts,map,md}'
+  # «prueba» o «real» (cobros de verdad). Cambiarlo es publicar el backend. En real las llaves salen de …/tienda/real/.
+  tiendaModo: prueba
+  tiendaBucket: cucoarts-tienda-fotos
   tiendaEnv:
+    TIENDA_MODO: ${self:custom.tiendaModo}
+    CATALOGO_BUCKET: ${self:custom.tiendaBucket}
     TIENDA_TABLE: ${self:custom.tiendaTableName}
     STRIPE_KEY_PARAM: /cucoarts/${sls:stage}/tienda/stripe-secret-key
     STRIPE_WEBHOOK_PARAM: /cucoarts/${sls:stage}/tienda/stripe-webhook-secret

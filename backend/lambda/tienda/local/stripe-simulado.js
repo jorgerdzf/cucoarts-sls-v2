@@ -8,21 +8,21 @@ const L = require('../lib');
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 
-function crearSimulado({ archivo, urlPagina, ahora = () => new Date() } = {}) {
+function crearSimulado({ archivo, urlPagina, ahora = () => new Date(), real = false } = {}) {   // «real» es solo para las pruebas del modo real
   const sesiones = new Map(archivo && fs.existsSync(archivo) ? JSON.parse(fs.readFileSync(archivo, 'utf8')).map((s) => [s.id, s]) : []);
   const guardar = () => { if (archivo) { fs.mkdirSync(path.dirname(archivo), { recursive: true }); fs.writeFileSync(archivo, JSON.stringify([...sesiones.values()])); } };
   const buscar = (id) => { const s = sesiones.get(id); if (!s) throw new Error('Stripe simulado: no existe la sesión'); return s; };
   const azar = () => crypto.randomBytes(12).toString('hex');
 
   return {
-    modo: 'simulado',
+    modo: real ? 'real' : 'simulado',
     async crearSesion(p, idem) {
       for (const s of sesiones.values()) if (s.idem === idem) return copia(s);
       const total = p.line_items.reduce((t, l) => t + l.price_data.unit_amount * l.quantity, 0)
         + (p.shipping_options ? p.shipping_options[0].shipping_rate_data.fixed_amount.amount : 0);
       const id = 'cs_test_sim_' + azar();
       const s = {
-        id, idem, object: 'checkout.session', status: 'open', payment_status: 'unpaid', livemode: false, currency: 'mxn', amount_total: total,
+        id, idem, object: 'checkout.session', status: 'open', payment_status: 'unpaid', livemode: real, currency: 'mxn', amount_total: total,
         client_reference_id: p.client_reference_id, metadata: p.metadata, expires_at: p.expires_at, payment_intent: null, customer_details: null,
         url: urlPagina ? urlPagina(id) : 'simulado://' + id, params: p,
       };
@@ -49,7 +49,7 @@ function crearSimulado({ archivo, urlPagina, ahora = () => new Date() } = {}) {
     },
     ver: (id) => copia(buscar(id)),
     aviso(tipo, objeto, secreto) {
-      const crudo = JSON.stringify({ id: 'evt_test_sim_' + azar(), object: 'event', type: tipo, livemode: false, data: { object: objeto } });
+      const crudo = JSON.stringify({ id: 'evt_test_sim_' + azar(), object: 'event', type: tipo, livemode: real, data: { object: objeto } });
       return { body: crudo, headers: { 'stripe-signature': L.firmar(crudo, secreto, Math.floor(ahora().getTime() / 1000)) } };
     },
   };

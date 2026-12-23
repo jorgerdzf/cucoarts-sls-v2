@@ -5,7 +5,7 @@
 const assert = require('assert');
 const L = require('./lib');
 const { crearHandlers } = require('./index');
-const { MemoryStore, DynamoStore, marshalItem, unmarshalItem } = require('./store');
+const { MemoryStore, DynamoStore, conModo, marshalItem, unmarshalItem } = require('./store');
 const { crearStripe } = require('./stripe');
 const { crearSimulado } = require('./local/stripe-simulado');
 const { crearGestion } = require('./gestion');
@@ -63,13 +63,14 @@ const SECRETO = 'whsec_prueba';
 const QUIEN = { correo: 'clienta@example.com', nombre: 'Clienta Apellido', telefono: '8100000000' };
 const CASA = { line1: 'Calle 1', colonia: 'Centro', city: 'Monterrey', state: 'NL', postal_code: '64000', country: 'MX' };
 
-async function armar(nuevoStore) {
+async function armar(nuevoStore, modo = 'prueba') {
   let t = Date.parse('2026-12-22T18:00:00Z');
   const ahora = () => new Date(t);
-  const stripe = crearSimulado({ ahora });
+  const real = modo === 'real';
+  const stripe = crearSimulado({ ahora, real });
   const correos = [];
-  const store = nuevoStore();
-  const h = crearHandlers({ store, stripe, catalogo, ahora, webhookSecret: SECRETO, urlBase: 'http://localhost/', avisarA: 'interno@example.com', datosTransferencia: 'Banco: PRUEBA|CLABE: 000000000000000000',
+  const crudo = nuevoStore(), store = conModo(crudo, modo);
+  const h = crearHandlers({ modo, store: crudo, stripe, catalogo, ahora, webhookSecret: SECRETO, urlBase: 'http://localhost/', avisarA: 'interno@example.com', datosTransferencia: 'Banco: PRUEBA|CLABE: 000000000000000000',
     correo: { enviar: async (m) => correos.push(m) } });
   await h.dominio.sembrar();
   const json = (r) => ({ status: r.statusCode, ...JSON.parse(r.body) });
@@ -86,7 +87,7 @@ async function armar(nuevoStore) {
   };
   const seguir = async (id) => post('seguimiento', { t: (await store.get('PEDIDO', id)).seguimiento });
   return {
-    g, vender, seguir, h, stripe, store, correos, post, comprar, aviso, json,
+    crudo, g, vender, seguir, h, stripe, store, correos, post, comprar, aviso, json,
     avanzar: (min) => { t += min * 60000; },
     sesion: async (pedido) => (await store.get('PEDIDO', pedido)).sesion,
     pieza: (hh) => store.get('PIEZA', 'p-' + hh),
@@ -529,7 +530,7 @@ Object.assign(casos, {
 
   /* la web de la tienda no carga analítica: los enlaces privados #/pedido/ y #/entrar/ viven en la dirección */
   const fs = require('fs'), path = require('path'), web = path.join(__dirname, '../../../frontend/public/tienda');
-  for (const f of fs.readdirSync(web).filter((f) => /\.(html|js)$/.test(f) && f !== 'datos.js' && f !== 'qr.js')) {
+  for (const f of fs.readdirSync(web).filter((f) => /\.(html|js)$/.test(f) && f !== 'datos.js' && f !== 'qr.js' && f !== 'medicion.html')) {   // medicion.html: ver su prueba abajo
     const s = fs.readFileSync(path.join(web, f), 'utf8');
     assert(!/googletagmanager|google-analytics|\bgtag\(|\bdataLayer\b|\bfbq\(|\bclarity\(|hotjar|sendBeacon/.test(s), 'analítica en ' + f);
     assert(![...s.matchAll(/<script[^>]+src="([^"]+)"/g)].some((m) => /^(https?:)?\/\//.test(m[1])), 'script de terceros en ' + f);
@@ -562,12 +563,212 @@ Object.assign(casos, {
     await assert.rejects(crearDirecciones({ store: new MemoryStore() }).buscar('Calle A 1'), (e) => e.status === 404);
   }
 
+  { // catálogo del repo: datos.js y catalogo.json dicen lo mismo, y las obras de París no se cobran en línea
+    const C = require('./catalogo_panel');
+    const d = C.leerDatos(fs.readFileSync(path.join(web, 'datos.js'), 'utf8')), real = require('./catalogo.json');
+    assert.deepStrictEqual(C.exportar(d, real), real);
+    assert.deepStrictEqual(C.aplicar(d, require('./cambios.json')), d);
+    const paris = Object.values(real.obras).filter((o) => o.ubic);
+    assert.deepStrictEqual(paris.map((o) => o.titulo).sort(), ['Encuentro', 'Florecer', 'Nenúfares', 'Revelación del ser']);
+    for (const o of paris) for (const envio of [null, 'domicilio', 'recoger', 'internacional']) assert.throws(() => L.cotizar(real, [{ h: o.h }], envio), (e) => e.codigo === 'cotizar_envio' && e.status === 409);
+  }
+
   let fallos = 0, total = 0;
   for (const [nombreStore, nuevo] of [['memoria', () => new MemoryStore()], ['dynamo imitado', () => new DynamoStore('t', sdkImitado())]]) {
-    for (const [nombre, caso] of Object.entries(casos)) {
+    for (const modo of ['prueba', 'real']) for (const [nombre, caso] of Object.entries(casos)) {
       total++;
-      try { await caso(await armar(nuevo)); console.log('ok   ', nombreStore, '-', nombre); }
-      catch (e) { fallos++; console.log('FALLA', nombreStore, '-', nombre, '\n', e.stack); }
+      const tienda = modo === 'real' ? nombreStore + ' real' : nombreStore;
+      try { await caso(await armar(nuevo, modo)); console.log('ok   ', tienda, '-', nombre); }
+      catch (e) { fallos++; console.log('FALLA', tienda, '-', nombre, '\n', e.stack); }
+    }
+  }
+  /* panel de catálogo: en una carpeta temporal, sin tocar el repo */
+  const os = require('os');
+  const { crearCatalogo, rutasCatalogo } = require('./local/catalogo');
+  const C = require('./catalogo_panel');
+  const obra = (h, extra = {}) => ({ h, t: h.toUpperCase(), a: 'ana', autor: null, precio: 1000, disp: true, stock: 1, tecnica: 'Óleo sobre tela', medidas: '40 × 50 cm', marco: 'opcional', hecho: 'Monterrey', imgs: [], dims: C.dimsDe('40 × 50 cm'), ...extra });
+  const basePanel = { generado: '2026-12-22', artistas: { ana: { slug: 'ana', nombre: 'Ana' } }, obras: [obra('uno'), obra('dos'), obra('tres', { stock: 3 })] };
+  async function panelDePrueba(nuevo) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'panel-')), datosBase = path.join(dir, 'base.js');
+    fs.writeFileSync(datosBase, C.escribirDatos(basePanel));
+    const store = nuevo();
+    const p = crearCatalogo({ carpeta: path.join(dir, 'p'), datosBase, catalogoBase: path.join(dir, 'no-hay.json'), store });
+    const h = crearHandlers({ store, stripe: crearSimulado({}), catalogo: p.catalogo, webhookSecret: SECRETO, urlBase: 'http://localhost/', avisarA: 'i@example.com', correo: { enviar: async () => {} } });
+    await h.dominio.sembrar();
+    const post = async (nombre, b) => { const r = await h[nombre]({ body: JSON.stringify(b), requestContext: {} }); return { status: r.statusCode, ...JSON.parse(r.body) }; };
+    const pagar = (hh) => post('checkout', { items: [{ h: hh }], envio: 'domicilio', contacto: QUIEN, direccion: CASA });
+    const cambia = async (hh, campos) => { await p.guardar({ h: hh, campos }); return p.publicar(); };
+    const vista = async (hh) => (await p.lista()).obras.find((o) => o.h === hh);
+    return { p, store, post, pagar, cambia, vista, dir: path.join(dir, 'p'), datosBase, pieza: (hh) => store.get('PIEZA', 'p-' + hh), datos: () => C.leerDatos(fs.readFileSync(p.archivoDatos, 'utf8')) };
+  }
+  const casosPanel = {
+    async 'borrador no cambia la tienda; publicar cambia precio y queda historial'(x) {
+      await x.p.guardar({ h: 'uno', campos: { precio: '1500', t: 'Uno nuevo' } });
+      assert.strictEqual(x.p.catalogo.obras.uno.precio, 1000);
+      assert.strictEqual(x.datos().obras[0].precio, 1000);
+      assert.strictEqual((await x.p.lista()).pendientes.length, 1);
+      assert.strictEqual((await x.p.publicar()).publicadas, 1);
+      assert.strictEqual((await x.post('cotizar', { items: [{ h: 'uno', precio: 1 }] })).total, 1500);
+      assert.strictEqual(x.datos().obras[0].t, 'Uno nuevo');
+      assert.strictEqual((await x.p.lista()).pendientes.length, 0);
+      assert(/"antes":\{"t":"UNO","precio":1000\}/.test(fs.readFileSync(path.join(x.dir, 'historial.jsonl'), 'utf8')));
+      await assert.rejects(x.p.publicar(), (e) => e.codigo === 'sin_cambios');
+      const otro = crearCatalogo({ carpeta: x.dir, datosBase: x.datosBase, catalogoBase: 'no-hay', store: x.store });   // reabrir conserva lo publicado
+      assert.strictEqual(otro.catalogo.obras.uno.precio, 1500);
+    },
+    async 'vendida, disponible y oculta mueven la pieza'(x) {
+      await x.cambia('uno', { estado: 'vendida' });
+      assert.strictEqual((await x.pieza('uno')).libres, 0);
+      assert.strictEqual((await x.pagar('uno')).error, 'no_disponible');
+      await x.cambia('uno', { estado: 'disponible' });
+      assert.strictEqual((await x.pieza('uno')).libres, 1);
+      await x.cambia('uno', { estado: 'oculta' });
+      assert.strictEqual((await x.pieza('uno')).retirada, true);
+      assert.strictEqual((await x.post('cotizar', { items: [{ h: 'uno' }] })).error, 'obra_desconocida');
+      assert.strictEqual(x.datos().obras[0].oculta, true);
+      await x.cambia('uno', { estado: 'disponible' });
+      assert.strictEqual((await x.pieza('uno')).retirada, false);
+      assert.strictEqual((await x.pagar('uno')).status, 200);
+      await x.cambia('tres', { unidades: '2' });
+      assert.strictEqual((await x.pieza('tres')).libres, 2);
+    },
+    async 'fuera de México: se publica y ya no se puede pagar en línea'(x) {
+      await x.cambia('dos', { ubic: 'París, Francia' });
+      assert.strictEqual((await x.pagar('dos')).error, 'cotizar_envio');
+      assert.strictEqual((await x.pieza('dos')).libres, 1);
+      await x.cambia('dos', { ubic: '' });
+      assert.strictEqual((await x.pagar('dos')).status, 200);
+    },
+    async 'no pisa una compra: apartada o vendida mientras se editaba'(x) {
+      await x.p.guardar({ h: 'uno', campos: { estado: 'vendida' } });
+      await x.p.guardar({ h: 'dos', campos: { precio: 1200 } });
+      assert.strictEqual((await x.pagar('uno')).status, 200);
+      assert.strictEqual((await x.vista('uno')).estadoHoy, 'apartada');
+      await assert.rejects(x.p.publicar(), (e) => e.codigo === 'pieza_cambio' && e.extra.obras[0] === 'UNO');
+      assert.strictEqual(x.p.catalogo.obras.dos.precio, 1000);                 // no se publica a medias
+      const pz = await x.pieza('uno');
+      assert.strictEqual(pz.reservadas, 1); assert.strictEqual(pz.libres, 0);
+      await x.p.descartar({ h: 'uno' });
+      assert.strictEqual((await x.p.publicar()).publicadas, 1);
+    },
+    async 'una venta manda sobre la ficha: cambiar precio no la regresa a la venta'(x) {
+      await x.store.transact([{ update: { pk: 'PIEZA', sk: 'p-uno' }, set: { libres: 0, vendidas: 1 } }]);
+      assert.strictEqual((await x.vista('uno')).estado, 'vendida');
+      await x.cambia('uno', { precio: 2000, estado: 'vendida', unidades: 0 });
+      assert.strictEqual((await x.pieza('uno')).libres, 0);
+    },
+    async 'rechaza datos inválidos y peticiones ajenas'(x) {
+      for (const campos of [{ precio: 0 }, { precio: '10.5' }, { precio: '' }, { t: '  ' }, { a: 'nadie' }, { unidades: -1 }, { marco: 'x' }, { estado: 'regalada' }])
+        await assert.rejects(x.p.guardar({ h: 'uno', campos }), (e) => e.codigo === 'campo', JSON.stringify(campos));
+      await assert.rejects(x.p.guardar({ h: 'nada', campos: {} }), (e) => e.codigo === 'obra_desconocida');
+      assert.strictEqual((await x.p.guardar({ h: 'uno', campos: { precio: 1000, h: 'otra', disp: false } })).sinCambios, true);
+      const rutas = rutasCatalogo({ panel: x.p, base: 'http://localhost:1' });
+      const pide = async (headers) => { let st; await rutas({ method: 'POST', headers }, { writeHead: (s) => { st = s; }, end: () => {} }, new URL('http://localhost:1/api/catalogo/publicar'), async () => '{}'); return st; };
+      assert.strictEqual(await pide({ 'content-type': 'application/json' }), 403);
+      assert.strictEqual(await pide({ 'x-panel': '1', origin: 'https://mala.example', 'content-type': 'application/json' }), 403);
+      assert.strictEqual(await pide({ 'x-panel': '1', 'content-type': 'text/plain' }), 404);
+    },
+  };
+  for (const [nombreStore, nuevo] of [['memoria', () => new MemoryStore()], ['dynamo imitado', () => new DynamoStore('t', sdkImitado())]]) {
+    for (const [nombre, caso] of Object.entries(casosPanel)) {
+      total++;
+      try { await caso(await panelDePrueba(nuevo)); console.log('ok   ', nombreStore, '- panel:', nombre); }
+      catch (e) { fallos++; console.log('FALLA', nombreStore, '- panel:', nombre, '\n', e.stack); }
+    }
+  }
+  { // alta de obras, artista nuevo y fotos (usa Python con Pillow, como el panel)
+    const { execFileSync } = require('child_process');
+    const { crearFotos, TAMANOS, archivo } = require('./local/fotos');
+    const py = (codigo, ...args) => execFileSync(process.env.PANEL_PYTHON || 'python', ['-I', '-c', codigo, ...args], { encoding: 'utf8' });
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fotos-'));
+    /* foto «de celular»: horizontal en el archivo, vertical según EXIF, con GPS */
+    py(`
+import sys
+from PIL import Image
+im = Image.new('RGB', (2000, 1500), (200, 60, 30))
+e = Image.Exif(); e[0x0112] = 6; e[0x8825] = {1: 'N', 2: (25.0, 40.0, 0.0)}; e[0x010F] = 'CAMARA-PRUEBA'
+im.save(sys.argv[1] + '/gps.jpg', exif=e.tobytes())
+Image.new('RGB', (300, 200)).save(sys.argv[1] + '/chica.jpg')
+Image.new('RGBA', (900, 900), (0, 0, 0, 0)).save(sys.argv[1] + '/transparente.png')
+`, tmp);
+    const bytes = (n) => fs.readFileSync(path.join(tmp, n));
+    const fotos = crearFotos(path.join(tmp, 'f'));
+    const a = await fotos.subir(bytes('gps.jpg')), b = await fotos.subir(bytes('transparente.png'));
+    assert.deepStrictEqual([a.w, a.h, b.w, b.h], [1500, 2000, 900, 900]);
+    const nombre = a.u.match(/n-[0-9a-f]{16}/)[0];
+    const rutas = TAMANOS.map((c) => path.join(fotos.carpeta, c, archivo(c, nombre)));
+    const info = JSON.parse(py(`
+import sys, json
+from PIL import Image
+out = []
+for f in sys.argv[1:]:
+    with Image.open(f) as im:
+        out.append([im.size[0], im.size[1], len(im.getexif()), sorted(k for k in im.info if k in ('exif', 'xmp', 'comment'))])
+print(json.dumps(out))
+`, ...rutas, path.join(fotos.carpeta, 'web', archivo('web', b.u.match(/n-[0-9a-f]{16}/)[0]))));
+    assert.deepStrictEqual(info.slice(0, 6).map((x) => x.slice(0, 2)), [[360, 480], [540, 720], [800, 1067], [900, 1200], [1500, 2000], [400, 533]]);
+    assert(info.every((x) => x[2] === 0 && x[3].length === 0), 'metadatos: ' + JSON.stringify(info));
+    assert(rutas.every((r) => !fs.readFileSync(r).includes('CAMARA-PRUEBA')));
+    for (const [mala, codigo] of [[Buffer.from('<svg onload=alert(1)></svg>'), 'foto_tipo'], [bytes('chica.jpg'), 'foto_chica'], [Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(100)]), 'foto_ilegible'], [Buffer.alloc(31 * 1024 * 1024), 'foto_grande'], [Buffer.alloc(0), 'foto_ilegible']]) {
+      await assert.rejects(fotos.subir(mala), (e) => e.codigo === codigo, codigo);
+    }
+    assert.strictEqual(fs.readdirSync(path.join(tmp, 'f', 'originales')).length, 2, 'una subida rechazada no deja archivos');
+    const antes = rutas.map((r) => fs.readFileSync(r));
+    assert.throws(() => execFileSync(process.env.PANEL_PYTHON || 'python', ['-I', path.join(__dirname, 'local/fotos_panel.py'), path.join(tmp, 'transparente.png'), fotos.carpeta, nombre], { stdio: 'pipe' }), (e) => /FileExistsError/.test(String(e.stderr)), 'no sobrescribe');
+    assert(rutas.every((r, k) => fs.readFileSync(r).equals(antes[k])));
+    total++; console.log('ok    fotos: orientación, tamaños, sin GPS, rechazos y sin sobrescribir');
+
+    for (const [nombreStore, nuevo] of [['memoria', () => new MemoryStore()], ['dynamo imitado', () => new DynamoStore('t', sdkImitado())]]) {
+      total++;
+      try {
+        const x = await panelDePrueba(nuevo);
+        const f1 = await x.p.subirFoto(bytes('gps.jpg')), f2 = await x.p.subirFoto(bytes('transparente.png'));
+        const datosObra = { t: 'Uno', precio: '2500', cat: 'pintura', tecnica: 'Óleo sobre tela', medidas: '60 × 80 cm', fotos: [f1.u, f2.u] };
+        const artista = { nombre: 'Nueva Artista', ig: '@nueva.art', intro: 'Pinta.' };
+        for (const [mal, codigo] of [[{ ...datosObra, fotos: [] }, 'sin_foto'], [{ ...datosObra, fotos: ['/fotos/v1/web/../../x.webp'] }, 'campo'], [{ ...datosObra, precio: 0 }, 'campo'], [{ ...datosObra, cat: '' }, 'campo']])
+          await assert.rejects(x.p.guardar({ campos: mal, artistaNuevo: artista }), (e) => e.codigo === codigo, codigo);
+        const r = await x.p.guardar({ campos: datosObra, artistaNuevo: artista });
+        assert.strictEqual(r.h, 'uno-2');                              // «uno» ya existe: no se pisa
+        assert.strictEqual(x.p.catalogo.obras['uno-2'], undefined);    // borrador: la tienda no cambia
+        const otra = await x.p.guardar({ campos: { ...datosObra, t: 'Otra' }, artistaNuevo: { nombre: 'nueva artista' } });
+        let l = await x.p.lista();
+        assert.strictEqual(l.artistas.filter((z) => z.s === 'nueva-artista').length, 1);
+        assert.strictEqual(l.pendientes.length, 2);
+        await x.p.descartar({ h: otra.h });
+        await x.p.guardar({ h: r.h, campos: { ...datosObra, a: 'nueva-artista', precio: 2600 } });   // editar el borrador de una obra nueva
+        assert.strictEqual((await x.p.publicar()).publicadas, 1);
+        const d = x.datos(), o = d.obras.find((z) => z.h === 'uno-2');
+        assert.deepStrictEqual([o.a, o.precio, o.disp, o.stock, o.impresa], ['nueva-artista', 2600, true, 1, false]);
+        assert.deepStrictEqual(o.imgs, [f1, f2]);
+        assert.deepStrictEqual(o.dims, C.dimsDe('60 × 80 cm', f1));
+        assert.strictEqual(d.artistas['nueva-artista'].ig, 'nueva.art');
+        assert.strictEqual(x.p.catalogo.obras['uno-2'].img, 'https://cucoarts.com' + f1.u.replace('/web/', '/correo/').replace('.webp', '.jpg'));
+        assert.strictEqual(x.p.catalogo.obras.uno.precio, 1000);
+        assert.strictEqual((await x.post('cotizar', { items: [{ h: 'uno-2' }] })).total, 2600);
+        assert.strictEqual((await x.pagar('uno-2')).status, 200);
+        assert.strictEqual((await x.pagar('uno-2')).error, 'no_disponible');
+        /* reordenar y quitar fotos, sin borrar archivos */
+        await x.cambia('uno-2', { fotos: [f2.u] });
+        assert.deepStrictEqual(x.datos().obras.find((z) => z.h === 'uno-2').imgs, [f2]);
+        assert(fs.existsSync(path.join(x.dir, 'fotos', 'zoom', archivo('zoom', f1.u.match(/n-[0-9a-f]{16}/)[0]))));
+        await assert.rejects(x.p.guardar({ h: 'uno-2', campos: { fotos: [] } }), (e) => e.codigo === 'sin_foto');
+        assert.strictEqual(require('../../../infra/cloudfront/fotos').delPanel(x.dir).length, 6);
+        /* reabrir el panel conserva obra, artista y fotos; y el respaldo de build_datos (archivar + reaplicar) no los pierde */
+        const guardado = JSON.parse(fs.readFileSync(path.join(x.dir, 'cambios.json'), 'utf8'));
+        assert.strictEqual(crearCatalogo({ carpeta: x.dir, datosBase: x.datosBase, catalogoBase: 'no-hay', store: x.store }).catalogo.obras['uno-2'].artista, 'nueva-artista');
+        assert.deepStrictEqual(C.aplicar(x.datos(), guardado), x.datos());
+        /* por la ruta HTTP: binario, con las mismas protecciones */
+        const rutasP = rutasCatalogo({ panel: x.p, base: 'http://localhost:1' });
+        const sube = async (headers, cuerpo) => {
+          const req = Object.assign(require('stream').Readable.from([cuerpo]), { method: 'POST', headers }); let st, txt;
+          await rutasP(req, { writeHead: (s) => { st = s; }, end: (t) => { txt = t; } }, new URL('http://localhost:1/api/catalogo/foto'));
+          return { st, ...(txt ? JSON.parse(txt) : {}) };
+        };
+        assert.strictEqual((await sube({ 'content-type': 'application/octet-stream' }, bytes('gps.jpg'))).st, 403);
+        assert((await sube({ 'x-panel': '1', 'content-type': 'application/octet-stream' }, bytes('gps.jpg'))).u.startsWith('/fotos/v1/web/n-'));
+        assert.strictEqual((await sube({ 'x-panel': '1', 'content-type': 'application/octet-stream' }, Buffer.from('hola'))).error, 'foto_tipo');
+        console.log('ok   ', nombreStore, '- panel: obra y artista nuevos, fotos y publicación');
+      } catch (e) { fallos++; console.log('FALLA', nombreStore, '- panel: obra nueva\n', e.stack); }
     }
   }
   console.log(`\n${total - fallos}/${total} casos`);

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Medición · CUCO ARTS</title>
+</head>
+<body>
+<script>
+/* Registra UNA compra en GA4. Va en un marco aparte porque las direcciones de la tienda llevan enlaces privados
+   (#/pedido/, #/entrar/, ?session_id=): aquí la dirección que se reporta es fija y no viajan datos de quien compra. */
+(function(){
+  var k="cucoarts-medir",d=null;
+  try{d=JSON.parse(sessionStorage.getItem(k));sessionStorage.removeItem(k)}catch(e){}
+  if(!d||!d.transaction_id)return;
+  try{if(localStorage.getItem("cucoarts-medida")===d.transaction_id)return;localStorage.setItem("cucoarts-medida",d.transaction_id)}catch(e){}
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments)}
+  gtag("js",new Date());
+  gtag("config","G-D2Z3H4FNSQ",{send_page_view:false,page_location:"https://cucoarts.com/tienda/compra",page_referrer:"",page_title:"Compra en la tienda"});
+  gtag("event","purchase",d);
+  var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-D2Z3H4FNSQ";document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

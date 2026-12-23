@@ -4,6 +4,7 @@
  *   node server.js <carpeta web> [carpeta de datos]      o variables TIENDA_WEB y TIENDA_DATOS
  * Llave de Stripe: STRIPE_SECRET_KEY o el parámetro SSM (solo lectura). Solo se aceptan llaves de prueba.
  * Panel de pedidos (solo esta PC): /panel. Seguimiento de ejemplo: /#/pedido/ejemplo
+ * Panel de catálogo: --catalogo=<carpeta> (ver catalogo.js); entra en /catalogo, siempre con cobrador simulado. Solo consulta AWS (perfil cucoarts) al abrir «Subir a internet» en ese panel. --abrir lo abre en el navegador.
  * Sin llave, o con TIENDA_SIMULADO=1, usa el cobrador simulado. Los correos solo se escriben a correos.txt. */
 
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
@@ -16,11 +17,16 @@ const { exigirLlavePrueba } = require('../lib');
 const { crearSimulado } = require('./stripe-simulado');
 const { crearGestion } = require('../gestion');
 const { crearPanel } = require('./panel');
+const { crearCatalogo, rutasCatalogo } = require('./catalogo');
+const { crearNube } = require('./nube');
+const { crearPublicacion } = require('./publicar_nube');
 
 const PUERTO = Number(process.env.PORT) || 4391;
 const BASE = `http://localhost:${PUERTO}`;
 const WEB = path.resolve(process.argv[2] || process.env.TIENDA_WEB || '.');
-const DATOS = path.resolve(process.argv[3] || process.env.TIENDA_DATOS || path.join(os.tmpdir(), 'cucoarts-tienda'));
+const CAT = (process.argv.find((a) => a.startsWith('--catalogo=')) || '').slice(11);
+const suelto = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : null;
+const DATOS = path.resolve(suelto || process.env.TIENDA_DATOS || (CAT ? path.join(CAT, 'tienda') : path.join(os.tmpdir(), 'cucoarts-tienda')));
 const PARAM = '/cucoarts/dev/tienda/';
 /* Sugerencias de dirección: solo si se pide con --direcciones=<perfil de AWS>; cada búsqueda cuesta centavos. */
 const PERFIL_DIR = (process.argv.find((a) => a.startsWith('--direcciones=')) || '').split('=')[1];
@@ -48,7 +54,7 @@ function deSSM(nombre) {
   }
 }
 
-const simular = process.env.TIENDA_SIMULADO === '1';
+const simular = process.env.TIENDA_SIMULADO === '1' || !!CAT;
 const llave = simular ? null : process.env.STRIPE_SECRET_KEY || deSSM('stripe-secret-key');
 if (llave) exigirLlavePrueba(llave);        // una llave real detiene el arranque; no se cae al simulador en silencio
 const stripe = llave ? crearStripe(llave) : crearSimulado({ archivo: path.join(DATOS, 'sesiones-simuladas.json'), urlPagina: (id) => `${BASE}/simulado/pagar/${id}` });
@@ -58,9 +64,11 @@ fs.mkdirSync(DATOS, { recursive: true });
 const correo = { async enviar({ para, asunto, texto, html }) { if (html) fs.writeFileSync(path.join(DATOS, 'ultimo-correo.html'), html); fs.appendFileSync(path.join(DATOS, 'correos.txt'), `\n===== ${new Date().toISOString()} (no enviado, solo archivo)\nPara: ${para}\nAsunto: ${asunto}\n\n${texto}\n`); } };
 
 const store = new MemoryStore(path.join(DATOS, 'tienda.json'));
+const catPanel = CAT && crearCatalogo({ carpeta: path.resolve(CAT), datosBase: path.join(WEB, 'datos.js'), catalogoBase: path.join(__dirname, '../catalogo.json'), store });
+const catalogo = catPanel ? catPanel.catalogo : require('../catalogo.json');
 const h = crearHandlers({
   store, stripe, correo, webhookSecret,
-  catalogo: require('../catalogo.json'), urlBase: BASE + '/', avisarA: 'aviso-interno@example.com', origen: BASE, mostrarEnlace: true, proveedorDirecciones,
+  catalogo, urlBase: BASE + '/', avisarA: 'aviso-interno@example.com', origen: BASE, mostrarEnlace: true, proveedorDirecciones,
   datosTransferencia: 'Banco: BANCO DE PRUEBA|CLABE: 000000000000000000|A nombre de: DATOS FICTICIOS',
 });
 
@@ -68,7 +76,8 @@ const RUTAS = { 'GET /api/tienda/estado': h.estado, 'POST /api/tienda/direccione
   'POST /api/tienda/cancelar': h.cancelar, 'GET /api/tienda/sesion': h.sesion, 'POST /api/tienda/webhook': h.webhook, 'POST /api/tienda/seguimiento': h.seguimiento,
   'POST /api/tienda/cuenta/enlace': h.cuentaEnlace, 'POST /api/tienda/cuenta/entrar': h.cuentaEntrar, 'POST /api/tienda/cuenta': h.cuenta, 'POST /api/tienda/cuenta/guardar': h.cuentaGuardar, 'POST /api/tienda/cuenta/salir': h.cuentaSalir,
   'POST /api/tienda/cuenta/borrar': h.cuentaBorrar };
-const panel = crearPanel({ base: BASE, gestion: crearGestion({ store, catalogo: require('../catalogo.json'), correo, dominio: h.dominio }) });
+const panel = crearPanel({ base: BASE, gestion: crearGestion({ store, catalogo, correo, dominio: h.dominio }) });
+const panelCat = catPanel && rutasCatalogo({ panel: catPanel, base: BASE, publicacion: crearPublicacion({ carpeta: path.resolve(CAT), datosBase: path.join(WEB, 'datos.js'), catalogoBase: path.join(__dirname, '../catalogo.json'), nube: crearNube() }) });
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mxn = (centavos) => '$' + (centavos / 100).toLocaleString('en-US') + ' MXN';
@@ -116,6 +125,7 @@ const servidor = http.createServer(async (req, res) => {
     /* solo se atiende a quien pide por localhost (evita que una página ajena use este servidor) */
     if (req.headers.host !== `localhost:${PUERTO}` && req.headers.host !== `127.0.0.1:${PUERTO}`) { res.writeHead(403); return res.end(); }
     if (await panel(req, res, url, cuerpo)) return;
+    if (panelCat && (await panelCat(req, res, url, cuerpo))) return;
     const fn = RUTAS[req.method + ' ' + url.pathname];
     if (fn) {
       const r = await fn({ body: req.method === 'POST' ? await cuerpo(req) : null, headers: req.headers,
@@ -127,13 +137,18 @@ const servidor = http.createServer(async (req, res) => {
       if (req.method === 'POST') { res.writeHead(303, { Location: await accionSimulada(sim[1], new URLSearchParams(await cuerpo(req))) }); return res.end(); }
       res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' }); return res.end(paginaPago(sim[1]));
     }
-    const ruta = decodeURIComponent(url.pathname);
+    let ruta = decodeURIComponent(url.pathname);
+    const pag = catPanel && ruta.match(/^\/tienda\/obra\/([^\/\\]+\.html|sitemap\.xml)$/);
+    if (pag) { res.writeHead(200, { 'Content-Type': pag[1].endsWith('.xml') ? 'application/xml' : TIPOS['.html'], 'Cache-Control': 'no-store' }); return res.end(fs.readFileSync(path.join(path.resolve(CAT), 'paginas', pag[1]))); }
+    if (ruta.startsWith('/tienda/')) ruta = ruta.slice(7);
     const foto = ruta.match(/^\/fotos\/v1\/(web|zoom|w360|w540|w800|correo)\/([\w.-]+\.(?:webp|jpg))$/);
+    const propia = foto && catPanel && path.join(catPanel.carpetaFotos, foto[1], foto[2]);     // subidas en el panel
+    if (propia && fs.existsSync(propia)) { res.writeHead(200, { 'Content-Type': TIPOS[path.extname(foto[2])], 'Cache-Control': 'max-age=3600' }); return res.end(fs.readFileSync(propia)); }
     if (foto && !FOTOS) { res.writeHead(302, { Location: 'https://cucoarts.com' + ruta }); return res.end(); }
     if (foto) { res.writeHead(200, { 'Content-Type': TIPOS[path.extname(foto[2])], 'Cache-Control': 'max-age=3600' }); return res.end(fs.readFileSync(path.join(FOTOS, foto[1], foto[2]))); }
     const f = path.join(WEB, ruta === '/' ? 'index.html' : ruta);
     if (!f.startsWith(WEB + path.sep) || !TIPOS[path.extname(f)]) { res.writeHead(404); return res.end('404'); }
-    let b = fs.readFileSync(f);
+    let b = fs.readFileSync(catPanel && f === path.join(WEB, 'datos.js') ? catPanel.archivoDatos : f);
     /* así la web sabe que aquí hay carrito; sin esta línea se comporta como el prototipo de diseño */
     if (path.basename(f) === 'index.html') b = b.toString('utf8').replace('<head>', '<head>\n<script>window.TIENDA_API="/api/tienda"</script>\n<link rel="icon" href="data:,">');
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)], 'Cache-Control': 'no-store' });
@@ -144,8 +159,14 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
+const abrir = () => { if (process.argv.includes('--abrir')) execFile('cmd', ['/c', 'start', '', BASE + (CAT ? '/catalogo' : '/panel')], () => {}); };
+servidor.on('error', (e) => {
+  if (e.code !== 'EADDRINUSE') throw e;
+  console.log(`Ya hay algo abierto en ${BASE}. Si es el panel, úsalo en el navegador; esta ventana se puede cerrar.`);
+  abrir();
+});
 h.dominio.sembrar().then(() => {
   h.dominio.anonimizarDiario().catch((e) => console.log('anonimizar', e.message));
   setInterval(() => h.conciliar().catch((e) => console.log('conciliar', e.message)), 60000).unref();
-  servidor.listen(PUERTO, '127.0.0.1', () => console.log(`${BASE}  cobrador: ${stripe.modo === 'simulado' ? 'SIMULADO (no es Stripe)' : 'Stripe en modo de prueba'}  datos: ${DATOS}\npanel: ${BASE}/panel`));
+  servidor.listen(PUERTO, '127.0.0.1', () => console.log(`${BASE}  cobrador: ${stripe.modo === 'simulado' ? 'SIMULADO (no es Stripe)' : 'Stripe en modo de prueba'}  datos: ${DATOS}\npanel: ${BASE}/panel${CAT ? `\ncatálogo: ${BASE}/catalogo\nNO cierres esta ventana mientras usas el panel.` : ''}`) || abrir());
 });

@@ -20,9 +20,9 @@ function dinero(d){
   const t=e.porConfirmar?"Falta confirmar el costo final del envío; te escribimos por correo.":e.falta>0?`El envío final es ${mxn(e.final)}: faltan ${mxn(e.falta)} por cubrir.`:"";
   return t?`<p class="seg-falta">${t}</p>`:"";
 }
-function banco(t){
+function banco(t,modo){
   if(!t)return"";
-  return `<div class="seg-caja seg-banco"><h2>Datos para transferir</h2><p><b>Tienda en prueba: todavía no transfieras dinero.</b></p><p class="mono">${t.lineas.map(esc).join("<br>")}<br>Concepto: <b>${esc(t.concepto)}</b><br>Monto: <b>${mxn(t.total)}</b></p>
+  return `<div class="seg-caja seg-banco"><h2>Datos para transferir</h2>${modo==="real"?"":"<p><b>Tienda en prueba: todavía no transfieras dinero.</b></p>"}<p class="mono">${t.lineas.map(esc).join("<br>")}<br>Concepto: <b>${esc(t.concepto)}</b><br>Monto: <b>${mxn(t.total)}</b></p>
    <p>Responde el correo con tu comprobante antes del ${esc(cuando(t.hasta*1000).replace(/\.$/,""))}.</p></div>`;
 }
 function marco(m){
@@ -51,7 +51,7 @@ function pinta(main,d,extra){
    <div><ol class="ruta${cerrado?" cerrada":""}">${pasos.map(paso).join("")}</ol>
     <p class="mono mut centro">Actualizamos estos pasos nosotros; no es rastreo en vivo del paquete.</p></div>
    <div class="seg-lado">
-    ${banco(d.transferencia)}
+    ${banco(d.transferencia,d.modo)}
     <ul class="seg-obras">${d.items.map(x=>{const o=obras.find(o=>o.h===x.h),u=o&&o.imgs[0]&&o.imgs[0].u;return `<li><a href="#/obra/${esc(x.h)}">${u?`<img src="${esc(Foto.url(u,400))}" alt="">`:""}<span><b>${esc(x.titulo)}</b><span class="mut">${esc(x.artistaNombre)}${x.q>1?" · x"+x.q:""}</span></span></a></li>`}).join("")}</ul>
     <div class="seg-caja"><h2>Entrega</h2><p>${esc(d.envio.nombre)}</p><p class="mono">Pagado: ${d.cobrado?mxn(d.total):"aún no"}</p>${marco(d.enmarcado)}${dinero(d)}${d.correo?`<p class="mono mut">Avisos a ${esc(d.correo)}</p>`:""}</div>
     ${guia(d.guia)}

@@ -94,6 +94,16 @@ const cases = [
   ['/', 'www.cucoarts.com', {}, { redirect: 'https://cucoarts.com/' }],
   ['/husky', 'www.cucoarts.com', { utm_source: { value: 'ig' } }, { redirect: 'https://cucoarts.com/husky?utm_source=ig' }],
   ['/rob', 'www.cucoarts.com', {}, { redirect: 'https://cucoarts.com/rob' }],
+  // store.cucoarts.com (Shopify) → tienda propia
+  ['/products/florecer-mx-original-painting', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/obra/florecer-mx-original-painting.html' }],
+  ['/collections/all/products/Florecer-MX-original-painting/', 'store.cucoarts.com', { utm_source: { value: 'ig' } }, { redirect: 'https://cucoarts.com/tienda/obra/florecer-mx-original-painting.html?utm_source=ig' }],
+  ['/policies/shipping-policy', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/envios.html' }],
+  ['/', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/collections/all', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/constructor', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/tienda/obra/florecer-mx-original-painting.html', 'cucoarts.com', {}, { pass: '/tienda/obra/florecer-mx-original-painting.html' }],
+  ['/products/%F0%9F%9A%A6-alto-mx-original-painting', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/obra/%f0%9f%9a%a6-alto-mx-original-painting.html' }],
+  ['/products/x', 'cucoarts.com', {}, { pass: '/products/x' }],
 ];
 let bad = 0;
 for (const [uri, host, qs, exp] of cases) {

@@ -1,7 +1,7 @@
 /* Prototipo de diseño de la tienda propia: sin carrito ni pagos. Todo dato sale de datos.js; lo que falta se omite. */
 (function(){
 "use strict";
-const D=window.CUCO, A=D.artistas, O=D.obras, H=D.husky, C=window.Carrito;
+const D=window.CUCO, A=D.artistas, O=D.obras.filter(o=>!o.oculta), H=D.husky, C=window.Carrito;
 const agotada=o=>o.apartada?"Apartada":"Ya encontró casa";
 const main=document.getElementById("contenido");
 const porId=new Map(O.map(o=>[o.h,o]));
@@ -170,16 +170,19 @@ const dlg=document.getElementById("cedula");
 function cedula(o){
   if(!window.qrcode){const s=document.createElement("script");s.src="qr.js";s.onload=()=>cedula(o);s.onerror=()=>s.remove();document.body.append(s);return}
   /* hoy el QR abre la ficha real en la tienda actual; con la tienda propia abrirá la ficha nueva */
-  const q=qrcode(0,"M");q.addData(o.url+"?ref=qr-sala");q.make();
+  const q=qrcode(0,"M");q.addData(o.url.includes("#")?o.url.replace("#","?ref=qr-sala#"):o.url+"?ref=qr-sala");q.make();
   dlg.innerHTML=`<p class="mono mut">Vista previa · cédula de sala</p><div class="papel"><h2>${esc(o.t)}</h2><p><b>${esc(slugNombre(o))}</b></p>
    <p class="mono">${[o.tecnica,o.medidas,o.disp?mxn(o.precio):null].filter(Boolean).map(esc).join("<br>")}</p>
    ${q.createSvgTag({cellSize:4,margin:8,scalable:true})}<p class="mono">Escanea para ver la obra<br>CUCO ARTS</p></div>
-   <p class="mono mut">El código abre la ficha en store.cucoarts.com</p><form method="dialog"><button class="pill">Cerrar</button></form>`;
+   <p class="mono mut">El código abre la ficha en ${o.url.includes("#")?"cucoarts.com/tienda":"store.cucoarts.com"}</p><form method="dialog"><button class="pill">Cerrar</button></form>`;
   dlg.showModal();
 }
 main.addEventListener("click",ev=>{const b=ev.target.closest("[data-cedula]");if(b)cedula(porId.get(b.dataset.cedula))});
 
 /* ---------- 2. ficha ---------- */
+/* Obra fuera de México (o.ubic): sin pago en línea, se pide cotización por correo. Texto por aprobar. */
+const notaFuera=o=>`Esta obra se encuentra en ${o.ubic}. Su envío tiene un costo y un tiempo distintos; lo cotizamos contigo antes de cobrar.`;
+const cotiza=(o,id)=>`<a class="comprar" ${id?'id="bComprar" ':""}href="${esc("mailto:hello@cucoarts.com?subject="+encodeURIComponent("Cotizar envío: "+o.t+" · "+slugNombre(o))+"&body="+encodeURIComponent("Hola, quiero cotizar el envío de «"+o.t+"», de "+slugNombre(o)+" ("+mxn(o.precio)+").\n\nCiudad y país de entrega:\nCódigo postal:\n\nMi nombre:\n"))}">Cotizar envío</a>`;
 function escala(o){
   const {w,h,redonda}=o.dims, P=170, chica=Math.max(w,h)<=35;
   const alto=Math.max(P,h+20)+16, piso=alto-8, xp=10, ox=xp+50+30;
@@ -202,7 +205,8 @@ function ficha(h){
     ...(o.cert?[enlaceVisto(o.cert.url,"Registro de autenticidad "+o.cert.id,[o.cert.sello,"Certificado digital CUCO ARTS"].filter(Boolean).join(" · "),"cert")]:[])];
   const deQuien=[...eventosDe(a),...(!o.husky&&H.artistas.includes(o.a)?[expoHusky("Expuso en "+H.sede)]:[]),...muralesDe(a),...episodiosDe(a,2)];
   const otras=O.filter(x=>x.a===o.a&&x.h!==o.h&&x.disp).slice(0,8);
-  const boton=o.disp?(C.activo?C.botones(o):`<a class="comprar" id="bComprar" href="${esc(o.url)}">Comprar</a><p class="nota mono mut">La compra se completa en store.cucoarts.com</p>`)
+  const boton=o.disp&&o.ubic?`<p class="nota">${esc(notaFuera(o))}</p>${cotiza(o,true)}<p class="nota mono mut">Se abre tu correo. Si no abre, escríbenos a hello@cucoarts.com</p>`
+    :o.disp?(C.activo?C.botones(o):`<a class="comprar" id="bComprar" href="${esc(o.url)}">Comprar</a><p class="nota mono mut">La compra se completa en store.cucoarts.com</p>`)
     :C.miPago(o.h)?`<div class="vendido"><a class="comprar" href="#/carrito">Apartada para ti: terminar el pago</a></div>`
     :o.apartada?`<div class="vendido"><p class="mono mut">Alguien la está pagando. Si no se completa, vuelve a estar disponible.</p><a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`
     :`<div class="vendido">${pideAlgo(a,"comprar")}<a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`;
@@ -217,7 +221,7 @@ function ficha(h){
     <dl class="bondades">${datos.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${boton}
     <div class="plegables">
-     <details><summary>Envío y entrega</summary><ul>
+     <details><summary>Envío y entrega</summary>${o.ubic?`<p>${esc(notaFuera(o))}</p>`:`<ul>
       <li>A domicilio en Monterrey, San Pedro, San Nicolás, Guadalupe, Apodaca, Escobedo y Santa Catarina: $200 MXN. De 2 a 10 días hábiles.</li>
       <li>A domicilio en Juárez, García y Santiago: $350 MXN.</li>
       <li>Envío nacional: $250 MXN económico para obra en papel sin marco; $650 MXN por DHL para lienzo o enmarcada. De 2 a 10 días hábiles.</li>
@@ -225,9 +229,9 @@ function ficha(h){
       <li>Punto de entrega acordado en el área metropolitana: $50 MXN.</li>
       <li>Estados Unidos, Unión Europea y Japón: tarifa base de $1,000 MXN (total por correo). De 5 a 30 días naturales. Impuestos de importación a cargo de quien compra.</li>
       ${o.enrollada?"<li>Para envíos internacionales, la tela puede viajar sin bastidor, enrollada en un tubo.</li>":""}
-     </ul><p><a href="https://store.cucoarts.com/policies/shipping-policy" target="_blank" rel="noopener">Política de envíos</a></p></details>
-     <details><summary>Devoluciones</summary><p>Tienes 30 días desde que recibes la obra para pedir una devolución; el envío de regreso corre por tu cuenta. Si llega dañada, avisa dentro de las 48 horas.</p><p><a href="https://store.cucoarts.com/policies/refund-policy" target="_blank" rel="noopener">Condiciones completas</a></p></details>
-     ${marco&&o.marco!=="incluido"?`<details><summary>Enmarcado</summary><p>Puedes pedirlo en tu carrito. Te enviamos el precio para que lo confirmes; no se cobra al pagar la obra, sino por transferencia o liga de pago.</p></details>`:""}
+     </ul><p>Las obras ubicadas fuera de México (hoy en París) tienen otro costo y tiempo de envío: se cotizan antes de cobrar.</p>`}<p><a href="envios.html" target="_blank" rel="noopener">Política de envíos</a></p></details>
+     <details><summary>Devoluciones</summary><p>Tienes 30 días desde que recibes la obra para pedir una devolución; el envío de regreso corre por tu cuenta. Si llega dañada, avisa dentro de las 48 horas.</p><p><a href="devoluciones.html" target="_blank" rel="noopener">Condiciones completas</a></p></details>
+     ${marco&&o.marco!=="incluido"&&!o.ubic?`<details><summary>Enmarcado</summary><p>Puedes pedirlo en tu carrito. Te enviamos el precio para que lo confirmes; no se cobra al pagar la obra, sino por transferencia o liga de pago.</p></details>`:""}
     </div>
    </div>
   </article>
@@ -241,9 +245,9 @@ function ficha(h){
    ${deLaPieza.length?`<div><h3>Esta pieza</h3><ul class="visto">${deLaPieza.join("")}</ul></div>`:""}
    ${deQuien.length?`<div><h3>Dónde ver a ${esc(a.nombre)}</h3><ul class="visto">${deQuien.slice(0,4).join("")}</ul></div>`:""}
    </div>
-   <div class="acciones centro">${o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">Cédula de sala con QR</button>`:pideAlgo(a)}${mural(a)}${fuera(a.perfil,"Su historia completa")}</div>
+   <div class="acciones centro">${o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">Cédula de sala con QR</button>`:pideAlgo(a)}${mural(a)}${a.perfil?fuera(a.perfil,"Su historia completa"):""}</div>
   </section>
-  ${o.disp?`<div class="compra-fija" id="fija"><b>${mxn(o.precio)}</b>${C.activo?C.botonFijo(o):`<a class="comprar" href="${esc(o.url)}">Comprar</a>`}</div>`:""}`;
+  ${o.disp?`<div class="compra-fija" id="fija"><b>${mxn(o.precio)}</b>${o.ubic?cotiza(o):C.activo?C.botonFijo(o):`<a class="comprar" href="${esc(o.url)}">Comprar</a>`}</div>`:""}`;
   document.body.classList.toggle("con-compra",o.disp);
   main.querySelectorAll(".minis button").forEach(b=>b.onclick=()=>{
     const p=main.querySelector(".visor .pista");
@@ -273,7 +277,7 @@ function sala(slug){
   <div class="sala">${a.retrato?`<img class="retrato" src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}">`:""}
    <div><h1>${esc(a.nombre)}</h1><p class="mono mut">${esc([a.ubicacion,a.tagline].filter(Boolean).join(" · "))}</p>
    <p class="texto">${esc(a.intro)}</p>
-   <div class="acciones">${fuera(a.perfil,"Su historia completa")}${a.ig?fuera("https://www.instagram.com/"+a.ig+"/","@"+esc(a.ig)):""}</div></div></div>
+   <div class="acciones">${a.perfil?fuera(a.perfil,"Su historia completa"):""}${a.ig?fuera("https://www.instagram.com/"+a.ig+"/","@"+esc(a.ig)):""}</div></div></div>
   ${paseo.length>1?`<section class="parada"><h2>Recorre su sala</h2>${recorrido("Obra de "+a.nombre+", una por una",paseo)}</section>`:""}
   <section class="parada libre"><h2>Toda su obra · ${disp} ${disp===1?"disponible":"disponibles"}</h2>${rejilla(suyas)}</section>
   ${ciudad.length||pide?`<section class="${ciudad.length>2?"parada":"parada corta"}"><h2>${esc(a.nombre)} en la ciudad</h2>${ciudad.length?`<ul class="visto expos">${ciudad.join("")}</ul>`:""}<div class="acciones centro">${pideAlgo(a)}${mural(a)}</div></section>`:""}`;

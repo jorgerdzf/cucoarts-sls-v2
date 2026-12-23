@@ -3,6 +3,7 @@
    Uso: MTY=<ruta a 03_data.js> node build_datos.js   (REPO=ruta opcional al frontend/public ya publicado) */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { paraWeb } = require('./fotos_propias');
+const { IMPRESA, dimsDe, aplicar, escribirDatos } = require('./catalogo_panel');
 const PUB = process.env.REPO || path.join(__dirname, '../../../frontend/public');
 const TIENDA = path.join(__dirname, '../../../frontend/public/tienda');
 const DATOS = PUB + '/artistas/datos';
@@ -77,21 +78,8 @@ const HUSKY = {
     const v = p.variants[0];
     const tecnica = x?.tecnica || li('Medium');
     const medidas = x?.medidas || li('Dimensions');
-    /* medidas: «A × B cm» (o A × B × C) y «N cm de diámetro» */
-    let dims = null;
-    const d = String(medidas || '').match(/^([\d.]+)\s*(?:cm\s*)?[×x]\s*([\d.]+)(?:\s*[×x]\s*([\d.]+))?\s*cm$/);
-    const dia = String(medidas || '').match(/^([\d.]+)\s*cm de diámetro$/);
-    const img0 = p.images[0];
-    if (dia) dims = { w: +dia[1], h: +dia[1], redonda: true };
-    else if (d) {
-      let w = +d[1], h = +d[2];
-      const r = img0 ? img0.width / img0.height : 1;
-      if ((r > 1.05 && w < h) || (r < .95 && w > h)) [w, h] = [h, w];
-      /* el catálogo no dice cuál es ancho y cuál alto: solo se sabe si la foto no es cuadrada */
-      dims = { w, h, fondo: d[3] ? +d[3] : 0, dudosa: w !== h && r >= .95 && r <= 1.05 };
-    }
-    const impresa = /grabado|serigraf|litograf|risograf|linograb|aguafuerte|aguatinta|punta seca|placa perdida|impres|print|etching|silkscreen/i.test(tecnica + ' ' + li('Medium'))
-      || ['grabado', 'serigrafia'].includes(x?.categoria);
+    const dims = dimsDe(medidas, p.images[0]);
+    const impresa = IMPRESA.test(tecnica + ' ' + li('Medium')) || ['grabado', 'serigrafia'].includes(x?.categoria);
     const artistaTxt = li('Artist');
     obras.push({
       h: p.handle, t: x?.titulo || limpio(p.title.split(/\s[–—]\s/)[0]), a: slug,
@@ -125,7 +113,10 @@ const HUSKY = {
   if (sinCopia.length) console.warn(`AVISO: ${sinCopia.length} fotos sin copia propia (quedan las de Shopify): ${[...new Set(sinCopia)].join(', ')}`);
   const faltan = HUSKY.obras.filter(h => !obras.some(o => o.h === h));
   const hoy = new Date().toLocaleDateString('en-CA'); // fecha local, no UTC
-  fs.writeFileSync(path.join(TIENDA, 'datos.js'), '/* Generado por backend/lambda/tienda/build_datos.js. No editar a mano. */\nwindow.CUCO=' + JSON.stringify({ generado: hoy, artistas, obras, husky: HUSKY }) + ';\n');
+  /* lo editado y publicado en el panel manda sobre lo que diga Shopify */
+  const fCambios = path.join(__dirname, 'cambios.json');
+  const final = aplicar({ generado: hoy, artistas, obras, husky: HUSKY }, fs.existsSync(fCambios) ? leer(fCambios) : {});
+  fs.writeFileSync(path.join(TIENDA, 'datos.js'), escribirDatos(final));
   const sin = k => obras.filter(o => !o[k]).length;
   console.log({ productos: productos.length, obras: obras.length, omitidas: omitidas.length, artistas: Object.keys(artistas).length,
     disponibles: obras.filter(o => o.disp).length, sinDims: sin('dims'), sinTecnica: sin('tecnica'), sinMarco: sin('marco'), sinHecho: sin('hecho'), sinStock: obras.filter(o => o.stock == null).length,

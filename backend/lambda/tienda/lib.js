@@ -122,7 +122,8 @@ function cotizar(catalogo, items, envio) {
   for (const it of items) {
     const h = it && typeof it.h === 'string' ? it.h : '';
     const q = it && it.q === undefined ? 1 : it && it.q;
-    if (!Object.prototype.hasOwnProperty.call(catalogo.obras, h)) throw new ErrorTienda('obra_desconocida');
+    if (!Object.prototype.hasOwnProperty.call(catalogo.obras, h) || catalogo.obras[h].oculta) throw new ErrorTienda('obra_desconocida');
+    if (catalogo.obras[h].ubic) throw new ErrorTienda('cotizar_envio', 409, { items: [h] });     // fuera de México: sin cobro en línea
     if (!Number.isInteger(q) || q < 1 || q > 20) throw new ErrorTienda('cantidad');
     juntos.set(h, (juntos.get(h) || 0) + q);
     if (it.marco === true && !catalogo.obras[h].sinMarco) marcos.add(h);       // solo se anota: el enmarcado se cotiza después y no se cobra aquí
@@ -194,12 +195,23 @@ function firmaValida(crudo, encabezado, secreto, ahora = Math.floor(Date.now() /
   return firmas.some((f) => { const b = Buffer.from(f); return b.length === esperada.length && crypto.timingSafeEqual(b, esperada); });
 }
 
-/* Solo llaves de prueba: se rechaza todo lo demás antes de usarlo. El mensaje nunca incluye la llave. */
-function exigirLlavePrueba(llave) {
-  if (!/^(sk|rk)_test_[A-Za-z0-9_]+$/.test(llave || '')) throw new Error('La llave de Stripe no es de prueba (debe empezar con sk_test_ o rk_test_).');
+/* Dos modos, sin mezclas: la llave debe ser del mismo modo que la tienda. Todo lo que no sea «real» a propósito es prueba.
+ * Los mensajes nunca incluyen la llave. */
+const MODOS = ['prueba', 'real'];
+function exigirModo(modo) {
+  const m = modo || 'prueba';
+  if (!MODOS.includes(m)) throw new Error('Modo de tienda desconocido: debe ser «prueba» o «real».');
+  return m;
+}
+function exigirLlave(llave, modo) {
+  const t = exigirModo(modo) === 'real' ? 'live' : 'test';
+  if (!new RegExp(`^(sk|rk)_${t}_[A-Za-z0-9_]+$`).test(llave || '')) throw new Error(t === 'test'
+    ? 'La llave de Stripe no es de prueba (debe empezar con sk_test_ o rk_test_).'
+    : 'La llave de Stripe no es real (en modo real debe empezar con sk_live_ o rk_live_).');
   return llave;
 }
+const exigirLlavePrueba = (llave) => exigirLlave(llave, 'prueba');     // la prueba local nunca usa otra cosa
 
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
-module.exports = { PAISES, LOCALES, esCorreo, zona, limpio, validarContacto, validarDireccion, opciones, PASOS, flujo, tituloPaso, RESERVA_MIN, MAX_LINEAS, ENVIOS, TRANSICIONES, ErrorTienda, repartoNormal, puedeCambiar, cotizar, parametrosSesion, formEncode, firmar, firmaValida, exigirLlavePrueba, sha256 };
+module.exports = { PAISES, LOCALES, esCorreo, zona, limpio, validarContacto, validarDireccion, opciones, PASOS, flujo, tituloPaso, RESERVA_MIN, MAX_LINEAS, ENVIOS, TRANSICIONES, ErrorTienda, repartoNormal, puedeCambiar, cotizar, parametrosSesion, formEncode, firmar, firmaValida, MODOS, exigirModo, exigirLlave, exigirLlavePrueba, sha256 };

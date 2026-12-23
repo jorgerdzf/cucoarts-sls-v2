@@ -8,8 +8,8 @@ const L = require('./lib');
 const API = 'https://api.stripe.com/v1';
 const VERSION = '2026-12-16.endive';   // versión que mostraba la documentación el 22-dic-2026
 
-function crearStripe(llave, pedir = fetch) {
-  L.exigirLlavePrueba(llave);
+function crearStripe(llave, pedir = fetch, modo = 'prueba') {
+  L.exigirLlave(llave, modo);
   async function llamar(metodo, ruta, cuerpo, idem) {
     const r = await pedir(API + ruta, {
       method: metodo,
@@ -30,7 +30,7 @@ function crearStripe(llave, pedir = fetch) {
   }
   const id = (s) => encodeURIComponent(s);
   return {
-    modo: 'prueba',
+    modo,
     crearSesion: (params, idem) => llamar('POST', '/checkout/sessions', params, idem),
     leerSesion: (s) => llamar('GET', '/checkout/sessions/' + id(s)),
     expirarSesion: (s) => llamar('POST', `/checkout/sessions/${id(s)}/expire`),

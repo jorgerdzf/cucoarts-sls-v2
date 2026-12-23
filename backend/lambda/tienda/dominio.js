@@ -222,7 +222,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
     if (!p || s.payment_status !== 'paid') return;
     /* un pedido que ya se cobró (aunque luego se cancele o reembolse) no se vuelve a cumplir */
     if (p.historial.some((e) => e.estado === 'pagado') || !L.puedeCambiar(p.estado, 'pagado') || p.estado === 'revisar') return enviarCorreos(p.id);
-    if (s.livemode) return aRevisar(p, s, 'Llegó un pago en modo real a una tienda en modo de prueba.');
+    if (!!s.livemode !== (stripe.modo === 'real')) return aRevisar(p, s, s.livemode ? 'Llegó un pago en modo real a una tienda en modo de prueba.' : 'Llegó un pago de prueba a la tienda en modo real.');
     if (s.currency !== 'mxn' || s.amount_total !== p.total * 100) return aRevisar(p, s, `El importe cobrado (${s.amount_total} ${s.currency}) no coincide con el pedido (${p.total * 100} mxn).`);
 
     const tarde = p.estado !== PENDIENTE;   // ya se había liberado: se vende solo si la pieza sigue libre
@@ -380,7 +380,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
       .concat(L.flujo(metodo).map((id) => ({ id, titulo: L.tituloPaso(id, metodo), fecha: fechas[id] || null })));
     const c = p.cliente || {};
     return {
-      pedido: p.id, estado: p.estado, pasos, cobrado: !!fechas.pagado, cerrado: fechas[p.estado] || null,
+      modo: stripe.modo, pedido: p.id, estado: p.estado, pasos, cobrado: !!fechas.pagado, cerrado: fechas[p.estado] || null,
       items: p.items.map((l) => ({ h: l.h, q: l.q, titulo: l.titulo, artistaNombre: l.artistaNombre })),
       total: p.total, envio: { metodo, nombre: p.envio.nombre, monto: p.envio.monto, ...pendienteDeEnvio(p) },
       transferencia: p.estado === TRANSFER ? { lineas: lineasBanco, concepto: p.id, total: p.total, hasta: p.reservaHasta } : null,

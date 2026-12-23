@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Catálogo · CUCO ARTS (local)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/estilo.css">
+<script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+.c-cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 0}
+.c-cab h1{font-size:22px;margin:0}
+.c-nav{display:flex;flex-wrap:wrap;gap:8px}
+.filtros-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+input:not([type=radio]):not([type=file]),select,textarea{min-height:44px;width:100%;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Neue Montreal",Arial,sans-serif;padding:0 8px}
+ul.obras-c{list-style:none;padding:0;margin:0}
+.obra-c{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px;margin-bottom:8px}
+.obra-c img,.sin-foto{width:64px;height:64px;object-fit:cover;border-radius:6px;background:var(--linea)}
+.obra-c>div{min-width:0;overflow-wrap:anywhere}
+.obra-c small{display:block}
+.et{display:inline-block;font:700 11px "Courier Prime",monospace;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0}
+.et.oculta{background:var(--ink);color:var(--bg)}.et.cambio{background:var(--mty);color:#232322;border-color:var(--mty)}
+.caja{background:var(--panel);border-radius:12px;padding:14px;margin-bottom:12px}
+.caja h2{font-size:17px;margin:0 0 10px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+textarea{padding:8px}
+fieldset{border:1.5px solid var(--ink);border-radius:10px;margin:12px 0 0;padding:10px}
+.fotos-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.fotos-c figure{margin:0;text-align:center}
+.fotos-c img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--bg);border-radius:8px}
+.fotos-c div{display:flex;gap:4px;justify-content:center}
+.fotos-c button{min-width:40px;min-height:44px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.subir{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
+.subir input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.subir:focus-within{outline:3px solid var(--tienda)}
+.dos label{display:grid;gap:4px;font:700 12px "Courier Prime",monospace;text-transform:uppercase}
+.estados label{display:flex;gap:10px;align-items:center;min-height:44px}
+.estados input{width:20px;height:20px;accent-color:var(--tienda)}
+.barra-c{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}
+.alerta{font-weight:700;border-left:5px solid var(--tienda);padding-left:8px}
+#msg{position:sticky;top:0;z-index:5;text-align:center;font-weight:700}
+#msg:not(:empty){background:var(--mty);color:#232322;padding:10px;border-radius:8px}
+.mas{text-align:center;margin:12px 0}
+</style>
+</head>
+<body>
+<main class="w">
+  <div class="c-cab">
+    <h1>Catálogo</h1>
+    <nav class="c-nav" aria-label="Secciones">
+      <button class="pill" type="button" id="bLista">Obras</button>
+      <button class="pill" type="button" id="bNueva">+ Obra nueva</button>
+      <button class="pill" type="button" id="bPub">Publicar (0)</button>
+      <button class="pill" type="button" id="bNube">Subir a internet</button>
+      <a class="pill" href="/" target="_blank" rel="noopener">Ver tienda</a>
+      <a class="pill" href="/panel">Pedidos</a>
+    </nav>
+  </div>
+  <p class="mono mut">«Publicar» cambia la tienda de esta computadora. Para la de internet: «Subir a internet».</p>
+  <p id="msg" role="status"></p>
+  <div id="vista"></div>
+</main>
+<script src="/catalogo/app.js"></script>
+</body>
+</html>

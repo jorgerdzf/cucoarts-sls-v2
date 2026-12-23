@@ -1,8 +1,14 @@
 /* Fotos propias de la tienda: bucket privado aparte y ruta /fotos/* en la distribución de cucoarts.com.
+   En el mismo bucket quedan lo que sube el panel de catálogo: fotos/catalogo/datos.js (público), tienda/obra/*.html
+   (páginas por obra, ruta /tienda/obra/*) y catalogo/ (privado: sin ruta en CloudFront; lo lee el servidor).
    (No van en el bucket del sitio: cada publicación borra lo que no está en el build.)
    Uso:
      node infra/cloudfront/fotos.js crear               Bucket privado, control de acceso (OAC) y permiso solo para CloudFront.
      node infra/cloudfront/fotos.js subir <carpeta>     Sube web/, zoom/, w360/, w540/, w800/ y correo/ bajo fotos/v1/ y cuenta.
+     node infra/cloudfront/fotos.js nuevas <panel_datos> [--subir]
+                                                        Fotos de obras publicadas en el panel de catálogo. Sin --subir solo
+                                                        las lista y no llama a AWS. Con --subir las agrega sin sobrescribir.
+                                                        Va ANTES de publicar la tienda que las usa.
      node infra/cloudfront/fotos.js activar             Respalda la distribución y agrega la ruta /fotos/*.
      node infra/cloudfront/fotos.js probar [carpeta]    Solo lee: pide fotos de cada tamaño y revisa que el sitio siga bien.
      node infra/cloudfront/fotos.js regresar            Respalda y quita SOLO la ruta /fotos/*. El bucket se queda.
@@ -20,6 +26,7 @@ const BUCKET = 'cucoarts-tienda-fotos';
 const OAC = 'cucoarts-tienda-fotos';
 const ORIGEN = 's3-cucoarts-tienda-fotos';
 const RUTA = '/fotos/*';
+const RUTAS = [RUTA, '/tienda/obra/*'];      // las dos salen del mismo bucket
 const POLITICA_CACHE = '658327ea-f89d-4fab-a63d-7e88639e58f6'; // administrada por AWS: CachingOptimized
 const CACHE = 'public, max-age=31536000, immutable';
 const CARPETAS = { w360: 'webp', w540: 'webp', w800: 'webp', web: 'webp', zoom: 'webp', correo: 'jpg' };
@@ -45,25 +52,25 @@ function poner(actual, oacId) {
     FieldLevelEncryptionId: '', CachePolicyId: POLITICA_CACHE,
   };
   cfg.Origins = lista([...cfg.Origins.Items.filter((o) => o.Id !== ORIGEN), origen]);
-  cfg.CacheBehaviors = lista([ruta, ...(cfg.CacheBehaviors.Items || []).filter((b) => b.PathPattern !== RUTA)]);
+  cfg.CacheBehaviors = lista([...RUTAS.map((p) => ({ ...copia(ruta), PathPattern: p })), ...(cfg.CacheBehaviors.Items || []).filter((b) => !RUTAS.includes(b.PathPattern))]);
   return cfg;
 }
 
 function quitar(actual) {
   const cfg = copia(actual);
-  cfg.CacheBehaviors = lista((cfg.CacheBehaviors.Items || []).filter((b) => b.PathPattern !== RUTA));
+  cfg.CacheBehaviors = lista((cfg.CacheBehaviors.Items || []).filter((b) => !RUTAS.includes(b.PathPattern)));
   cfg.Origins = lista(cfg.Origins.Items.filter((o) => o.Id !== ORIGEN));
   return cfg;
 }
 
 /* Para apply.js: restaurar un respaldo anterior a las fotos no debe borrar la ruta /fotos/* que ya esté puesta. */
 function conservarFotos(guardada, actual) {
-  const ruta = (actual.CacheBehaviors.Items || []).find((b) => b.PathPattern === RUTA);
-  if (!ruta) return guardada;
-  const origen = actual.Origins.Items.find((o) => o.Id === ruta.TargetOriginId);
+  const rutas = (actual.CacheBehaviors.Items || []).filter((b) => RUTAS.includes(b.PathPattern));
+  if (!rutas.length) return guardada;
+  const origenes = actual.Origins.Items.filter((o) => rutas.some((r) => r.TargetOriginId === o.Id));
   const cfg = copia(guardada);
-  cfg.Origins = lista([...cfg.Origins.Items.filter((o) => o.Id !== origen.Id), origen]);
-  cfg.CacheBehaviors = lista([ruta, ...(cfg.CacheBehaviors.Items || []).filter((b) => b.PathPattern !== RUTA)]);
+  cfg.Origins = lista([...cfg.Origins.Items.filter((o) => !origenes.some((n) => n.Id === o.Id)), ...origenes]);
+  cfg.CacheBehaviors = lista([...rutas, ...(cfg.CacheBehaviors.Items || []).filter((b) => !rutas.some((r) => r.PathPattern === b.PathPattern))]);
   return cfg;
 }
 
@@ -94,8 +101,8 @@ function guardarDist(actual, cfg) {
   aws(['cloudfront', 'update-distribution', '--id', DIST, '--if-match', actual.ETag, '--distribution-config', tmp('cf-fotos-dist.json', cfg)]);
   console.log('Distribución actualizada. Esperando a que se propague (5 a 15 minutos)...');
   correr(['cloudfront', 'wait', 'distribution-deployed', '--id', DIST]);
-  aws(['cloudfront', 'create-invalidation', '--distribution-id', DIST, '--paths', RUTA]);
-  console.log('Propagada y caché de /fotos/* limpiada.');
+  aws(['cloudfront', 'create-invalidation', '--distribution-id', DIST, '--paths', ...RUTAS]);
+  console.log('Propagada y caché de ' + RUTAS.join(' y ') + ' limpiada.');
 }
 
 /* lo que hay en el bucket: llave -> tamaño */
@@ -124,7 +131,7 @@ function crear() {
   aws(['s3api', 'put-bucket-policy', '--bucket', BUCKET, '--policy', tmp('cf-fotos-politica.json', {
     Version: '2012-10-17',
     Statement: [{ Sid: 'SoloCloudFront', Effect: 'Allow', Principal: { Service: 'cloudfront.amazonaws.com' }, Action: 's3:GetObject',
-      Resource: `arn:aws:s3:::${BUCKET}/*`, Condition: { StringEquals: { 'AWS:SourceArn': arn } } }],
+      Resource: [`arn:aws:s3:::${BUCKET}/fotos/*`, `arn:aws:s3:::${BUCKET}/tienda/obra/*`], Condition: { StringEquals: { 'AWS:SourceArn': arn } } }],
   })]);
   console.log('Permiso de lectura: solo la distribución', DIST);
   console.log('LISTO crear. El sitio no cambió.');
@@ -147,6 +154,33 @@ function subir(carpeta) {
   console.log(`LISTO subir: ${todas.length} de ${todas.length} fotos en el bucket, con el tamaño correcto.`);
 }
 
+/* Fotos subidas en el panel (nombre «n-…») que usa alguna obra ya publicada ahí. No van en fotos.json. */
+function delPanel(panelDatos) {
+  const datos = require('../../backend/lambda/tienda/catalogo_panel').leerDatos(fs.readFileSync(path.join(panelDatos, 'datos.js'), 'utf8'));
+  const nombres = [...new Set(datos.obras.flatMap((o) => o.imgs.map((i) => (i.u.match(/^\/fotos\/v1\/web\/(n-[0-9a-f]+)\.webp$/) || [])[1])).filter(Boolean))];
+  return nombres.flatMap((n) => Object.entries(CARPETAS).map(([c, ext]) => ({ archivo: path.join(panelDatos, 'fotos', c, `${n}.${ext}`), llave: `fotos/v1/${c}/${n}.${ext}`, ext })));
+}
+
+function nuevas(panelDatos, subirlas) {
+  if (!panelDatos) throw new Error('Falta la carpeta de datos del panel (panel_datos).');
+  const todas = delPanel(panelDatos);
+  const faltan = todas.filter((f) => !fs.existsSync(f.archivo));
+  if (faltan.length) throw new Error(`Faltan ${faltan.length} archivos (ej. ${faltan[0].archivo}). No se subió nada.`);
+  const mb = todas.reduce((s, f) => s + fs.statSync(f.archivo).size, 0) / 1e6;
+  console.log(`${todas.length} archivos (${todas.length / 6} fotos), ${mb.toFixed(1)} MB, a s3://${BUCKET}/fotos/v1/`);
+  if (!subirlas) { todas.forEach((f) => console.log('  ' + f.llave)); return console.log('Solo lista: no se tocó AWS. Para subirlas agrega --subir.'); }
+  if (!existeBucket()) throw new Error('El bucket no existe: primero "crear".');
+  const hay = enBucket();
+  for (const f of todas.filter((x) => !hay.has(x.llave))) {
+    correr(['s3api', 'put-object', '--bucket', BUCKET, '--key', f.llave, '--body', f.archivo, '--if-none-match', '*',
+      '--content-type', f.ext === 'jpg' ? 'image/jpeg' : 'image/webp', '--cache-control', CACHE]);
+  }
+  const despues = enBucket();
+  const mal = todas.filter((f) => despues.get(f.llave) !== fs.statSync(f.archivo).size);
+  if (mal.length) throw new Error(`${mal.length} archivos no quedaron completos (ej. ${mal[0].llave}).`);
+  console.log(`LISTO nuevas: ${todas.length} de ${todas.length} en el bucket.`);
+}
+
 function activar() {
   if (!existeBucket()) throw new Error('El bucket no existe: primero "crear".');
   const oac = buscarOAC();
@@ -155,10 +189,10 @@ function activar() {
   const faltan = esperadas().filter((f) => !hay.has(f.llave)).length;
   if (faltan) throw new Error(`Faltan ${faltan} fotos en el bucket: primero "subir".`);
   const actual = leerDist();
-  const ruta = (actual.DistributionConfig.CacheBehaviors.Items || []).find((b) => b.PathPattern === RUTA);
-  if (ruta && ruta.TargetOriginId === ORIGEN) console.log('LISTO activar: la ruta /fotos/* ya estaba puesta. Sin cambios.');
+  const puestas = (actual.DistributionConfig.CacheBehaviors.Items || []).filter((b) => RUTAS.includes(b.PathPattern));
+  if (puestas.some((b) => b.TargetOriginId !== ORIGEN)) throw new Error('Ya existe una de esas rutas apuntando a otro origen. No se toca.');
+  if (puestas.length === RUTAS.length) console.log('LISTO activar: las rutas ' + RUTAS.join(' y ') + ' ya estaban puestas. Sin cambios.');
   else {
-    if (ruta) throw new Error('Ya existe una ruta /fotos/* de otro origen. No se toca.');
     guardarDist(actual, poner(actual.DistributionConfig, oac.Id));
     console.log('LISTO activar.');
   }
@@ -188,17 +222,17 @@ async function probar(carpeta) {
 
 function regresar() {
   const actual = leerDist();
-  if (!(actual.DistributionConfig.CacheBehaviors.Items || []).some((b) => b.PathPattern === RUTA)) return console.log('No hay ruta /fotos/*. Sin cambios.');
+  if (!(actual.DistributionConfig.CacheBehaviors.Items || []).some((b) => RUTAS.includes(b.PathPattern))) return console.log('No hay rutas de la tienda. Sin cambios.');
   console.log('AVISO: si la tienda publicada ya usa /fotos, se quedará sin fotos. Publica antes la versión anterior.');
   guardarDist(actual, quitar(actual.DistributionConfig));
   console.log('LISTO regresar. El bucket se conserva.');
 }
 
-module.exports = { poner, quitar, conservarFotos };
+module.exports = { poner, quitar, conservarFotos, delPanel };
 
 if (require.main === module) {
   const [modo, arg] = process.argv.slice(2);
-  const pasos = { crear, subir: () => subir(arg), activar, probar: () => probar(arg), regresar };
-  if (!pasos[modo]) { console.log('Uso: node infra/cloudfront/fotos.js crear | subir <carpeta> | activar | probar [carpeta] | regresar'); process.exit(1); }
+  const pasos = { crear, subir: () => subir(arg), nuevas: () => nuevas(arg, process.argv.includes('--subir')), activar, probar: () => probar(arg), regresar };
+  if (!pasos[modo]) { console.log('Uso: node infra/cloudfront/fotos.js crear | subir <carpeta> | nuevas <panel_datos> [--subir] | activar | probar [carpeta] | regresar'); process.exit(1); }
   Promise.resolve().then(pasos[modo]).catch((e) => { console.error('ERROR:', String(e.stderr || e.message).trim()); process.exit(1); });
 }

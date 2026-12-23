@@ -12,11 +12,16 @@
  *   sembrar (a mano)              da de alta en la tabla las piezas nuevas del catálogo */
 
 const L = require('./lib');
+const { conModo } = require('./store');
+const { crearCatalogoVivo, leerS3 } = require('./catalogo_vivo');
 const { crearDominio } = require('./dominio');
 const { crearCuentas } = require('./cuentas');
 const { crearDirecciones, proveedorAWS } = require('./direcciones');
 
-function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, ...deps }) {
+function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, ...deps }) {
+  const m = L.exigirModo(modo);
+  if ((m === 'real') !== (deps.stripe.modo === 'real')) throw new Error('El cobrador y la tienda no están en el mismo modo.');
+  deps.store = conModo(deps.store, m);
   const d = crearDominio({ ...deps, sal: webhookSecret });
   const cuentas = crearCuentas({ ...deps, sal: webhookSecret });
   const dirs = crearDirecciones({ store: deps.store, proveedor: deps.proveedorDirecciones, ahora: deps.ahora });
@@ -81,6 +86,7 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, ...deps
       let evento;
       try { evento = JSON.parse(crudo); } catch (e) { return reply(400, { ok: false, error: 'json' }); }
       if (!evento || !evento.id || !evento.data || !evento.data.object) return reply(400, { ok: false, error: 'evento' });
+      if (!!evento.livemode !== (m === 'real')) return reply(400, { ok: false, error: 'modo' });     // aviso de prueba en real, o al revés
       try { return reply(200, { ok: true, ...(await d.procesarEvento(evento)) }); }
       catch (e) { console.error('webhook', evento.type, e && e.message); return reply(500, { ok: false, error: 'reintentar' }); }
     },
@@ -104,14 +110,21 @@ async function enLambda() {
   const secreto = async (nombre) => (await ssm.send(new GetParameterCommand({ Name: nombre, WithDecryption: true }))).Parameter.Value;
   const { DynamoStore } = require('./store');
   const { crearStripe } = require('./stripe');
+  /* El modo se fija al publicar (TIENDA_MODO en serverless.yml). Las llaves reales viven en parámetros aparte, bajo
+   * …/tienda/real/, para que nunca se use por error una llave de prueba como real ni al revés. */
+  const modo = L.exigirModo(process.env.TIENDA_MODO);
+  const deModo = (nombre) => (modo === 'real' ? nombre.replace('/tienda/', '/tienda/real/') : nombre);
+  if (modo === 'real' && (process.env.STRIPE_SECRET_KEY || process.env.STRIPE_WEBHOOK_SECRET)) throw new Error('En modo real las llaves solo salen de SSM.');
   /* opcional: sin el parámetro, la tienda no ofrece transferencia. Los datos del banco nunca van en el repo. */
   const datosTransferencia = process.env.TRANSFERENCIA_PARAM ? await secreto(process.env.TRANSFERENCIA_PARAM).catch((e) => { if (e.name === 'ParameterNotFound') return null; throw e; }) : null;
-  return crearHandlers({
-    datosTransferencia,
+  /* catálogo que publica el panel; sin CATALOGO_BUCKET (o sin publicación todavía) se usa el empaquetado */
+  const vivo = crearCatalogoVivo({ base: require('./catalogo.json'), leer: process.env.CATALOGO_BUCKET ? leerS3(process.env.CATALOGO_BUCKET, region) : null });
+  const handlers = crearHandlers({
+    modo, datosTransferencia,
     store: new DynamoStore(process.env.TIENDA_TABLE),
-    stripe: crearStripe(process.env.STRIPE_SECRET_KEY || await secreto(process.env.STRIPE_KEY_PARAM)),
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || await secreto(process.env.STRIPE_WEBHOOK_PARAM),
-    catalogo: require('./catalogo.json'),
+    stripe: crearStripe(process.env.STRIPE_SECRET_KEY || await secreto(deModo(process.env.STRIPE_KEY_PARAM)), undefined, modo),
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || await secreto(deModo(process.env.STRIPE_WEBHOOK_PARAM)),
+    catalogo: vivo.catalogo,
     urlBase: process.env.URL_BASE,
     origen: process.env.ORIGEN,
     avisarA: process.env.NOTIFY_TO,
@@ -120,10 +133,19 @@ async function enLambda() {
     proveedorDirecciones: proveedorAWS(region),
     correo: correoSES(ses, SendEmailCommand, process.env.NOTIFY_FROM, process.env.NOTIFY_TO),
   });
+  return { handlers, vivo };
 }
+/* Lo que cobra o aparta exige un catálogo confiable; lo demás (avisos de Stripe, seguimiento) no se detiene por él. */
+const CON_CATALOGO = ['estado', 'cotizar', 'checkout', 'sembrar'];
 const lambda = (nombre) => async (ev) => {
   if (!listo) listo = enLambda().catch((e) => { listo = null; throw e; });
-  return (await listo)[nombre](ev);
+  const { handlers, vivo } = await listo;
+  try { await vivo.refrescar(); }
+  catch (e) {
+    console.error('catalogo', e.name);
+    if (CON_CATALOGO.includes(nombre)) return { statusCode: 503, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': process.env.ORIGEN || 'https://cucoarts.com', 'Cache-Control': 'no-store' }, body: JSON.stringify({ ok: false, error: 'interno' }) };
+  }
+  return handlers[nombre](ev);
 };
 
 module.exports = {

@@ -79,11 +79,31 @@ function toQuery(q) {
   return parts.length ? '?' + parts.join('&') : '';
 }
 
+// store.cucoarts.com (la tienda de Shopify) → la tienda propia. Solo actúa si algún día ese nombre apunta a esta
+// distribución; los nombres de obra (handle) son los mismos en las dos tiendas.
+var STORE_PAGES = {
+  '/policies/shipping-policy': '/tienda/envios.html',
+  '/policies/refund-policy': '/tienda/devoluciones.html',
+  '/policies/terms-of-service': '/tienda/condiciones.html',
+  '/policies/privacy-policy': '/privacidad',
+  '/pages/contact': '/tienda/contacto.html'
+};
+
+function storeTarget(key) {
+  var p = key.match(/^(?:\/collections\/[^/]+)?\/products\/([^\/.]+)$/);
+  if (p) { return '/tienda/obra/' + p[1] + '.html'; }
+  return Object.prototype.hasOwnProperty.call(STORE_PAGES, key) ? STORE_PAGES[key] : '/tienda/index.html';
+}
+
 function handler(event) {
   var request = event.request;
   var uri = request.uri;
   var host = request.headers.host ? request.headers.host.value.toLowerCase() : '';
   var query = toQuery(request.querystring);
+
+  if (host === 'store.cucoarts.com') {
+    return redirect(APEX + storeTarget(uri.replace(/\/+$/, '').toLowerCase()) + query);
+  }
 
   // 1. www → dominio principal
   if (host.indexOf('www.') === 0) {

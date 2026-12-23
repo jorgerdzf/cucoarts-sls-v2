@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-22",
+ "generado": "2026-12-23",
  "obras": {
   "mascara-mx-original-painting": {
    "h": "mascara-mx-original-painting",
@@ -130,7 +130,8 @@
    "autor": "Salvador López",
    "precio": 24000,
    "unidades": 1,
-   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-70.jpg"
+   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-70.jpg",
+   "ubic": "París, Francia"
   },
   "deepness-mx-original-painting": {
    "h": "deepness-mx-original-painting",
@@ -150,7 +151,8 @@
    "autor": "Salvador López",
    "precio": 28000,
    "unidades": 1,
-   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-56.jpg"
+   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-56.jpg",
+   "ubic": "París, Francia"
   },
   "florecer-mx-original-painting": {
    "h": "florecer-mx-original-painting",
@@ -160,7 +162,8 @@
    "autor": "Salvador López",
    "precio": 28000,
    "unidades": 1,
-   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-46.jpg"
+   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-46.jpg",
+   "ubic": "París, Francia"
   },
   "nenufares-mx-original-painting": {
    "h": "nenufares-mx-original-painting",
@@ -170,7 +173,8 @@
    "autor": "Salvador López",
    "precio": 18000,
    "unidades": 1,
-   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-63.jpg"
+   "img": "https://cucoarts.com/fotos/v1/correo/Salvador-63.jpg",
+   "ubic": "París, Francia"
   },
   "reflejos-mx-original-painting": {
    "h": "reflejos-mx-original-painting",
@@ -397,7 +401,7 @@
    "titulo": "La muerte florece",
    "artista": "jhoseph-mata",
    "autor": "Jhoseph Mata",
-   "precio": 3000,
+   "precio": 10000,
    "unidades": 1,
    "img": "https://cucoarts.com/fotos/v1/correo/Jhosh-14.jpg"
   },
@@ -418,7 +422,7 @@
    "titulo": "Conexión divina",
    "artista": "jhoseph-mata",
    "autor": "Jhoseph Mata",
-   "precio": 15500,
+   "precio": 3500,
    "unidades": 1,
    "img": "https://cucoarts.com/fotos/v1/correo/Jhosh-4.jpg"
   },
