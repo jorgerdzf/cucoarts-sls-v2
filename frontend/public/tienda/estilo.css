@@ -24,6 +24,7 @@ img{max-width:100%;display:block}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--artistas);outline-offset:2px}
 main:focus{outline:none}
+main:empty{min-height:100svh}
 .w{width:100%;max-width:1180px;margin:0 auto;padding-inline:16px}
 .mono{font-family:"Courier Prime","Courier New",monospace;font-size:13px;letter-spacing:.02em}
 .mut{color:var(--mut)}
@@ -54,6 +55,20 @@ p{margin:0 0 12px;text-wrap:pretty}
 
 /* filtros: colapsados por defecto */
 .barra{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:16px}
+.herram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 8px;max-width:480px;margin:0 auto 16px}
+.herram .pill{width:100%;min-height:48px;justify-content:center;gap:6px;padding:0 8px;white-space:nowrap}
+.herram .pill svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+@media(hover:none){.herram .pill:hover{background:transparent;color:var(--ink)}}
+.herram .pill[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.herram #bAzar:active svg{transform:rotate(180deg)}
+.herram .n{min-width:18px;height:18px;border-radius:999px;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center;font-size:11px;letter-spacing:0}
+.herram .pill[aria-expanded=true] .n,.herram .pill:hover .n{background:var(--bg);color:var(--ink)}
+@media(hover:none){.herram .pill[aria-expanded=false]:hover .n{background:var(--ink);color:var(--bg)}}
+.cuenta-obras{min-width:64px;text-align:center;font-family:"Courier Prime","Courier New",monospace;line-height:1}
+.cuenta-obras b{display:block;font-size:24px}
+.cuenta-obras small{display:block;margin-top:2px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.herram #bLim{grid-column:1/-1;justify-self:center;width:auto;min-height:44px;margin-top:4px;border:0;background:none;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:339px){.herram .pill svg{display:none}}
 .filtros{background:var(--panel);border-radius:12px;padding:16px;margin-bottom:16px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
 .filtros[hidden]{display:none}
 .campo{display:grid;gap:4px;min-width:0}
@@ -238,3 +253,6 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .casa.grande{font-size:15px;margin:0}
 .al-archivo{text-align:center;margin:28px 0 0}
 .al-archivo a{display:inline-flex;min-height:44px;align-items:center;font:400 13px "Courier Prime",monospace;color:var(--mut);text-underline-offset:3px}
+.cabeza p{text-wrap:balance}
+.cabeza .frase{min-height:2.9em;transition:opacity .35s}
+.cabeza .frase.fuera{opacity:0}

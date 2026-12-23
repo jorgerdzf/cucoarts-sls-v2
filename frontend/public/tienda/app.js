@@ -10,6 +10,11 @@ const mxn=n=>"$"+n.toLocaleString("es-MX")+" MXN";
 /* Las imágenes van completas desde el CDN de la tienda; ?width solo pide una copia más ligera, sin recorte. */
 const img=(u,w)=>u+(u.includes("?")?"&":"?")+"width="+w;
 const slugNombre=o=>o.autor||A[o.a].nombre;
+/* src + srcset: el navegador pide solo el ancho que la pantalla necesita (el mayor es el de siempre) */
+/* r < 1 solo en la rejilla: una foto vertical ocupa menos ancho dentro del cuadro y se pide más chica (sin recorte) */
+const fuentes=(u,anchos,sizes,r=1)=>`src="${esc(img(u,Math.round(anchos[anchos.length-1]*r)))}" srcset="${anchos.map(w=>esc(img(u,Math.round(w*r)))+" "+w+"w").join(",")}" sizes="${sizes}" decoding="async"`;
+/* medidas reales de .rejilla: 2 columnas, 3 desde 700 px y 4 desde 1040 px */
+const TAM_REJILLA="(min-width:1180px) 272px, (min-width:1040px) 23vw, (min-width:700px) 31vw, calc(50vw - 22px)";
 
 /* «Pieza única»: hecha a mano (no impresa) y con 1 en inventario. Regla derivada: la confirma Rob. */
 const MANO=["pintura","acuarela","dibujo","papel","mixta","escultura","urbano"];
@@ -30,11 +35,11 @@ const pintaTema=()=>{btnTema.textContent=oscuro()?"Modo día":"Modo noche"};
 btnTema.onclick=()=>{const n=oscuro()?"light":"dark";raiz.dataset.theme=n;try{localStorage.setItem("cucoarts-theme",n)}catch(e){}pintaTema()};
 addEventListener("storage",e=>{if(e.key==="cucoarts-theme"&&e.newValue){raiz.dataset.theme=e.newValue;pintaTema()}});
 pintaTema();
-document.getElementById("corte").textContent="Prototipo de diseño · datos del catálogo al "+D.generado+" · el precio y la disponibilidad oficiales son los de la tienda";
+document.getElementById("corte").textContent="Datos del catálogo al "+D.generado+" · el precio y la disponibilidad oficiales son los de la tienda";
 
 /* ---------- piezas comunes ---------- */
 const tarjeta=(o,i)=>`<li class="obra"><a href="#/obra/${esc(o.h)}">
- <div class="marco-img">${o.imgs[0]?`<img src="${esc(img(o.imgs[0].u,600))}" alt="${esc(o.t)}, de ${esc(slugNombre(o))}" ${i<4?"":'loading="lazy"'}>`:""}</div>
+ <div class="marco-img">${o.imgs[0]?`<img ${i<6?(i<2?'fetchpriority="high"':""):'loading="lazy" fetchpriority="low"'} ${fuentes(o.imgs[0].u,[360,533,600],TAM_REJILLA,Math.min(1,o.imgs[0].w/o.imgs[0].h||1))} alt="${esc(o.t)}, de ${esc(slugNombre(o))}">`:""}</div>
  <h3>${esc(o.t)}</h3><span class="autor">${esc(slugNombre(o))}</span>
  <span class="dato"><span${o.disp?"":' class="casa"'}>${o.disp?mxn(o.precio):agotada(o)}</span>${corta(o)?`<span class="unica">${corta(o)}</span>`:""}</span></a></li>`;
 const rejilla=l=>`<ul class="rejilla">${l.map(tarjeta).join("")}</ul>`;
@@ -53,11 +58,19 @@ function filtrar(){
   return l;
 }
 const opciones=(pares,v,todo)=>(todo?`<option value="">${todo}</option>`:"")+pares.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+/* Frases bajo el título: rotan cada 6 s. La base para editar está en TIENDA_PROPIA/frases_tienda.md. */
+const FRASES=["De artistas de aquí. Encuentra la pieza que te late.", "Tu primera obra puede ser de alguien de aquí.", "El arte de aquí también se puede ir contigo.", "Conoce a quien crea aquí y llévate algo suyo.", "Date una vuelta. Tu tesoro puede estar aquí.", "Hay algo aquí que todavía no sabes que quieres.", "Busca con calma, hasta que una te haga ojitos.", "Descubre talento que quizá no conocías.", "Comprar arte local es echarle la mano a quien crea.", "Que el talento de aquí siga creando.", "Apuéstale a la gente que crea en tu ciudad.", "Apoya el arte local y disfrútalo en casa.", "Llévate un pedacito de la ciudad.", "Monterrey también se cuelga en la pared.", "Entre cerros y barrios hay mucho por descubrir.", "Orgullo regio, en arte.", "Regala algo con sello de aquí.", "Para quien ya lo tiene todo, arte de Monterrey.", "Un pedacito de Monterrey para quien está lejos.", "Esa pared en blanco ya te está pidiendo algo.", "Haz espacio para el arte.", "Que tu casa hable también de tu ciudad."];
+let iFrase=Math.floor(Math.random()*FRASES.length);
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{
+  const p=document.getElementById("frase");if(!p||document.hidden)return;
+  p.classList.add("fuera");
+  setTimeout(()=>{iFrase=(iFrase+1)%FRASES.length;p.textContent=FRASES[iFrase];p.classList.remove("fuera")},350);
+},6000);
 function catalogo(){
   const arts=Object.values(A).sort((x,y)=>x.nombre.localeCompare(y.nombre,"es")).map(a=>[a.slug,a.nombre]);
   const cats=Object.entries(TEC).filter(([k])=>O.some(o=>o.cat===k));
-  main.innerHTML=`<div class="cabeza"><h1>Arte original de Monterrey</h1><p class="mono mut">Directo de sus artistas, con nombre y apellido</p></div>
-  <div class="barra"><button class="pill" type="button" id="bFil" aria-expanded="${F.abierto}" aria-controls="fil"></button><button class="pill" type="button" id="bAzar">Revolver</button><button class="pill" type="button" id="bLim" hidden>Quitar filtros</button><span class="mono mut" id="cuenta" role="status"></span></div>
+  main.innerHTML=`<div class="cabeza"><h1>Arte original de Monterrey</h1><p class="mono mut frase" id="frase">${FRASES[iFrase]}</p></div>
+  <div class="herram"><button class="pill" type="button" id="bFil" aria-expanded="${F.abierto}" aria-controls="fil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10M17 7h4M3 17h4M11 17h10"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Filtrar</span><b class="n" hidden></b></button><span class="cuenta-obras" id="cuenta" role="status"></span><button class="pill" type="button" id="bAzar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c5 0 7-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span>Revolver</span></button><button class="pill" type="button" id="bLim" hidden>Quitar filtros</button></div>
   <form class="filtros" id="fil" ${F.abierto?"":"hidden"}>
    <div class="campo"><label for="fa">Artista</label><select id="fa" name="a">${opciones(arts,F.a,"Todos")}</select></div>
    <div class="campo"><label for="ft">Técnica</label><select id="ft" name="t">${opciones(cats,F.t,"Todas")}</select></div>
@@ -69,8 +82,8 @@ function catalogo(){
   const form=document.getElementById("fil"),bf=document.getElementById("bFil"),bl=document.getElementById("bLim"),res=document.getElementById("res");
   const pinta=()=>{
     const l=filtrar(),n=[F.a,F.t,F.s,F.p].filter(Boolean).length+(F.d?0:1);
-    bf.textContent="Filtrar"+(n?" ("+n+")":"");bl.hidden=!n;
-    document.getElementById("cuenta").textContent=l.length+(l.length===1?" obra":" obras");
+    const bn=bf.querySelector(".n");bn.textContent=n;bn.hidden=!n;bf.setAttribute("aria-label",n?`Filtrar, ${n} ${n===1?"filtro activo":"filtros activos"}`:"Filtrar");bl.hidden=!n;
+    document.getElementById("cuenta").innerHTML=`<b>${l.length}</b> <small>${l.length===1?"obra":"obras"}</small>`;
     res.innerHTML=l.length?rejilla(l.slice(0,F.n))+(l.length>F.n?`<div class="mas"><button class="pill" type="button" id="bMas">Ver más (${l.length-F.n})</button></div>`:""):`<p class="vacio">No hay obra con esa combinación. Quita un filtro para ver más.</p>`;
     const m=document.getElementById("bMas");if(m)m.onclick=()=>{const i=F.n;F.n+=24;pinta();res.querySelectorAll(".obra a")[i]?.focus({preventScroll:true})};
   };
@@ -136,16 +149,18 @@ function activaCarruseles(){
     pinta();
   });
 }
-const tira=(nombre,l)=>carrusel(nombre,l.map(o=>"<div"+tarjeta(o,9).slice(3,-5)+"</div>"),"tira");
+const tira=(nombre,l)=>carrusel(nombre,l.map(o=>"<div"+tarjeta(o,9).slice(3,-5).replace(TAM_REJILLA,"(min-width:700px) 340px, 62vw")+"</div>"),"tira");
 /* recorrido obra por obra: una pieza grande a la vez */
-const recorrido=(nombre,l)=>carrusel(nombre,l.map((o,i)=>`<article class="pieza"><a class="lienzo" href="#/obra/${esc(o.h)}"><img src="${esc(img(o.imgs[0].u,1000))}" alt="${esc(o.t)}, de ${esc(slugNombre(o))}" ${i?'loading="lazy"':""}></a>
+const recorrido=(nombre,l)=>carrusel(nombre,l.map((o,i)=>`<article class="pieza"><a class="lienzo" href="#/obra/${esc(o.h)}"><img ${i?'loading="lazy"':""} ${fuentes(o.imgs[0].u,[600,800,1000],"(min-width:760px) 720px, 86vw")} alt="${esc(o.t)}, de ${esc(slugNombre(o))}"></a>
   <h3>${esc(o.t)}</h3><p>${esc(slugNombre(o))} · <span class="${o.disp?"mono":"casa"}">${o.disp?mxn(o.precio):agotada(o)}</span></p>
   <p class="mono mut">${esc([o.tecnica,o.medidas].filter(Boolean).join(" · "))}</p>
   <div class="acciones centro"><a class="pill" href="#/obra/${esc(o.h)}">Ver la obra</a><button type="button" class="pill" data-cedula="${esc(o.h)}">Cédula QR</button></div></article>`),"recorrido");
 
 /* ---------- cédula de sala con QR ---------- */
 const dlg=document.getElementById("cedula");
+/* qr.js solo hace falta al abrir una cédula: se pide hasta ese momento */
 function cedula(o){
+  if(!window.qrcode){const s=document.createElement("script");s.src="qr.js";s.onload=()=>cedula(o);s.onerror=()=>s.remove();document.body.append(s);return}
   /* hoy el QR abre la ficha real en la tienda actual; con la tienda propia abrirá la ficha nueva */
   const q=qrcode(0,"M");q.addData(o.url+"?ref=qr-sala");q.make();
   dlg.innerHTML=`<p class="mono mut">Vista previa · cédula de sala</p><div class="papel"><h2>${esc(o.t)}</h2><p><b>${esc(slugNombre(o))}</b></p>
@@ -183,7 +198,7 @@ function ficha(h){
     :C.miPago(o.h)?`<div class="vendido"><a class="comprar" href="#/carrito">Apartada para ti: terminar el pago</a></div>`
     :o.apartada?`<div class="vendido"><p class="mono mut">Alguien la está pagando. Si no se completa, vuelve a estar disponible.</p><a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`
     :`<div class="vendido">${pideAlgo(a,"comprar")}<a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`;
-  const fotos=o.imgs.map((i,n)=>`<div class="foto"><img src="${esc(img(i.u,1200))}" alt="${esc(o.t)}, de ${esc(slugNombre(o))}. Foto ${n+1}" tabindex="0" ${n?'loading="lazy"':""}></div>`);
+  const fotos=o.imgs.map((i,n)=>`<div class="foto"><img ${n?'loading="lazy"':'fetchpriority="high"'} ${fuentes(i.u,[600,800,1200],"(min-width:760px) 660px, 100vw")} alt="${esc(o.t)}, de ${esc(slugNombre(o))}. Foto ${n+1}" tabindex="0"></div>`);
   main.innerHTML=`<div class="migas mono"><a href="#/">← Todas las obras</a></div>
   <article class="ficha">
    <div class="galeria">${carrusel("Fotos de la obra",fotos,"visor")}
@@ -236,7 +251,7 @@ function ficha(h){
 function artistas(){
   const l=Object.values(A).sort((x,y)=>x.nombre.localeCompare(y.nombre,"es"));
   main.innerHTML=`<div class="cabeza"><h1>Artistas</h1><p class="mono mut">${l.length} salas, una por artista</p></div>
-  <ul class="artistas">${l.map(a=>{const n=O.filter(o=>o.a===a.slug&&o.disp).length;return `<li><a href="#/artista/${a.slug}"><div class="marco-img">${a.retrato?`<img src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy">`:""}</div><h2>${esc(a.nombre)}</h2><span class="mono mut">${n} ${n===1?"obra":"obras"}</span></a></li>`}).join("")}</ul>`;
+  <ul class="artistas">${l.map(a=>{const n=O.filter(o=>o.a===a.slug&&o.disp).length;return `<li><a href="#/artista/${a.slug}"><div class="marco-img">${a.retrato?`<img src="${esc(a.mini||a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy" decoding="async">`:""}</div><h2>${esc(a.nombre)}</h2><span class="mono mut">${n} ${n===1?"obra":"obras"}</span></a></li>`}).join("")}</ul>`;
   return "Artistas";
 }
 function sala(slug){
@@ -298,7 +313,7 @@ function ruta(){
   if(antes==="")F.y=scrollY;
   document.body.classList.remove("con-compra");
   const titulo=v==="obra"?ficha(decodeURIComponent(id)):v==="artista"?sala(id):v==="artistas"?artistas():v==="exposiciones"?expos():v==="expo"&&id==="husky"?expo():v===""?catalogo():v==="archivo"?archivo():v==="pedido"&&window.TIENDA_API?(window.Seguimiento.vista(main,id),"Tu obra en camino"):v==="carrito"&&C.activo?(C.vista(main),"Tu carrito"):v==="comprar"&&C.activo?(C.comprar(main),"Finalizar compra"):v==="cuenta"&&C.activo?(C.cuenta(main),"Mi cuenta"):v==="entrar"&&C.activo?(id&&C.entrar(main,id),"Entrando"):v==="gracias"&&C.activo?(C.gracias(main),"Tu pedido"):noEsta();
-  document.title=titulo+" · Tienda CUCO ARTS (prototipo)";
+  document.title=titulo+" · Tienda CUCO ARTS";
   const sec=v===""||v==="obra"||v==="archivo"||v==="pedido"?"obras":v.startsWith("artista")?"artistas":["carrito","comprar","gracias"].includes(v)&&C.activo?"carrito":(v==="cuenta"||v==="entrar")&&C.activo?"cuenta":"expos";
   document.querySelectorAll("[data-nav]").forEach(n=>n.toggleAttribute("aria-current",false));
   document.querySelector(`[data-nav=${sec}]`).setAttribute("aria-current","page");
@@ -309,6 +324,20 @@ function ruta(){
   antes=v;
 }
 history.scrollRestoration="manual";
-addEventListener("hashchange",ruta);
-if(window.TIENDA_API)C.iniciar(O).then(ruta);else ruta();
+/* Las vistas sin botones de compra se pintan sin esperar a /estado; al llegar la respuesta solo se repintan si algo cambió.
+   Ficha, carrito, cuenta, pedido y el regreso del cobrador siguen esperando al servidor. */
+let listo=!window.TIENDA_API;
+const vista=()=>location.hash.split("/")[1]||"";
+const sinEspera=()=>["","archivo","artistas","artista","exposiciones","expo"].includes(vista())&&!/[?&](cancelado|session_id)\b/.test(location.search);
+const disponibilidad=()=>O.map(o=>+o.disp+""+ +!!o.apartada).join("");
+addEventListener("hashchange",()=>{if(listo||sinEspera())ruta()});
+const pintada=sinEspera()?disponibilidad():null;
+if(listo||pintada!==null)ruta();
+if(!listo)C.iniciar(O).then(()=>{
+  listo=true;
+  if(!sinEspera())return ruta();
+  if(!C.activo)return;
+  if(pintada===disponibilidad())return void C.alCambiar(vista());
+  const y=scrollY;antes=null;ruta();scrollTo(0,y); /* antes=null: repintar no mueve el foco */
+});
 })();

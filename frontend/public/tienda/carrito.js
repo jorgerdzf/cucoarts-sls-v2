@@ -247,6 +247,7 @@ C.comprar=async function(main,foco){
   const paso3=cab_(3,"Pago")+(actual===3?`${estado.transferencia?`<fieldset class="metodos"><legend>¿Cómo quieres pagar?</legend>
       <label class="opcion"><input type="radio" name="pago" value="tarjeta"${transf?"":" checked"}><span>Tarjeta<small class="mono mut">En la página segura del cobrador</small></span></label>
       <label class="opcion"><input type="radio" name="pago" value="transferencia"${transf?" checked":""}><span>Transferencia bancaria<small class="mono mut">Te mandamos los datos a tu correo</small></span></label></fieldset>`:""}
+    ${transf?`<p class="pendiente" role="note"><b>Tienda en prueba: todavía no transfieras dinero.</b></p>`:""}
     <p>${transf?"Apartamos tu obra y queda pendiente hasta que confirmemos tu pago. Tienes 48 horas para transferir y responder el correo con tu comprobante.":"Pagas con tarjeta en la página segura del cobrador. No guardamos datos de tu tarjeta."}</p>
     <button type="button" class="comprar" id="bPagar">${transf?"Apartar y recibir los datos":"Pagar "+mxn(c.total)}</button>
     <p class="mono mut centro" id="estadoPago" role="status">${transf?"Total a transferir: "+mxn(c.total):`Al continuar se apartan tus piezas por ${estado.reservaMin} minutos.`}</p>

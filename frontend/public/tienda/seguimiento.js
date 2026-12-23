@@ -22,7 +22,7 @@ function dinero(d){
 }
 function banco(t){
   if(!t)return"";
-  return `<div class="seg-caja seg-banco"><h2>Datos para transferir</h2><p class="mono">${t.lineas.map(esc).join("<br>")}<br>Concepto: <b>${esc(t.concepto)}</b><br>Monto: <b>${mxn(t.total)}</b></p>
+  return `<div class="seg-caja seg-banco"><h2>Datos para transferir</h2><p><b>Tienda en prueba: todavía no transfieras dinero.</b></p><p class="mono">${t.lineas.map(esc).join("<br>")}<br>Concepto: <b>${esc(t.concepto)}</b><br>Monto: <b>${mxn(t.total)}</b></p>
    <p>Responde el correo con tu comprobante antes del ${esc(cuando(t.hasta*1000).replace(/\.$/,""))}.</p></div>`;
 }
 function marco(m){
