@@ -6,7 +6,7 @@
   const area=d.querySelector(".area"),img=d.querySelector("img"),dice=d.querySelector(".dice");
   let fotos=[],n=0,s=1,x=0,y=0,dedos=new Map(),movio=false,separa=0;
   const tope=()=>Math.max(3,(img.naturalWidth||0)/(img.clientWidth||1));
-  const original=u=>u.replace("/fotos/web/","/fotos/zoom/").replace(/([?&])width=\d+&?/,"$1").replace(/[?&]$/,"");
+  const original=u=>u.replace(/\/fotos\/v1\/(web|w\d+)\//,"/fotos/v1/zoom/").replace(/([?&])width=\d+&?/,"$1").replace(/[?&]$/,"");
   function pinta(){
     const mx=Math.max(0,(img.clientWidth*s-area.clientWidth)/2),my=Math.max(0,(img.clientHeight*s-area.clientHeight)/2);
     x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y));

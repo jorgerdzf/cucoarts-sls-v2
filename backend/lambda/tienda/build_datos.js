@@ -2,6 +2,7 @@
    Escribe frontend/public/tienda/datos.js.
    Uso: MTY=<ruta a 03_data.js> node build_datos.js   (REPO=ruta opcional al frontend/public ya publicado) */
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const { paraWeb } = require('./fotos_propias');
 const PUB = process.env.REPO || path.join(__dirname, '../../../frontend/public');
 const TIENDA = path.join(__dirname, '../../../frontend/public/tienda');
 const DATOS = PUB + '/artistas/datos';
@@ -103,7 +104,7 @@ const HUSKY = {
       marco: x?.marco || (/Frame included|Framing included/i.test(body) ? 'incluido' : /Frame not included/i.test(body) ? 'no incluido' : /Fram(e|ing)( is)? optional|Custom framing/i.test(body) ? 'opcional' : null),
       hecho: x?.hecho_en || li('Made in').replace(/,\s*(NL,\s*)?(MX|México)$/, '') || null,
       enrollada: /unstretched and rolled/i.test(body),
-      imgs: p.images.map(i => ({ u: i.src, w: i.width, h: i.height })),
+      imgs: p.images.map(i => ({ u: paraWeb(i.src), w: i.width, h: i.height })),
       cert: certs[p.handle] || null, husky: HUSKY.obras.includes(p.handle),
       url: 'https://store.cucoarts.com/products/' + p.handle, fecha: p.published_at,
     });
@@ -120,6 +121,8 @@ const HUSKY = {
   }
   const conObra = new Set(obras.map(o => o.a));
   for (const s in artistas) if (!conObra.has(s)) delete artistas[s];
+  const sinCopia = obras.flatMap(o => o.imgs.filter(i => !i.u.startsWith('/fotos/')).map(() => o.h));
+  if (sinCopia.length) console.warn(`AVISO: ${sinCopia.length} fotos sin copia propia (quedan las de Shopify): ${[...new Set(sinCopia)].join(', ')}`);
   const faltan = HUSKY.obras.filter(h => !obras.some(o => o.h === h));
   const hoy = new Date().toLocaleDateString('en-CA'); // fecha local, no UTC
   fs.writeFileSync(path.join(TIENDA, 'datos.js'), '/* Generado por backend/lambda/tienda/build_datos.js. No editar a mano. */\nwindow.CUCO=' + JSON.stringify({ generado: hoy, artistas, obras, husky: HUSKY }) + ';\n');

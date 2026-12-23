@@ -96,7 +96,7 @@ const texto=e=>ERRORES[e.message]||"No se pudo completar. No se hizo ningún car
 const vacio=()=>`<p class="vacio">Tu carrito está vacío.</p><div class="mas"><a class="pill" href="#/">Ver las obras</a></div>`;
 const linea=l=>{
   const o=obras.get(l.h),falta=l.libres<l.q,max=Math.min(l.libres,20);
-  return `<li class="linea${falta?" falta":""}"><a class="marco-img" href="#/obra/${esc(l.h)}" tabindex="-1" aria-hidden="true">${o.imgs[0]?`<img src="${esc(o.imgs[0].u+(o.imgs[0].u.includes("?")?"&":"?")+"width=200")}" alt="">`:""}</a>
+  return `<li class="linea${falta?" falta":""}"><a class="marco-img" href="#/obra/${esc(l.h)}" tabindex="-1" aria-hidden="true">${o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,200))}" alt="">`:""}</a>
    <div><h2><a href="#/obra/${esc(l.h)}">${esc(l.titulo)}</a></h2><span class="autor mut">${esc(l.artistaNombre)}</span>
     <span class="precio-l mono">${mxn(l.precio*l.q)}</span>
     ${falta?`<p class="aviso">${l.estado==="reservada"?"Apartada en este momento":l.libres>0?"Solo quedan "+l.libres:"Ya encontró casa"}</p>`:""}
@@ -188,7 +188,7 @@ const entregaOk=()=>!!compra.entregaLista;
 const destino=()=>compra.recoger?{recoger:true}:compra.direccion?{country:compra.direccion.country,postal_code:compra.direccion.postal_code}:null;
 const dirTexto=d=>[d.line1,d.interior&&"Int. "+d.interior,d.colonia,d.line2,d.postal_code,d.city,d.state,nombrePais(d.country)].filter(Boolean).join(", ");
 
-const o1=c=>{const o=obras.get(c.lineas[0].h);return o&&o.imgs[0]?`<img src="${esc(o.imgs[0].u+(o.imgs[0].u.includes("?")?"&":"?")+"width=160")}" alt="">`:""};
+const o1=c=>{const o=obras.get(c.lineas[0].h);return o&&o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,160))}" alt="">`:""};
 C.comprar=async function(main,foco){
   const yo=++turno;
   const cab=`<div class="cabeza"><h1>Finalizar compra</h1></div>`;
@@ -255,7 +255,7 @@ C.comprar=async function(main,foco){
 
   const conEntrega=actual>1&&!!c.envio.metodo, intl=conEntrega&&c.envio.metodo==="internacional";
   const total=mxn(conEntrega?c.total:c.subtotal), etiqueta=conEntrega&&!intl?"Total":intl?"Total hoy":"Subtotal";
-  const pedido=`<ul class="recibo">${c.lineas.map(l=>{const o=obras.get(l.h);return `<li>${o&&o.imgs[0]?`<img src="${esc(o.imgs[0].u+(o.imgs[0].u.includes("?")?"&":"?")+"width=160")}" alt="">`:""}<span><b>${esc(l.titulo)}</b>, de ${esc(l.artistaNombre)}${l.q>1?" x"+l.q:""}${l.enmarcar?`<small class="mono mut">Enmarcado por cotizar</small>`:""}</span><span class="mono">${mxn(l.precio*l.q)}</span></li>`}).join("")}</ul>
+  const pedido=`<ul class="recibo">${c.lineas.map(l=>{const o=obras.get(l.h);return `<li>${o&&o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,160))}" alt="">`:""}<span><b>${esc(l.titulo)}</b>, de ${esc(l.artistaNombre)}${l.q>1?" x"+l.q:""}${l.enmarcar?`<small class="mono mut">Enmarcado por cotizar</small>`:""}</span><span class="mono">${mxn(l.precio*l.q)}</span></li>`}).join("")}</ul>
     <dl class="totales"><div><dt>Obra</dt><dd>${mxn(c.subtotal)}</dd></div><div><dt>${intl?"Envío base":"Entrega"}</dt><dd>${conEntrega?(c.envio.monto?mxn(c.envio.monto):"Gratis"):"Por calcular"}</dd></div><div class="total"><dt>${etiqueta}</dt><dd>${total}</dd></div></dl>
     ${intl?`<p class="mono mut">El envío internacional se confirma por correo según tu dirección.</p>`:""}`;
   const nPiezas=c.lineas.reduce((s,l)=>s+l.q,0);

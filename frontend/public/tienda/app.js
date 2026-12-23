@@ -7,12 +7,20 @@ const main=document.getElementById("contenido");
 const porId=new Map(O.map(o=>[o.h,o]));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mxn=n=>"$"+n.toLocaleString("es-MX")+" MXN";
-/* Las imágenes van completas desde el CDN de la tienda; ?width solo pide una copia más ligera, sin recorte. */
-const img=(u,w)=>u+(u.includes("?")?"&":"?")+"width="+w;
+/* Copias más ligeras de cada foto, sin recorte (foto.js). */
+const img=Foto.url;
 const slugNombre=o=>o.autor||A[o.a].nombre;
 /* src + srcset: el navegador pide solo el ancho que la pantalla necesita (el mayor es el de siempre) */
 /* r < 1 solo en la rejilla: una foto vertical ocupa menos ancho dentro del cuadro y se pide más chica (sin recorte) */
-const fuentes=(u,anchos,sizes,r=1)=>`src="${esc(img(u,Math.round(anchos[anchos.length-1]*r)))}" srcset="${anchos.map(w=>esc(img(u,Math.round(w*r)))+" "+w+"w").join(",")}" sizes="${sizes}" decoding="async"`;
+/* prop = ancho/alto de la foto: con fotos propias se declara el ancho real de cada archivo («web» mide 1200 de lado largo) */
+const fuentes=(u,anchos,sizes,r=1,prop=1)=>{
+  let lista=anchos.map(w=>[img(u,Math.round(w*r)),w]);
+  if(Foto.propia(u)){
+    const grande=Math.round(1200*Math.min(1,prop||1));
+    lista=[360,540,800].concat(anchos[anchos.length-1]>800&&grande>800?[grande]:[]).map(w=>[img(u,w),Math.round(w/r)]);
+  }
+  return `src="${esc(lista[lista.length-1][0])}" srcset="${lista.map(([f,w])=>esc(f)+" "+w+"w").join(",")}" sizes="${sizes}" decoding="async"`;
+};
 /* medidas reales de .rejilla: 2 columnas, 3 desde 700 px y 4 desde 1040 px */
 const TAM_REJILLA="(min-width:1180px) 272px, (min-width:1040px) 23vw, (min-width:700px) 31vw, calc(50vw - 22px)";
 
@@ -151,7 +159,7 @@ function activaCarruseles(){
 }
 const tira=(nombre,l)=>carrusel(nombre,l.map(o=>"<div"+tarjeta(o,9).slice(3,-5).replace(TAM_REJILLA,"(min-width:700px) 340px, 62vw")+"</div>"),"tira");
 /* recorrido obra por obra: una pieza grande a la vez */
-const recorrido=(nombre,l)=>carrusel(nombre,l.map((o,i)=>`<article class="pieza"><a class="lienzo" href="#/obra/${esc(o.h)}"><img ${i?'loading="lazy"':""} ${fuentes(o.imgs[0].u,[600,800,1000],"(min-width:760px) 720px, 86vw")} alt="${esc(o.t)}, de ${esc(slugNombre(o))}"></a>
+const recorrido=(nombre,l)=>carrusel(nombre,l.map((o,i)=>`<article class="pieza"><a class="lienzo" href="#/obra/${esc(o.h)}"><img ${i?'loading="lazy"':""} ${fuentes(o.imgs[0].u,[600,800,1000],"(min-width:760px) 720px, 86vw",1,o.imgs[0].w/o.imgs[0].h)} alt="${esc(o.t)}, de ${esc(slugNombre(o))}"></a>
   <h3>${esc(o.t)}</h3><p>${esc(slugNombre(o))} · <span class="${o.disp?"mono":"casa"}">${o.disp?mxn(o.precio):agotada(o)}</span></p>
   <p class="mono mut">${esc([o.tecnica,o.medidas].filter(Boolean).join(" · "))}</p>
   <div class="acciones centro"><a class="pill" href="#/obra/${esc(o.h)}">Ver la obra</a><button type="button" class="pill" data-cedula="${esc(o.h)}">Cédula QR</button></div></article>`),"recorrido");
@@ -198,7 +206,7 @@ function ficha(h){
     :C.miPago(o.h)?`<div class="vendido"><a class="comprar" href="#/carrito">Apartada para ti: terminar el pago</a></div>`
     :o.apartada?`<div class="vendido"><p class="mono mut">Alguien la está pagando. Si no se completa, vuelve a estar disponible.</p><a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`
     :`<div class="vendido">${pideAlgo(a,"comprar")}<a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`;
-  const fotos=o.imgs.map((i,n)=>`<div class="foto"><img ${n?'loading="lazy"':'fetchpriority="high"'} ${fuentes(i.u,[600,800,1200],"(min-width:760px) 660px, 100vw")} alt="${esc(o.t)}, de ${esc(slugNombre(o))}. Foto ${n+1}" tabindex="0"></div>`);
+  const fotos=o.imgs.map((i,n)=>`<div class="foto"><img ${n?'loading="lazy"':'fetchpriority="high"'} ${fuentes(i.u,[600,800,1200],"(min-width:760px) 660px, 100vw",1,i.w/i.h)} alt="${esc(o.t)}, de ${esc(slugNombre(o))}. Foto ${n+1}" tabindex="0"></div>`);
   main.innerHTML=`<div class="migas mono"><a href="#/">← Todas las obras</a></div>
   <article class="ficha">
    <div class="galeria">${carrusel("Fotos de la obra",fotos,"visor")}

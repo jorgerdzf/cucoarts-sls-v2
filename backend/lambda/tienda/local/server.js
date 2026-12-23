@@ -24,14 +24,9 @@ const DATOS = path.resolve(process.argv[3] || process.env.TIENDA_DATOS || path.j
 const PARAM = '/cucoarts/dev/tienda/';
 /* Sugerencias de dirección: solo si se pide con --direcciones=<perfil de AWS>; cada búsqueda cuesta centavos. */
 const PERFIL_DIR = (process.argv.find((a) => a.startsWith('--direcciones=')) || '').split('=')[1];
-/* Fotos propias: --fotos=<carpeta con web/, zoom/ y manifiesto.json>. Sin esto se ven las de Shopify. */
+/* Fotos propias: --fotos=<carpeta con web/, zoom/, w360/, w540/, w800/ y correo/>. Sin esto se piden a cucoarts.com. */
 const FOTOS = (process.argv.find((a) => a.startsWith('--fotos=')) || '').slice(8);
-const mapaFotos = () => {
-  const m = JSON.parse(fs.readFileSync(path.join(FOTOS, 'manifiesto.json'), 'utf8')).fotos;
-  const nombres = Object.fromEntries(Object.entries(m).map(([u, d]) => [u, d.nombre]));
-  return `(()=>{const M=${JSON.stringify(nombres)};for(const o of window.CUCO.obras)for(const i of o.imgs){const n=M[i.u];if(n)i.u="/fotos/web/"+encodeURIComponent(n)+".webp"}})();`;
-};
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.otf': 'font/otf', '.ttf': 'font/ttf', '.webp': 'image/webp' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.otf': 'font/otf', '.ttf': 'font/ttf', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const geo = (operacion, params) => new Promise((ok, mal) => execFile('aws',
   ['geo-places', operacion, '--cli-input-json', JSON.stringify(params), '--output', 'json', '--profile', PERFIL_DIR, '--region', 'us-east-2'],
   { encoding: 'utf8', timeout: 15000, env: { ...process.env, PYTHONUTF8: '1', AWS_CLI_FILE_ENCODING: 'UTF-8' } },
@@ -133,15 +128,14 @@ const servidor = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' }); return res.end(paginaPago(sim[1]));
     }
     const ruta = decodeURIComponent(url.pathname);
-    if (FOTOS && ruta === '/fotos/mapa.js') { res.writeHead(200, { 'Content-Type': TIPOS['.js'], 'Cache-Control': 'no-store' }); return res.end(mapaFotos()); }
-    const foto = FOTOS && ruta.match(/^\/fotos\/(web|zoom)\/([^/\\]+\.webp)$/);
-    if (foto) { res.writeHead(200, { 'Content-Type': TIPOS['.webp'], 'Cache-Control': 'max-age=3600' }); return res.end(fs.readFileSync(path.join(FOTOS, foto[1], foto[2]))); }
+    const foto = ruta.match(/^\/fotos\/v1\/(web|zoom|w360|w540|w800|correo)\/([\w.-]+\.(?:webp|jpg))$/);
+    if (foto && !FOTOS) { res.writeHead(302, { Location: 'https://cucoarts.com' + ruta }); return res.end(); }
+    if (foto) { res.writeHead(200, { 'Content-Type': TIPOS[path.extname(foto[2])], 'Cache-Control': 'max-age=3600' }); return res.end(fs.readFileSync(path.join(FOTOS, foto[1], foto[2]))); }
     const f = path.join(WEB, ruta === '/' ? 'index.html' : ruta);
     if (!f.startsWith(WEB + path.sep) || !TIPOS[path.extname(f)]) { res.writeHead(404); return res.end('404'); }
     let b = fs.readFileSync(f);
     /* así la web sabe que aquí hay carrito; sin esta línea se comporta como el prototipo de diseño */
     if (path.basename(f) === 'index.html') b = b.toString('utf8').replace('<head>', '<head>\n<script>window.TIENDA_API="/api/tienda"</script>\n<link rel="icon" href="data:,">');
-    if (FOTOS && path.basename(f) === 'index.html') b = b.replace('<script src="datos.js"></script>', '<script src="datos.js"></script>\n<script src="fotos/mapa.js"></script>');
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)], 'Cache-Control': 'no-store' });
     res.end(b);
   } catch (e) {

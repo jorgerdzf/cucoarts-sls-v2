@@ -52,7 +52,7 @@ function pinta(main,d,extra){
     <p class="mono mut centro">Actualizamos estos pasos nosotros; no es rastreo en vivo del paquete.</p></div>
    <div class="seg-lado">
     ${banco(d.transferencia)}
-    <ul class="seg-obras">${d.items.map(x=>{const o=obras.find(o=>o.h===x.h),u=o&&o.imgs[0]&&o.imgs[0].u;return `<li><a href="#/obra/${esc(x.h)}">${u?`<img src="${esc(u+(u.includes("?")?"&":"?")+"width=400")}" alt="">`:""}<span><b>${esc(x.titulo)}</b><span class="mut">${esc(x.artistaNombre)}${x.q>1?" · x"+x.q:""}</span></span></a></li>`}).join("")}</ul>
+    <ul class="seg-obras">${d.items.map(x=>{const o=obras.find(o=>o.h===x.h),u=o&&o.imgs[0]&&o.imgs[0].u;return `<li><a href="#/obra/${esc(x.h)}">${u?`<img src="${esc(Foto.url(u,400))}" alt="">`:""}<span><b>${esc(x.titulo)}</b><span class="mut">${esc(x.artistaNombre)}${x.q>1?" · x"+x.q:""}</span></span></a></li>`}).join("")}</ul>
     <div class="seg-caja"><h2>Entrega</h2><p>${esc(d.envio.nombre)}</p><p class="mono">Pagado: ${d.cobrado?mxn(d.total):"aún no"}</p>${marco(d.enmarcado)}${dinero(d)}${d.correo?`<p class="mono mut">Avisos a ${esc(d.correo)}</p>`:""}</div>
     ${guia(d.guia)}
     <p class="centro"><a class="liga-a" href="mailto:hello@cucoarts.com?subject=${encodeURIComponent("Pedido "+d.pedido)}">¿Dudas? Escríbenos</a></p>

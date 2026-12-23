@@ -5,6 +5,8 @@
 
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
+const { paraCorreo } = require('./fotos_propias');
+
 const origen = process.argv[2];
 if (!origen) { console.error('Uso: node exportar_catalogo.js <ruta a datos.js>'); process.exit(1); }
 const ctx = { window: {} }; vm.createContext(ctx);
@@ -19,7 +21,7 @@ for (const o of obras) {
   if (!(o.precio > 0) || !Number.isInteger(o.precio)) throw new Error('precio inválido: ' + o.h);
   out[o.h] = {
     h: o.h, pieza: 'p-' + o.h, titulo: o.t, artista: o.a, autor: o.autor || artistas[o.a].nombre, precio: o.precio,
-    unidades: o.disp ? Math.max(1, o.stock || 1) : 0, img: o.imgs[0] ? o.imgs[0].u : null, ...(enPapel(o) ? { economico: true } : {}),
+    unidades: o.disp ? Math.max(1, o.stock || 1) : 0, img: o.imgs[0] ? paraCorreo(o.imgs[0].u) : null, ...(enPapel(o) ? { economico: true } : {}),
     ...(/escultura|relieve|objeto|acero/i.test(o.tecnica || '') ? { sinMarco: true } : {}),
   };
 }

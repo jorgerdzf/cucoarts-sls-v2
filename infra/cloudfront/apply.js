@@ -5,12 +5,13 @@
      node infra/cloudfront/apply.js activate   Publica la función, guarda un RESPALDO de la distribución, la asocia, activa la
                                                 compresión y las páginas 404 reales, y limpia la caché.
      node infra/cloudfront/apply.js rollback <archivo-de-respaldo.json>
-                                                Restaura la configuración guardada (quita la regla y deja todo como estaba).
+                                                Restaura la configuración guardada (quita la regla y deja todo como estaba; la ruta /fotos/* de fotos.js se conserva).
    Requiere el perfil de AWS "cucoarts". ORDEN: primero publicar el sitio nuevo (serverless s3sync), después "activate". */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { conservarFotos } = require('./fotos');
 
 const AWS = process.env.AWS_BIN || 'C:\\Program Files\\Amazon\\AWSCLIV2\\aws.exe';
 const PROFILE = 'cucoarts';
@@ -101,7 +102,7 @@ if (mode === 'prepare') {
   if (!src || !fs.existsSync(src)) { console.error('Indica el archivo de respaldo.'); process.exit(1); }
   const saved = JSON.parse(fs.readFileSync(src, 'utf8'));
   const cur = aws(['cloudfront', 'get-distribution-config', '--id', DIST]);
-  const upd = aws(['cloudfront', 'update-distribution', '--id', DIST, '--if-match', cur.ETag, '--distribution-config', file(tmp('cf-dist.json', saved.DistributionConfig))]);
+  const upd = aws(['cloudfront', 'update-distribution', '--id', DIST, '--if-match', cur.ETag, '--distribution-config', file(tmp('cf-dist.json', conservarFotos(saved.DistributionConfig, cur.DistributionConfig)))]);
   console.log('Distribución restaurada. Estado:', upd.Distribution.Status);
   const inv = aws(['cloudfront', 'create-invalidation', '--distribution-id', DIST, '--paths', '/*']);
   console.log('Invalidación creada:', inv.Invalidation.Id);
