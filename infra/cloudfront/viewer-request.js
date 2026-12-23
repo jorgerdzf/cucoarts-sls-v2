@@ -106,6 +106,11 @@ function handler(event) {
     return redirect(APEX + LEGACY[key]);
   }
 
+  // tienda propia: la web usa rutas relativas, así que /tienda se manda a su archivo
+  if (key === '/tienda') {
+    return redirect(APEX + '/tienda/index.html' + query);
+  }
+
   // archivos con extensión (assets, imágenes, sitemap, robots, 404.html…): sin cambios
   var last = base.split('/').pop();
   if (last.indexOf('.') !== -1) {
