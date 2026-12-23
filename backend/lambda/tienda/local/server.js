@@ -60,12 +60,13 @@ const stripe = llave ? crearStripe(llave) : crearSimulado({ archivo: path.join(D
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || (llave ? deSSM('stripe-webhook-secret') : null) || 'whsec_local_' + crypto.randomBytes(16).toString('hex');
 
 fs.mkdirSync(DATOS, { recursive: true });
-const correo = { async enviar({ para, asunto, texto }) { fs.appendFileSync(path.join(DATOS, 'correos.txt'), `\n===== ${new Date().toISOString()} (no enviado, solo archivo)\nPara: ${para}\nAsunto: ${asunto}\n\n${texto}\n`); } };
+const correo = { async enviar({ para, asunto, texto, html }) { if (html) fs.writeFileSync(path.join(DATOS, 'ultimo-correo.html'), html); fs.appendFileSync(path.join(DATOS, 'correos.txt'), `\n===== ${new Date().toISOString()} (no enviado, solo archivo)\nPara: ${para}\nAsunto: ${asunto}\n\n${texto}\n`); } };
 
 const store = new MemoryStore(path.join(DATOS, 'tienda.json'));
 const h = crearHandlers({
   store, stripe, correo, webhookSecret,
   catalogo: require('../catalogo.json'), urlBase: BASE + '/', avisarA: 'aviso-interno@example.com', origen: BASE, mostrarEnlace: true, proveedorDirecciones,
+  datosTransferencia: 'Banco: BANCO DE PRUEBA|CLABE: 000000000000000000|A nombre de: DATOS FICTICIOS',
 });
 
 const RUTAS = { 'GET /api/tienda/estado': h.estado, 'POST /api/tienda/direcciones': h.direcciones, 'POST /api/tienda/direcciones/elegir': h.direccionElegir, 'POST /api/tienda/cotizar': h.cotizar, 'POST /api/tienda/checkout': h.checkout,

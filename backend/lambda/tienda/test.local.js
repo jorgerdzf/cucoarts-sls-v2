@@ -69,7 +69,7 @@ async function armar(nuevoStore) {
   const stripe = crearSimulado({ ahora });
   const correos = [];
   const store = nuevoStore();
-  const h = crearHandlers({ store, stripe, catalogo, ahora, webhookSecret: SECRETO, urlBase: 'http://localhost/', avisarA: 'interno@example.com',
+  const h = crearHandlers({ store, stripe, catalogo, ahora, webhookSecret: SECRETO, urlBase: 'http://localhost/', avisarA: 'interno@example.com', datosTransferencia: 'Banco: PRUEBA|CLABE: 000000000000000000',
     correo: { enviar: async (m) => correos.push(m) } });
   await h.dominio.sembrar();
   const json = (r) => ({ status: r.statusCode, ...JSON.parse(r.body) });
@@ -95,6 +95,36 @@ async function armar(nuevoStore) {
 }
 
 const casos = {
+  async 'transferencia: aparta, manda datos y se confirma a mano'(x) {
+    const r = await x.comprar('unica', { pago: 'transferencia' });
+    assert(r.transferencia && r.seguimiento && !r.url);
+    assert.strictEqual((await x.pedido(r.pedido)).estado, 'pendiente_transferencia');
+    assert.strictEqual((await x.pieza('unica')).reservadas, 1);
+    assert(x.correos.some((m) => m.para === QUIEN.correo && /CLABE/.test(m.texto) && /Ver mi pedido/.test(m.html)));
+    assert((await x.seguir(r.pedido)).transferencia.lineas.length === 2);
+    x.avanzar(60); await x.h.dominio.conciliar();
+    assert.strictEqual((await x.pedido(r.pedido)).estado, 'pendiente_transferencia');
+    await x.g.confirmarPago(r.pedido);
+    assert.strictEqual((await x.pedido(r.pedido)).estado, 'pagado');
+    assert.strictEqual((await x.pieza('unica')).vendidas, 1);
+    assert(x.correos.some((m) => m.para === QUIEN.correo && /confirmamos/.test(m.asunto) && m.html));
+    assert.strictEqual((await x.seguir(r.pedido)).transferencia, null);
+    await assert.rejects(x.g.confirmarPago(r.pedido));
+  },
+  async 'transferencia: vence a las 48 h y libera la obra'(x) {
+    const r = await x.comprar('unica', { pago: 'transferencia' });
+    x.avanzar(48 * 60 + 1); await x.h.dominio.conciliar();
+    assert.strictEqual((await x.pedido(r.pedido)).estado, 'expirado');
+    assert.strictEqual((await x.pieza('unica')).libres, 1);
+  },
+  async 'transferencia: liberar a mano y máximo dos apartados por correo'(x) {
+    const a = await x.comprar('unica', { pago: 'transferencia' });
+    await x.comprar('otra', { pago: 'transferencia' });
+    assert.strictEqual((await x.comprar('grabado', { pago: 'transferencia' })).error, 'transferencias_abiertas');
+    await assert.rejects(x.g.cerrar(a.pedido, 'cancelado'));
+    await x.g.liberarApartado(a.pedido);
+    assert.strictEqual((await x.pieza('unica')).libres, 1);
+  },
   async 'el domicilio decide las entregas'(x) {
     const ver = async (destino, hh = 'unica') => (await x.post('cotizar', { items: [{ h: hh }], destino })).opciones;
     assert.deepStrictEqual(await ver(undefined), []);

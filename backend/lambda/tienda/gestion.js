@@ -5,6 +5,7 @@
 
 const crypto = require('crypto');
 const L = require('./lib');
+const { plantilla } = require('./correo');
 const { pendienteDeEnvio, enmarcado, pesos } = require('./dominio');
 
 const CERRADOS = ['cancelado', 'reembolsado'];
@@ -36,7 +37,8 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     const c = p.cliente || {};
     if (!c.correo) return false;
     const t = await dominio.asegurarSeguimiento(p);
-    await correo.enviar({ para: c.correo, asunto: `CUCO ARTS: ${asunto} (${p.id})`, texto: `${cuerpo}\n\nSigue tu obra aquí (enlace privado):\n${dominio.enlace(t)}\n\nDudas: hello@cucoarts.com\nCUCO ARTS` });
+    await correo.enviar({ para: c.correo, asunto: `CUCO ARTS: ${asunto} (${p.id})`, texto: `${cuerpo}\n\nSigue tu obra aquí (enlace privado):\n${dominio.enlace(t)}\n\nDudas: hello@cucoarts.com\nCUCO ARTS`,
+      html: plantilla({ urlBase: dominio.enlace('').replace(/#.*$/, ''), titulo: asunto.charAt(0).toUpperCase() + asunto.slice(1), parrafos: String(cuerpo).split('\n').filter(Boolean), boton: { texto: 'Ver mi pedido', url: dominio.enlace(t) }, nota: 'Pedido ' + p.id }) });
     return true;
   }
 
@@ -52,6 +54,31 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     if (aviso && a === 'enviado') avisado = await avisar(nuevo, 'tu obra va en camino', 'Ya enviamos tu obra.' + (g ? `\nPaquetería: ${g.paqueteria || 'por confirmar'}\nGuía: ${g.numero || 'por confirmar'}${g.url ? '\nRastreo: ' + g.url : ''}` : ''));
     if (aviso && a === 'listo_recoger') avisado = await avisar(nuevo, 'tu obra está lista', 'Tu obra está lista. Te escribimos para acordar el lugar y la hora.');
     return { estado: a, avisado };
+  }
+
+  /* La transferencia se confirma a mano, cuando el dinero ya está en el banco. Marca las piezas como vendidas y manda la confirmación. */
+  async function confirmarPago(id) {
+    const p = await leer(id);
+    if (p.estado !== 'pendiente_transferencia') throw new L.ErrorTienda('cambio', 409);
+    await cambiar(p, conEstado(p, 'pagado'), [
+      { del: { pk: 'PEND', sk: p.id } },
+      { put: { pk: 'CORREO', sk: p.id } },
+      { put: { pk: 'CTA#' + L.sha256(p.cliente.correo.toLowerCase()), sk: p.id } },
+      ...p.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { reservadas: -l.q, vendidas: l.q }, si: [['reservadas', '>=', l.q]] })),
+    ]);
+    await dominio.enviarCorreos(p.id);
+    return { estado: 'pagado', avisado: true };
+  }
+
+  /* Sin pago: la obra vuelve a la venta. */
+  async function liberarApartado(id) {
+    const p = await leer(id);
+    if (p.estado !== 'pendiente_transferencia') throw new L.ErrorTienda('cambio', 409);
+    await cambiar(p, conEstado(p, 'cancelado'), [
+      { del: { pk: 'PEND', sk: p.id } },
+      ...p.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, reservadas: -l.q }, si: [['reservadas', '>=', l.q]] })),
+    ]);
+    return { estado: 'cancelado', avisado: await avisar(await leer(id), 'liberamos tu apartado', 'No registramos tu transferencia, así que la obra volvió a la venta. Si ya pagaste, responde este correo con tu comprobante.') };
   }
 
   /* Para corregir un clic equivocado: borra la fecha del paso que se deshace. */
@@ -71,7 +98,7 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
   /* Cancelar o marcar reembolsado. El dinero se devuelve en el panel de Stripe; aquí solo se registra. */
   async function cerrar(id, estado, { aviso = true } = {}) {
     const p = await leer(id);
-    if (!CERRADOS.includes(estado) || p.estado === 'pendiente_pago' || !L.puedeCambiar(p.estado, estado)) throw new L.ErrorTienda('cambio', 409);
+    if (!CERRADOS.includes(estado) || p.estado === 'pendiente_pago' || p.estado === 'pendiente_transferencia' || !L.puedeCambiar(p.estado, estado)) throw new L.ErrorTienda('cambio', 409);
     await cambiar(p, conEstado(p, estado));
     const avisado = aviso ? await avisar(await leer(id), estado === 'cancelado' ? 'tu pedido se canceló' : 'registramos tu reembolso', estado === 'cancelado' ? 'Cancelamos tu pedido. Te escribimos sobre tu pago.' : 'Registramos el reembolso de tu pedido.') : false;
     return { estado, avisado };
@@ -171,7 +198,7 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     };
   }
 
-  return { resumen, avanzar, regresar, guardarGuia, cerrar, devolver, envioFinal, cotizarMarco, venderEnSala, anularSala, pesos };
+  return { resumen, confirmarPago, liberarApartado, avanzar, regresar, guardarGuia, cerrar, devolver, envioFinal, cotizarMarco, venderEnSala, anularSala, pesos };
 }
 
 module.exports = { crearGestion };

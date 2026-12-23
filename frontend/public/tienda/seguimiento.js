@@ -8,9 +8,9 @@ let turno=0, reloj=null, previo=null, firma="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mxn=n=>"$"+n.toLocaleString("es-MX")+" MXN";
 const cuando=iso=>new Date(iso).toLocaleString("es-MX",{timeZone:"America/Monterrey",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
-const TITULOS={pendiente_pago:"Esperando tu pago",pagado:"Ya recibimos tu pago",preparando:"Estamos preparando tu obra",empacada:"Tu obra ya está empacada",enviado:"Tu obra salió",en_camino:"Tu obra va en camino",listo_recoger:"Tu obra te espera",entregado:"Tu obra ya está en casa",cancelado:"Pedido cancelado",reembolsado:"Pedido reembolsado",expirado:"El pago no se completó",revisar:"Estamos revisando tu pedido"};
+const TITULOS={pendiente_pago:"Esperando tu pago",pendiente_transferencia:"Tu obra está apartada",pagado:"Ya recibimos tu pago",preparando:"Estamos preparando tu obra",empacada:"Tu obra ya está empacada",enviado:"Tu obra salió",en_camino:"Tu obra va en camino",listo_recoger:"Tu obra te espera",entregado:"Tu obra ya está en casa",cancelado:"Pedido cancelado",reembolsado:"Pedido reembolsado",expirado:"El pago no se completó",revisar:"Estamos revisando tu pedido"};
 const FIN=["entregado","cancelado","reembolsado","expirado"];
-const NOTAS={pagado:"El siguiente paso es prepararla.",preparando:"La revisamos y la dejamos lista para empacar.",empacada:"Protegida y lista para salir.",enviado:"Ya la entregamos para su envío.",en_camino:"Va hacia ti.",listo_recoger:"Te escribimos para acordar lugar y hora.",entregado:"Gracias por apoyar arte local.",pendiente_pago:"En cuanto el cobrador confirme, avanzamos.",revisar:"Te escribimos por correo.",expirado:"No se hizo ningún cargo.",cancelado:"Si hubo cargo, te escribimos sobre tu pago.",reembolsado:"Registramos el reembolso de tu pedido."};
+const NOTAS={pendiente_transferencia:"Falta tu transferencia. Cuando la confirmemos, te avisamos por correo.",pagado:"El siguiente paso es prepararla.",preparando:"La revisamos y la dejamos lista para empacar.",empacada:"Protegida y lista para salir.",enviado:"Ya la entregamos para su envío.",en_camino:"Va hacia ti.",listo_recoger:"Te escribimos para acordar lugar y hora.",entregado:"Gracias por apoyar arte local.",pendiente_pago:"En cuanto el cobrador confirme, avanzamos.",revisar:"Te escribimos por correo.",expirado:"No se hizo ningún cargo.",cancelado:"Si hubo cargo, te escribimos sobre tu pago.",reembolsado:"Registramos el reembolso de tu pedido."};
 
 function detiene(){turno++;clearTimeout(reloj);reloj=null;previo=null;firma=""}
 
@@ -19,6 +19,11 @@ function dinero(d){
   const e=d.envio;
   const t=e.porConfirmar?"Falta confirmar el costo final del envío; te escribimos por correo.":e.falta>0?`El envío final es ${mxn(e.final)}: faltan ${mxn(e.falta)} por cubrir.`:"";
   return t?`<p class="seg-falta">${t}</p>`:"";
+}
+function banco(t){
+  if(!t)return"";
+  return `<div class="seg-caja seg-banco"><h2>Datos para transferir</h2><p class="mono">${t.lineas.map(esc).join("<br>")}<br>Concepto: <b>${esc(t.concepto)}</b><br>Monto: <b>${mxn(t.total)}</b></p>
+   <p>Responde el correo con tu comprobante antes del ${esc(cuando(t.hasta*1000).replace(/\.$/,""))}.</p></div>`;
 }
 function marco(m){
   if(!m)return"";
@@ -46,6 +51,7 @@ function pinta(main,d,extra){
    <div><ol class="ruta${cerrado?" cerrada":""}">${pasos.map(paso).join("")}</ol>
     <p class="mono mut centro">Actualizamos estos pasos nosotros; no es rastreo en vivo del paquete.</p></div>
    <div class="seg-lado">
+    ${banco(d.transferencia)}
     <ul class="seg-obras">${d.items.map(x=>{const o=obras.find(o=>o.h===x.h),u=o&&o.imgs[0]&&o.imgs[0].u;return `<li><a href="#/obra/${esc(x.h)}">${u?`<img src="${esc(u+(u.includes("?")?"&":"?")+"width=400")}" alt="">`:""}<span><b>${esc(x.titulo)}</b><span class="mut">${esc(x.artistaNombre)}${x.q>1?" · x"+x.q:""}</span></span></a></li>`}).join("")}</ul>
     <div class="seg-caja"><h2>Entrega</h2><p>${esc(d.envio.nombre)}</p><p class="mono">Pagado: ${d.cobrado?mxn(d.total):"aún no"}</p>${marco(d.enmarcado)}${dinero(d)}${d.correo?`<p class="mono mut">Avisos a ${esc(d.correo)}</p>`:""}</div>
     ${guia(d.guia)}

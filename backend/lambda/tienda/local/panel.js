@@ -9,6 +9,8 @@ const { ErrorTienda } = require('../lib');
 function crearPanel({ gestion, base, aviso = '' }) {
   const archivos = { '/panel': ['panel.html', 'text/html; charset=utf-8'], '/panel/app.js': ['panel-app.js', 'text/javascript; charset=utf-8'] };
   const acciones = {
+    confirmarPago: (b) => gestion.confirmarPago(b.id),
+    liberarApartado: (b) => gestion.liberarApartado(b.id),
     avanzar: (b) => gestion.avanzar(b.id, { guia: b.guia, aviso: b.aviso !== false, de: b.de }),
     regresar: (b) => gestion.regresar(b.id),
     guia: (b) => gestion.guardarGuia(b.id, b.guia),

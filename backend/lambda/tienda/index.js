@@ -39,7 +39,7 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, ...deps
   return {
     dominio: d,
     estado: atender(async () => ({
-      modo: deps.stripe.modo, direcciones: dirs.activo, paises: L.PAISES, maxLineas: L.MAX_LINEAS, reservaMin: L.RESERVA_MIN,
+      modo: deps.stripe.modo, direcciones: dirs.activo, transferencia: !!deps.datosTransferencia, paises: L.PAISES, maxLineas: L.MAX_LINEAS, reservaMin: L.RESERVA_MIN,
       economicas: Object.values(deps.catalogo.obras).filter((o) => o.economico).map((o) => o.h), envios: Object.entries(L.ENVIOS).map(([id, e]) => ({ id, nombre: e.nombre, monto: e.monto, nota: e.nota })),
       disponibilidad: await d.disponibilidad(),
     })),
@@ -58,7 +58,7 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, ...deps
     checkout: atender(async (ev) => {
       const b = cuerpo(ev);
       const ip = ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp;
-      return d.crearCheckout({ items: b.items, envio: b.envio, ref: b.ref, anterior: b.anterior, contacto: b.contacto, direccion: b.direccion, ip });
+      return d.crearCheckout({ items: b.items, envio: b.envio, ref: b.ref, anterior: b.anterior, contacto: b.contacto, direccion: b.direccion, pago: b.pago, ip });
     }),
     /* cuenta: todo por POST para que ni el enlace ni la sesión queden en registros de acceso */
     cuentaEnlace: atender(async (ev) => cuentas.pedirEnlace(cuerpo(ev).correo, ipDe(ev))),
@@ -89,9 +89,9 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, ...deps
   };
 }
 
-const correoSES = (ses, SendEmailCommand, de, responderA) => ({ enviar: ({ para, asunto, texto }) => ses.send(new SendEmailCommand({
+const correoSES = (ses, SendEmailCommand, de, responderA) => ({ enviar: ({ para, asunto, texto, html }) => ses.send(new SendEmailCommand({
   FromEmailAddress: de, Destination: { ToAddresses: [para] }, ReplyToAddresses: [responderA],
-  Content: { Simple: { Subject: { Data: asunto, Charset: 'UTF-8' }, Body: { Text: { Data: texto, Charset: 'UTF-8' } } } },
+  Content: { Simple: { Subject: { Data: asunto, Charset: 'UTF-8' }, Body: { Text: { Data: texto, Charset: 'UTF-8' }, ...(html ? { Html: { Data: html, Charset: 'UTF-8' } } : {}) } } },
 })) });
 
 /* ---------- dependencias reales en AWS (todavía no desplegado) ---------- */
@@ -104,7 +104,10 @@ async function enLambda() {
   const secreto = async (nombre) => (await ssm.send(new GetParameterCommand({ Name: nombre, WithDecryption: true }))).Parameter.Value;
   const { DynamoStore } = require('./store');
   const { crearStripe } = require('./stripe');
+  /* opcional: sin el parámetro, la tienda no ofrece transferencia. Los datos del banco nunca van en el repo. */
+  const datosTransferencia = process.env.TRANSFERENCIA_PARAM ? await secreto(process.env.TRANSFERENCIA_PARAM).catch((e) => { if (e.name === 'ParameterNotFound') return null; throw e; }) : null;
   return crearHandlers({
+    datosTransferencia,
     store: new DynamoStore(process.env.TIENDA_TABLE),
     stripe: crearStripe(process.env.STRIPE_SECRET_KEY || await secreto(process.env.STRIPE_KEY_PARAM)),
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || await secreto(process.env.STRIPE_WEBHOOK_PARAM),

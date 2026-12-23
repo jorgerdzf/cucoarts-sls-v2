@@ -54,6 +54,7 @@ const repartoNormal = (artista) => [{ beneficiario: 'cuco', porcentaje: 30 }, { 
 /* Estados del pedido y cambios permitidos (los de entrega los usará el panel de la fase 4). */
 const TRANSICIONES = {
   pendiente_pago: ['pagado', 'expirado', 'cancelado', 'revisar'],
+  pendiente_transferencia: ['pagado', 'expirado', 'cancelado'],
   expirado: ['pagado', 'revisar'],
   cancelado: ['pagado', 'revisar', 'reembolsado'],
   pagado: ['preparando', 'cancelado', 'reembolsado'],
@@ -94,7 +95,7 @@ function validarContacto(c = {}) {
 }
 function validarDireccion(d) {
   if (!d || typeof d !== 'object') throw new ErrorTienda('direccion');
-  const out = { line1: limpio(d.line1, 120), colonia: limpio(d.colonia, 80), line2: limpio(d.line2, 120), city: limpio(d.city, 60), state: limpio(d.state, 60), postal_code: limpio(d.postal_code, 12), country: limpio(d.country, 2).toUpperCase() };
+  const out = { line1: limpio(d.line1, 120), colonia: limpio(d.colonia, 80), interior: limpio(d.interior, 20), line2: limpio(d.line2, 120), city: limpio(d.city, 60), state: limpio(d.state, 60), postal_code: limpio(d.postal_code, 12), country: limpio(d.country, 2).toUpperCase() };
   if (!PAISES.includes(out.country)) throw new ErrorTienda('pais');
   if (out.country === 'MX' ? !/^\d{5}$/.test(out.postal_code) : out.postal_code.length < 3) throw new ErrorTienda('codigo_postal');
   if (out.country === 'MX' && out.colonia.length < 2) throw new ErrorTienda('colonia');

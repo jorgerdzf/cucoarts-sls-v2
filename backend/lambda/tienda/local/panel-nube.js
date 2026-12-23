@@ -36,7 +36,7 @@ function crear(o, cargar) {
   const store = new DynamoStore(o.tabla, ddb, o.region);
   const correo = correoSES(new ses.SESv2Client({ region: o.region }), ses.SendEmailCommand, o.remitente, o.remitente);
   const catalogo = require('../catalogo.json');
-  const dominio = crearDominio({ store, correo, catalogo, urlBase: o.url });
+  const dominio = crearDominio({ store, correo, catalogo, urlBase: o.url, avisarA: o.remitente });
   const base = `http://localhost:${o.puerto}`;
   const panel = crearPanel({ base, gestion: crearGestion({ store, catalogo, correo, dominio }), aviso: `PANEL EN LA NUBE: tabla ${o.tabla}. Los cambios y correos son de verdad.` });
   const cuerpo = (req) => new Promise((ok, mal) => {

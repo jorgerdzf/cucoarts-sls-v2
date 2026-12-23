@@ -4,7 +4,7 @@ const vista=document.getElementById("vista"),msg=document.getElementById("msg");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mxn=n=>"$"+n.toLocaleString("es-MX")+" MXN";
 const cuando=iso=>new Date(iso).toLocaleString("es-MX",{timeZone:"America/Monterrey",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
-const NOMBRES={pendiente_pago:"Sin pagar",expirado:"Expirado",cancelado:"Cancelado",reembolsado:"Reembolsado",revisar:"REVISAR"};
+const NOMBRES={pendiente_pago:"Sin pagar",pendiente_transferencia:"Esperando transferencia",expirado:"Expirado",cancelado:"Cancelado",reembolsado:"Reembolsado",revisar:"REVISAR"};
 let datos=null,pestana="atender";
 const nombre=(e,hist)=>hist&&e==="pendiente_pago"?"Pedido hecho":datos.pasos[e]||NOMBRES[e]||e;
 const ERRORES={cambio:"Ese cambio ya no aplica (¿se hizo en otra ventana?). Recargamos la lista.",enlace:"El enlace de rastreo debe empezar con https://",monto:"Monto fuera del rango de la tarifa.",no_disponible:"Esa pieza ya no está libre (vendida o alguien la está pagando en línea). No la cobres.",cantidad:"Cantidad inválida.",obra_desconocida:"Elige una obra de la lista."};
@@ -13,7 +13,7 @@ async function api(ruta,cuerpo){
   const r=await fetch("/api/panel/"+ruta,{method:cuerpo?"POST":"GET",headers:{"X-Panel":"1",...(cuerpo?{"Content-Type":"application/json"}:{})},body:cuerpo?JSON.stringify(cuerpo):undefined});
   const j=await r.json();if(!j.ok)throw new Error(j.error);return j;
 }
-const porAtender=p=>p.estado==="revisar"||(!!p.siguiente&&p.cobrado)||(p.cobrado&&!["cancelado","reembolsado"].includes(p.estado)&&(p.envio.porConfirmar||p.envio.falta>0||(p.enmarcado&&p.enmarcado.estado!=="cobrado")))||(["cancelado","reembolsado"].includes(p.estado)&&p.cobrado&&!p.devuelta);
+const porAtender=p=>p.estado==="revisar"||p.estado==="pendiente_transferencia"||(!!p.siguiente&&p.cobrado)||(p.cobrado&&!["cancelado","reembolsado"].includes(p.estado)&&(p.envio.porConfirmar||p.envio.falta>0||(p.enmarcado&&p.enmarcado.estado!=="cobrado")))||(["cancelado","reembolsado"].includes(p.estado)&&p.cobrado&&!p.devuelta);
 const boton=(acc,txt,extra="")=>`<button type="button" class="pill" data-acc="${acc}" ${extra}>${txt}</button>`;
 
 function tarjeta(p){
@@ -31,12 +31,13 @@ function tarjeta(p){
    <p>${esc(e.nombre)}${p.exposicion?" · "+esc(p.exposicion):""}${p.ref?" · ref "+esc(p.ref):""}</p>
    ${p.motivo?`<p class="debe">${esc(p.motivo)}</p>`:""}${envio}${marco}
    <details><summary>Datos, reparto e historial</summary>
-    ${sala?"<p>Venta en persona, sin datos de comprador.</p>":`<p><b>${esc(c.nombre||"Sin datos todavía")}</b><br>${esc(c.correo||"")}<br>${esc(c.telefono||"")}<br>${d?esc([d.line1,d.colonia,d.line2,d.postal_code,d.city,d.state,d.country].filter(Boolean).join(", ")):""}</p>`}
+    ${sala?"<p>Venta en persona, sin datos de comprador.</p>":`<p><b>${esc(c.nombre||"Sin datos todavía")}</b><br>${esc(c.correo||"")}<br>${esc(c.telefono||"")}<br>${d?esc([d.line1,d.interior&&"Int. "+d.interior,d.colonia,d.line2,d.postal_code,d.city,d.state,d.country].filter(Boolean).join(", ")):""}</p>`}
     <p class="mono">${p.items.flatMap(l=>l.reparto.map(r=>esc(r.beneficiario)+": "+mxn(Math.round(l.precio*l.q*r.porcentaje)/100))).join("<br>")}</p>
     <p class="mono mut">${p.historial.map(h=>esc(nombre(h.estado,true))+" · "+cuando(h.fecha)).join("<br>")}</p>
     ${e.porConfirmar||e.final!==null?`<div class="campos"><label>Costo final del envío (MXN)<input type="number" name="monto" min="${e.monto}" ${e.tope?`max="${e.tope}"`:""} step="1" value="${e.final??""}"></label></div><label class="casilla"><input type="checkbox" name="cobrado" ${e.extraCobrado?"checked":""}> La diferencia ya se cobró</label><div class="acc">${boton("envio","Guardar envío")}</div>`:""}
     <div class="acc">${p.anterior?boton("regresar","Deshacer último paso"):""}${!sala&&p.cobrado&&!cerrado&&!["enviado","en_camino","entregado"].includes(p.estado)?boton("cancelar","Cancelar pedido"):""}${!sala&&p.cobrado&&p.estado!=="reembolsado"?boton("reembolsar","Marcar reembolsado"):""}${sala&&!cerrado?boton("anular","Anular venta"):""}</div>
    </details>
+   ${p.estado==="pendiente_transferencia"?`<p class="debe">Confirma solo si ya ves ${mxn(p.total)} en tu banco.</p><div class="acc">${boton("confirmarPago","Ya recibí el pago")}${boton("liberarApartado","No pagó: liberar la obra")}</div>`:""}
    ${conGuia?campoGuia:""}
    ${p.siguiente==="enviado"||p.siguiente==="listo_recoger"?`<label class="casilla"><input type="checkbox" name="aviso" checked> Avisar por correo</label>`:""}
    <div class="acc">${p.siguiente?boton("avanzar","Marcar: "+esc(nombre(p.siguiente))):""}${["enviado","en_camino"].includes(p.estado)?boton("guia","Guardar guía"):""}
@@ -78,6 +79,8 @@ vista.addEventListener("click",e=>{
   if(a==="avanzar"){const pd=datos.pedidos.find(x=>x.id===id);
     if(pd&&pd.enmarcado&&pd.enmarcado.estado!=="cobrado"&&["enviado","listo_recoger"].includes(pd.siguiente)&&!confirm("Pidió enmarcado y aún no está "+(pd.enmarcado.estado==="cotizado"?"cobrado":"cotizado")+". ¿Entregar la obra de todos modos?"))return;}
   if(a==="avanzar")return hacer("avanzar",{id,de:t.dataset.de,guia,aviso},"Paso actualizado.");
+  if(a==="confirmarPago"){if(!confirm("¿Ya está el dinero en tu banco? Se marca como vendida y se avisa a quien compró."))return;return hacer("confirmarPago",{id},"Pago confirmado.")}
+  if(a==="liberarApartado"){if(!confirm("¿Liberar la obra? Vuelve a la venta."))return;return hacer("liberarApartado",{id},"Apartado liberado.")}
   if(a==="guia")return hacer("guia",{id,guia},"Guía guardada.");
   if(a==="envio")return hacer("envio",{id,monto:v("monto").value,cobrado:v("cobrado").checked},"Envío guardado.");
   if(a==="marco")return hacer("marco",{id,monto:v("marco").value,cobrado:v("marcoCobrado").checked},"Enmarcado guardado.");

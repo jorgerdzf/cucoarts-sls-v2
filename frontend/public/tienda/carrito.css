@@ -73,7 +73,13 @@ a.comprar{text-align:center}
 .ver-pedido summary span{flex:1;font-weight:700}
 @media(min-width:860px){.ver-pedido{display:none}.carro>.resumen{position:sticky;top:12px}}
 @media(max-width:859px){.carro>aside.resumen{display:none}}
+.combo{position:relative;min-width:0}
 .sugerencias{list-style:none;margin:0;padding:0}
+.combo .sugerencias{position:absolute;left:0;right:0;top:100%;z-index:15;max-height:300px;overflow-y:auto;background:var(--panel);border:1.5px solid var(--ink);border-radius:0 0 10px 10px;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.combo .sugerencias[hidden]{display:none}
+.combo .sugerencias button{padding:8px 12px}
+.sugerencias .nota{padding:14px 12px}
+.sugerencias button[aria-selected=true]{background:var(--gris)}
 .sugerencias button{display:flex;flex-direction:column;gap:2px;width:100%;min-height:52px;padding:8px 4px;text-align:left;background:none;border:0;border-bottom:1px solid var(--linea);color:var(--ink);font:inherit;cursor:pointer}
 .sugerencias button:hover,.sugerencias button:focus-visible{background:var(--gris)}
 .o-cp{margin:12px 0 4px;text-align:center}

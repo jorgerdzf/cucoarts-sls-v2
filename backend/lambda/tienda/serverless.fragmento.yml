@@ -38,6 +38,7 @@ custom:
       - backend/lambda/tienda/index.js
       - backend/lambda/tienda/lib.js
       - backend/lambda/tienda/dominio.js
+      - backend/lambda/tienda/correo.js
       - backend/lambda/tienda/cuentas.js
       - backend/lambda/tienda/direcciones.js
       - backend/lambda/tienda/store.js
@@ -54,6 +55,7 @@ custom:
     TIENDA_TABLE: ${self:custom.tiendaTableName}
     STRIPE_KEY_PARAM: /cucoarts/${sls:stage}/tienda/stripe-secret-key
     STRIPE_WEBHOOK_PARAM: /cucoarts/${sls:stage}/tienda/stripe-webhook-secret
+    TRANSFERENCIA_PARAM: /cucoarts/${sls:stage}/tienda/datos-transferencia
     URL_BASE: https://cucoarts.com/tienda/index.html
     ORIGEN: https://cucoarts.com          # www redirige aquí
     NOTIFY_TO: ${self:custom.notifyEmail}

@@ -32,3 +32,6 @@
 .seg-ejemplo{text-align:center;border:2px dashed var(--linea);border-radius:12px;padding:12px;margin-top:16px}
 .seg-ejemplo p{margin-bottom:8px}
 .seg-ejemplo div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+.seg-banco{border:2px dashed var(--eventos)}
+.seg-banco p.mono{line-height:1.9;overflow-wrap:anywhere}

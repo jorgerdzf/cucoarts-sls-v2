@@ -180,13 +180,13 @@ async function traeCuenta(){
   try{cuenta=await api("/cuenta",{sesion:sesion()})}catch(e){if(e.message==="sesion")pon("cucoarts-sesion",null)}
 }
 const nombrePais=p=>{try{return new Intl.DisplayNames(["es"],{type:"region"}).of(p)}catch(e){return p}};
-const CAMPOS={correo:"Revisa tu correo.",nombre:"Escribe tu nombre.",telefono:"El teléfono necesita al menos 10 dígitos.",codigo_postal:"Revisa el código postal (en México son 5 dígitos).",direccion:"Completa calle, número y ciudad.",colonia:"Escribe tu colonia.",pais:"Todavía no enviamos a ese país.",envio:"Esa entrega ya no aplica a tu domicilio. Elige otra.",limite:"Hubo demasiados intentos seguidos. Espera un rato y vuelve a probar."};
+const CAMPOS={correo:"Revisa tu correo.",nombre:"Escribe tu nombre.",telefono:"El teléfono necesita al menos 10 dígitos.",codigo_postal:"Revisa el código postal (en México son 5 dígitos).",direccion:"Completa calle, número y ciudad.",colonia:"Escribe tu colonia.",pais:"Todavía no enviamos a ese país.",sin_transferencia:"Por ahora no recibimos transferencias. Paga con tarjeta.",transferencias_abiertas:"Ya tienes dos apartados sin pagar con ese correo. Paga uno o espera a que se libere.",envio:"Esa entrega ya no aplica a tu domicilio. Elige otra.",limite:"Hubo demasiados intentos seguidos. Espera un rato y vuelve a probar."};
 const avisoPrivacidad=`<p class="mono mut centro">Usamos tus datos para tu pedido y tu cuenta. <a href="https://cucoarts.com/PrivacyNotice" target="_blank" rel="noopener">Aviso de privacidad</a></p>`;
 const campo=(id,etiqueta,valor,extra="")=>`<label class="campo">${etiqueta}<input name="${id}" value="${esc(valor)}" ${extra}></label>`;
 const contactoOk=()=>!!compra.contacto;
 const entregaOk=()=>!!compra.entregaLista;
 const destino=()=>compra.recoger?{recoger:true}:compra.direccion?{country:compra.direccion.country,postal_code:compra.direccion.postal_code}:null;
-const dirTexto=d=>[d.line1,d.colonia,d.line2,d.postal_code,d.city,d.state,nombrePais(d.country)].filter(Boolean).join(", ");
+const dirTexto=d=>[d.line1,d.interior&&"Int. "+d.interior,d.colonia,d.line2,d.postal_code,d.city,d.state,nombrePais(d.country)].filter(Boolean).join(", ");
 
 const o1=c=>{const o=obras.get(c.lineas[0].h);return o&&o.imgs[0]?`<img src="${esc(o.imgs[0].u+(o.imgs[0].u.includes("?")?"&":"?")+"width=160")}" alt="">`:""};
 C.comprar=async function(main,foco){
@@ -221,8 +221,8 @@ C.comprar=async function(main,foco){
       <label class="opcion"><input type="radio" name="modo" value="envio"${compra.recoger?"":" checked"}><span>Enviármela a un domicilio</span></label>
       <label class="opcion"><input type="radio" name="modo" value="recoger"${compra.recoger?" checked":""}><span>La recojo en Monterrey</span></label></fieldset>
      ${compra.recoger||sel||!estado.direcciones?"":`<div class="forma buscador">
-      <label class="campo">Calle y número<input id="buscaDir" type="search" autocomplete="off" maxlength="100" placeholder="Ej. Padre Mier 1000, Monterrey"></label>
-      <ul id="sugerencias" class="sugerencias"></ul>
+      <div class="combo"><label class="campo">Calle y número<input id="buscaDir" type="text" autocomplete="off" maxlength="100" placeholder="Ej. Padre Mier 1000, Monterrey" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugerencias"></label>
+      <ul id="sugerencias" class="sugerencias" role="listbox" hidden></ul></div>
       <p class="mono mut" id="avisoDir" role="status">Elige una sugerencia y confirma tus datos. La búsqueda usa Amazon Location.</p></div>
       <p class="mono mut o-cp">o empieza por tu código postal</p>`}
      ${compra.recoger?"":`<form id="f2" class="forma corta">
@@ -231,20 +231,26 @@ C.comprar=async function(main,foco){
       <button class="${sel?"pill ancho":"comprar"}">${sel?"Cambiar código postal":"Ver entregas y precios"}</button></form>`}
      ${sel?`<div id="resto"><fieldset class="metodos"><legend>Entrega</legend>${estado.envios.filter(e=>c.opciones.includes(e.id)).map(e=>`<label class="opcion"><input type="radio" name="envio" value="${esc(e.id)}"${e.id===sel?" checked":""}><span>${esc(e.nombre)}<small class="mono mut">${esc(e.nota)}</small></span><b class="mono">${e.monto?mxn(e.monto):"Gratis"}</b></label>`).join("")}</fieldset>
       <form id="f3" class="forma">${compra.recoger?"":`
-       ${campo("line1","Calle y número",d.line1||"",`autocomplete="${estado.direcciones&&pais==="MX"?"off":"address-line1"}" required minlength="3" maxlength="120"`)}
-       ${estado.direcciones&&pais==="MX"?'<ul id="sugerencias3" class="sugerencias"></ul><p class="mono mut" id="avisoDir3" role="status">Al escribir calle y número te sugerimos el resto.</p>':""}
+       <div class="combo">${campo("line1","Calle y número",d.line1||"",`autocomplete="${estado.direcciones&&pais==="MX"?"off":"address-line1"}" required minlength="3" maxlength="120"${estado.direcciones&&pais==="MX"?' role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugerencias3"':""}`)}
+       ${estado.direcciones&&pais==="MX"?'<ul id="sugerencias3" class="sugerencias" role="listbox" hidden></ul>':""}</div>
+       ${estado.direcciones&&pais==="MX"?'<p class="mono mut" id="avisoDir3" role="status">Al escribir calle y número te sugerimos el resto.</p>':""}
+       ${campo("interior","Número interior o depto. (opcional)",d.interior||"",'autocomplete="off" maxlength="20"')}
        ${campo("colonia","Colonia",d.colonia||"",`autocomplete="address-level3" maxlength="80"${pais==="MX"?' required minlength="2"':""}`)}
-       ${campo("line2","Interior y referencias (opcional)",d.line2||"",'autocomplete="address-line2" maxlength="120"')}
+       ${campo("line2","Referencias (opcional)",d.line2||"",'autocomplete="address-line2" maxlength="120"')}
        ${campo("city","Ciudad o municipio",d.city||"",'autocomplete="address-level2" required minlength="2" maxlength="60"')}
        ${campo("state","Estado",d.state||"",'autocomplete="address-level1" maxlength="60"')}`}
        ${cuenta&&compra.contacto.correo.toLowerCase()===cuenta.correo?`<label class="enmarcar"><input type="checkbox" id="recordar" checked><span>Guardar estos datos en mi cuenta</span></label>`:""}
        <button class="comprar">Continuar al pago</button></form></div>`:""}`;
   }else if(actual===3)paso2+=`<p>${esc(c.envio.nombre)} · <b>${c.envio.monto?mxn(c.envio.monto):"Gratis"}</b>${compra.recoger?"":`<br><span class="mut">${esc(dirTexto(compra.direccion))}</span>`}</p>`;
 
-  const paso3=cab_(3,"Pago")+(actual===3?`<p>Pagas con tarjeta en la página segura del cobrador. No guardamos datos de tu tarjeta.</p>
-    <button type="button" class="comprar" id="bPagar">Pagar ${mxn(c.total)}</button>
-    <p class="mono mut centro" id="estadoPago" role="status">Al continuar se apartan tus piezas por ${estado.reservaMin} minutos.</p>
-    <p class="mono mut centro">${esc(avisoModo())}</p>${estado.modo==="simulado"?"":`<p class="mono centro">Tarjeta de prueba: <b>4242 4242 4242 4242</b><br>Vence 12/30 · CVC 123 · cualquier nombre</p>`}`:"");
+  const transf=!!estado.transferencia&&compra.pago==="transferencia";
+  const paso3=cab_(3,"Pago")+(actual===3?`${estado.transferencia?`<fieldset class="metodos"><legend>¿Cómo quieres pagar?</legend>
+      <label class="opcion"><input type="radio" name="pago" value="tarjeta"${transf?"":" checked"}><span>Tarjeta<small class="mono mut">En la página segura del cobrador</small></span></label>
+      <label class="opcion"><input type="radio" name="pago" value="transferencia"${transf?" checked":""}><span>Transferencia bancaria<small class="mono mut">Te mandamos los datos a tu correo</small></span></label></fieldset>`:""}
+    <p>${transf?"Apartamos tu obra y queda pendiente hasta que confirmemos tu pago. Tienes 48 horas para transferir y responder el correo con tu comprobante.":"Pagas con tarjeta en la página segura del cobrador. No guardamos datos de tu tarjeta."}</p>
+    <button type="button" class="comprar" id="bPagar">${transf?"Apartar y recibir los datos":"Pagar "+mxn(c.total)}</button>
+    <p class="mono mut centro" id="estadoPago" role="status">${transf?"Total a transferir: "+mxn(c.total):`Al continuar se apartan tus piezas por ${estado.reservaMin} minutos.`}</p>
+    <p class="mono mut centro">${esc(avisoModo())}</p>${transf||estado.modo==="simulado"?"":`<p class="mono centro">Tarjeta de prueba: <b>4242 4242 4242 4242</b><br>Vence 12/30 · CVC 123 · cualquier nombre</p>`}`:"");
 
   const conEntrega=actual>1&&!!c.envio.metodo, intl=conEntrega&&c.envio.metodo==="internacional";
   const total=mxn(conEntrega?c.total:c.subtotal), etiqueta=conEntrega&&!intl?"Total":intl?"Total hoy":"Subtotal";
@@ -274,26 +280,41 @@ function enlazaCompra(main){
   const f2=main.querySelector("#f2"), f3=main.querySelector("#f3");
   const sugiere=(busca,lista,aviso)=>{
     if(!busca||!lista)return;
-    let espera,pedido=0;
+    let espera,pedido=0,sel=-1;
+    const opc=()=>[...lista.querySelectorAll("button")];
+    const abre=v=>{lista.hidden=!v;busca.setAttribute("aria-expanded",v);if(!v){sel=-1;busca.removeAttribute("aria-activedescendant")}};
+    const fila=t=>{lista.innerHTML=`<li class="nota mono mut">${t}</li>`;abre(true)};
+    const marca=n=>{const o=opc();if(!o.length)return;sel=(n+o.length)%o.length;o.forEach((b,k)=>b.setAttribute("aria-selected",k===sel));busca.setAttribute("aria-activedescendant",o[sel].id);o[sel].scrollIntoView({block:"nearest"})};
+    busca.addEventListener("keydown",e=>{
+      if(lista.hidden)return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();marca(sel+(e.key==="ArrowDown"?1:sel<0?0:-1))}
+      else if(e.key==="Enter"&&sel>=0){e.preventDefault();opc()[sel].click()}
+      else if(e.key==="Escape"){e.preventDefault();abre(false)}
+    });
+    busca.addEventListener("blur",()=>setTimeout(()=>{if(!lista.contains(document.activeElement))abre(false)},200));
     busca.addEventListener("input",()=>{
-      clearTimeout(espera);const q=busca.value.trim(),mio=++pedido;lista.innerHTML="";
-      if(q.length<6||!/\d/.test(q))return;          /* se busca cuando ya hay calle y número */
+      clearTimeout(espera);const q=busca.value.trim(),mio=++pedido;sel=-1;
+      if(q.length<6||!/\d/.test(q)){lista.innerHTML="";abre(false);return}     /* se busca cuando ya hay calle y número */
+      fila("Buscando…");
       espera=setTimeout(async()=>{
         try{
           const {sugerencias}=await api("/direcciones",{q});if(mio!==pedido||!busca.isConnected)return;
-          aviso.textContent=sugerencias.length?"Elige la tuya. Si no está, captúrala a mano.":"No la encontramos. Captúrala a mano.";
-          sugerencias.forEach(s=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";
+          aviso.textContent=sugerencias.length?"Elige la tuya en la lista. Si no está, captúrala a mano.":"No la encontramos. Captúrala a mano.";
+          if(!sugerencias.length){fila("Sin resultados: captúrala a mano");return}
+          lista.innerHTML="";abre(true);
+          sugerencias.forEach((s,k)=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.id=lista.id+"-"+k;b.setAttribute("role","option");li.setAttribute("role","presentation");
             b.innerHTML=`<b>${esc(s.line1)}</b><small class="mono mut">${esc([s.colonia,s.postal_code+" "+s.city,s.state].filter(Boolean).join(", "))}</small>`;
+            b.onmousedown=e=>e.preventDefault();          /* que no se cierre antes del clic */
             b.onclick=async()=>{
-              lista.querySelectorAll("button").forEach(x=>x.disabled=true);let d;
+              opc().forEach(x=>x.disabled=true);busca.value=s.line1;fila("Calculando tu entrega…");let d;
               try{({direccion:d}=await api("/direcciones/elegir",{id:s.id,q}))}
-              catch(e){lista.innerHTML="";aviso.textContent="No pudimos tomar esa dirección. Captúrala a mano.";return}
-              compra.direccion={...compra.direccion,...d,line2:"",country:"MX"};guardaS();await otra();
-              const f=main.querySelector("#f3");(f?.querySelector("input:not([type=radio]):invalid")||f?.querySelector("button.comprar"))?.focus({preventScroll:true});
+              catch(e){abre(false);aviso.textContent="No pudimos tomar esa dirección. Captúrala a mano.";return}
+              compra.direccion={...compra.direccion,...d,interior:"",line2:"",country:"MX"};guardaS();await otra();
+              const f=main.querySelector("#f3");(f?.querySelector("[name=interior]")||f?.querySelector("button.comprar"))?.focus({preventScroll:true});
               main.querySelector("#resto")?.scrollIntoView({block:"start"})};
             li.appendChild(b);lista.appendChild(li)});
-        }catch(e){if(mio===pedido)aviso.textContent=e.message==="limite"?"La búsqueda llegó a su tope por ahora. Captúrala a mano.":"No pudimos buscar. Captúrala a mano."}
-      },900);
+        }catch(e){if(mio===pedido){abre(false);aviso.textContent=e.message==="limite"?"La búsqueda llegó a su tope por ahora. Captúrala a mano.":"No pudimos buscar. Captúrala a mano."}}
+      },450);
     });
   };
   sugiere(main.querySelector("#buscaDir"),main.querySelector("#sugerencias"),main.querySelector("#avisoDir"));
@@ -311,11 +332,17 @@ function enlazaCompra(main){
     if(main.querySelector("#recordar")?.checked){await api("/cuenta/guardar",{sesion:sesion(),contacto:compra.contacto,direccion:compra.recoger?null:compra.direccion}).catch(()=>{});cuenta=null}
     otra(3);
   };
+  main.querySelectorAll("[name=pago]").forEach(r=>r.onchange=async()=>{compra.pago=r.value;guardaS();await otra();main.querySelector(`[name=pago][value=${r.value}]`)?.focus({preventScroll:true})});
   const pagar=main.querySelector("#bPagar");
   if(pagar)pagar.onclick=async()=>{
-    pagar.disabled=true;main.querySelector("#estadoPago").textContent="Abriendo la página de pago…";
+    pagar.disabled=true;const transf=!!estado.transferencia&&compra.pago==="transferencia";
+    main.querySelector("#estadoPago").textContent=transf?"Apartando tu obra…":"Abriendo la página de pago…";
     try{
-      const r=await api("/checkout",{items,envio,ref:lee("cucoarts-ref",null),contacto:compra.contacto,direccion:compra.recoger?null:compra.direccion,anterior:pend&&{pedido:pend.pedido,token:pend.token}});
+      const r=await api("/checkout",{items,envio,ref:lee("cucoarts-ref",null),contacto:compra.contacto,direccion:compra.recoger?null:compra.direccion,anterior:pend&&{pedido:pend.pedido,token:pend.token},pago:transf?"transferencia":"tarjeta"});
+      if(r.transferencia){
+        items=[];pend=null;pon("cucoarts-pago",null);guarda();
+        compra.entregaLista=false;guardaS();await refresca().catch(()=>{});location.hash="#/pedido/"+r.seguimiento;return;
+      }
       pend={pedido:r.pedido,token:r.token,expira:r.expira,items:items.map(i=>i.h)};pon("cucoarts-pago",pend);
       location.assign(r.url);
     }catch(e){
