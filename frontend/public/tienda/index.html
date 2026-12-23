@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tienda CUCO ARTS · prototipo de diseño</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="carrito.css">
+<link rel="stylesheet" href="lupa.css">
+<link rel="stylesheet" href="pajarito.css">
+<link rel="stylesheet" href="seguimiento.css">
+<script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="top">
+  <div class="w top-in">
+    <a class="logo" href="#/" aria-label="CUCO ARTS, ir a las obras"></a>
+    <a class="etq" href="#/">/tienda</a>
+    <button class="pill" type="button" id="tema"></button>
+  </div>
+  <nav class="w nav" aria-label="Tienda">
+    <a href="#/" data-nav="obras">Obras</a>
+    <a href="#/artistas" data-nav="artistas">Artistas</a>
+    <a href="#/exposiciones" data-nav="expos">Exposiciones</a>
+  </nav>
+</header>
+<main id="contenido" class="w" tabindex="-1"></main>
+<footer class="pie">
+  <div class="w">
+    <p><b>Explorando la cultura local a través del arte</b></p>
+    <p class="mono"><a href="https://cucoarts.com/mty">Agenda /mty</a> · <a href="https://cucoarts.com/artistas">Perfiles</a> · <a href="https://cucoarts.com/murales">Murales</a> · <a href="https://cucoarts.com/ripple/mty">RIPPLE</a> · <a href="https://store.cucoarts.com">Tienda actual</a> · <a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a></p>
+    <p class="mono mut" id="corte"></p>
+  </div>
+</footer>
+<dialog id="cedula" aria-label="Cédula de sala"></dialog>
+<script src="qr.js"></script>
+<script src="datos.js"></script>
+<script src="carrito.js"></script>
+<script src="pajarito.js"></script>
+<script src="seguimiento.js"></script>
+<script src="app.js"></script>
+<script src="lupa.js"></script>
+</body>
+</html>

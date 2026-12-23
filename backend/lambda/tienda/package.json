@@ -1,0 +1,11 @@
+{
+  "name": "cucoarts-tienda",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1196.0",
+    "@aws-sdk/client-geo-places": "^3.1196.0",
+    "@aws-sdk/client-sesv2": "^3.1196.0",
+    "@aws-sdk/client-ssm": "^3.1196.0"
+  }
+}

@@ -1,0 +1,314 @@
+/* Prototipo de diseño de la tienda propia: sin carrito ni pagos. Todo dato sale de datos.js; lo que falta se omite. */
+(function(){
+"use strict";
+const D=window.CUCO, A=D.artistas, O=D.obras, H=D.husky, C=window.Carrito;
+const agotada=o=>o.apartada?"Apartada":"Ya encontró casa";
+const main=document.getElementById("contenido");
+const porId=new Map(O.map(o=>[o.h,o]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mxn=n=>"$"+n.toLocaleString("es-MX")+" MXN";
+/* Las imágenes van completas desde el CDN de la tienda; ?width solo pide una copia más ligera, sin recorte. */
+const img=(u,w)=>u+(u.includes("?")?"&":"?")+"width="+w;
+const slugNombre=o=>o.autor||A[o.a].nombre;
+
+/* «Pieza única»: hecha a mano (no impresa) y con 1 en inventario. Regla derivada: la confirma Rob. */
+const MANO=["pintura","acuarela","dibujo","papel","mixta","escultura","urbano"];
+const esUnica=o=>!o.impresa&&MANO.includes(o.cat)&&o.stock===1;
+function tipoPieza(o){
+  if(o.impresa){
+    const serie=o.cert&&/serie/i.test(o.cert.sello)?o.cert.sello:o.edicion?"Edición "+o.edicion:"";
+    return serie?"Obra gráfica · "+serie:"Obra gráfica";
+  }
+  return esUnica(o)?"Pieza única":null;
+}
+const corta=o=>o.disp&&o.impresa?"Gráfica":""; /* en la rejilla solo se marca la excepción; "Pieza única" se dice en la ficha */
+
+/* ---------- tema ---------- */
+const btnTema=document.getElementById("tema"), raiz=document.documentElement;
+const oscuro=()=>raiz.dataset.theme?raiz.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+const pintaTema=()=>{btnTema.textContent=oscuro()?"Modo día":"Modo noche"};
+btnTema.onclick=()=>{const n=oscuro()?"light":"dark";raiz.dataset.theme=n;try{localStorage.setItem("cucoarts-theme",n)}catch(e){}pintaTema()};
+addEventListener("storage",e=>{if(e.key==="cucoarts-theme"&&e.newValue){raiz.dataset.theme=e.newValue;pintaTema()}});
+pintaTema();
+document.getElementById("corte").textContent="Prototipo de diseño · datos del catálogo al "+D.generado+" · el precio y la disponibilidad oficiales son los de la tienda";
+
+/* ---------- piezas comunes ---------- */
+const tarjeta=(o,i)=>`<li class="obra"><a href="#/obra/${esc(o.h)}">
+ <div class="marco-img">${o.imgs[0]?`<img src="${esc(img(o.imgs[0].u,600))}" alt="${esc(o.t)}, de ${esc(slugNombre(o))}" ${i<4?"":'loading="lazy"'}>`:""}</div>
+ <h3>${esc(o.t)}</h3><span class="autor">${esc(slugNombre(o))}</span>
+ <span class="dato"><span${o.disp?"":' class="casa"'}>${o.disp?mxn(o.precio):agotada(o)}</span>${corta(o)?`<span class="unica">${corta(o)}</span>`:""}</span></a></li>`;
+const rejilla=l=>`<ul class="rejilla">${l.map(tarjeta).join("")}</ul>`;
+
+/* ---------- 1. catálogo ---------- */
+const F={a:"",t:"",s:"",p:"",d:true,orden:"mezcla",abierto:false,n:24,y:0,azar:null};
+const TEC={pintura:"Pintura",acuarela:"Acuarela",dibujo:"Dibujo",grabado:"Grabado",serigrafia:"Serigrafía",escultura:"Escultura",papel:"Obra sobre papel",mixta:"Técnica mixta",urbano:"Arte urbano",objeto:"Arte-objeto"};
+const TAM={ch:["Pequeña (hasta 40 cm)",m=>m<=40],md:["Mediana (41 a 80 cm)",m=>m>40&&m<=80],gd:["Grande (más de 80 cm)",m=>m>80]};
+const PRE={a:["Hasta $1,000",p=>p<=1000],b:["$1,001 a $3,000",p=>p>1000&&p<=3000],c:["$3,001 a $10,000",p=>p>3000&&p<=10000],d:["Más de $10,000",p=>p>10000]};
+/* mezcla: una obra de cada artista por ronda, para que el primer vistazo muestre variedad */
+const MEZCLA=(()=>{const g=new Map();[...O].sort((x,y)=>y.fecha.localeCompare(x.fecha)).forEach(o=>{if(!g.has(o.a))g.set(o.a,[]);g.get(o.a).push(o)});const r=[],l=[...g.values()];for(let i=0;r.length<O.length;i++)l.forEach(v=>v[i]&&r.push(v[i]));return r})();
+function filtrar(){
+  const l=(F.azar||MEZCLA).filter(o=>(!F.a||o.a===F.a)&&(!F.t||o.cat===F.t)&&(!F.d||o.disp)&&(!F.p||PRE[F.p][1](o.precio))&&(!F.s||(o.dims&&TAM[F.s][1](Math.max(o.dims.w,o.dims.h)))));
+  if(F.orden==="menor")l.sort((x,y)=>x.precio-y.precio);
+  if(F.orden==="mayor")l.sort((x,y)=>y.precio-x.precio);
+  return l;
+}
+const opciones=(pares,v,todo)=>(todo?`<option value="">${todo}</option>`:"")+pares.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+function catalogo(){
+  const arts=Object.values(A).sort((x,y)=>x.nombre.localeCompare(y.nombre,"es")).map(a=>[a.slug,a.nombre]);
+  const cats=Object.entries(TEC).filter(([k])=>O.some(o=>o.cat===k));
+  main.innerHTML=`<div class="cabeza"><h1>Arte original de Monterrey</h1><p class="mono mut">Directo de sus artistas, con nombre y apellido</p></div>
+  <div class="barra"><button class="pill" type="button" id="bFil" aria-expanded="${F.abierto}" aria-controls="fil"></button><button class="pill" type="button" id="bAzar">Revolver</button><button class="pill" type="button" id="bLim" hidden>Quitar filtros</button><span class="mono mut" id="cuenta" role="status"></span></div>
+  <form class="filtros" id="fil" ${F.abierto?"":"hidden"}>
+   <div class="campo"><label for="fa">Artista</label><select id="fa" name="a">${opciones(arts,F.a,"Todos")}</select></div>
+   <div class="campo"><label for="ft">Técnica</label><select id="ft" name="t">${opciones(cats,F.t,"Todas")}</select></div>
+   <div class="campo"><label for="fs">Tamaño</label><select id="fs" name="s">${opciones(Object.entries(TAM).map(([k,v])=>[k,v[0]]),F.s,"Todos")}</select></div>
+   <div class="campo"><label for="fp">Precio</label><select id="fp" name="p">${opciones(Object.entries(PRE).map(([k,v])=>[k,v[0]]),F.p,"Cualquiera")}</select></div>
+   <div class="campo"><label for="fo">Orden</label><select id="fo" name="orden">${opciones([["mezcla","Variado"],["menor","Precio: menor a mayor"],["mayor","Precio: mayor a menor"]],F.orden)}</select></div>
+   <label class="check"><input type="checkbox" name="d" ${F.d?"checked":""}> Solo disponibles</label>
+  </form><div id="res"></div>${vendidas().length?`<p class="al-archivo"><a href="#/archivo">Archivo: ${vendidas().length} obras que ya encontraron casa →</a></p>`:""}`;
+  const form=document.getElementById("fil"),bf=document.getElementById("bFil"),bl=document.getElementById("bLim"),res=document.getElementById("res");
+  const pinta=()=>{
+    const l=filtrar(),n=[F.a,F.t,F.s,F.p].filter(Boolean).length+(F.d?0:1);
+    bf.textContent="Filtrar"+(n?" ("+n+")":"");bl.hidden=!n;
+    document.getElementById("cuenta").textContent=l.length+(l.length===1?" obra":" obras");
+    res.innerHTML=l.length?rejilla(l.slice(0,F.n))+(l.length>F.n?`<div class="mas"><button class="pill" type="button" id="bMas">Ver más (${l.length-F.n})</button></div>`:""):`<p class="vacio">No hay obra con esa combinación. Quita un filtro para ver más.</p>`;
+    const m=document.getElementById("bMas");if(m)m.onclick=()=>{const i=F.n;F.n+=24;pinta();res.querySelectorAll(".obra a")[i]?.focus({preventScroll:true})};
+  };
+  bf.onclick=()=>{F.abierto=!F.abierto;form.hidden=!F.abierto;bf.setAttribute("aria-expanded",F.abierto)};
+  document.getElementById("bAzar").onclick=()=>{const l=[...O];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}Object.assign(F,{azar:l,orden:"mezcla",n:24});form.elements.orden.value="mezcla";pinta()};
+  bl.onclick=()=>{Object.assign(F,{a:"",t:"",s:"",p:"",d:true,n:24});catalogo()};
+  form.onchange=e=>{const c=e.target;F[c.name]=c.type==="checkbox"?c.checked:c.value;F.n=24;pinta()};
+  form.onsubmit=e=>e.preventDefault();
+  pinta();
+  return "Obras";
+}
+
+/* ---------- archivo ---------- */
+const vendidas=()=>O.filter(o=>!o.disp&&!o.apartada).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+function archivo(){
+  const l=vendidas();
+  main.innerHTML=`<div class="migas mono"><a href="#/">← Obras disponibles</a></div><div class="cabeza"><h1>Archivo</h1><p class="mono mut">${l.length} obras que ya encontraron casa. Aquí se quedan, con su ficha y su historia.</p></div>${rejilla(l)}`;
+  return "Archivo";
+}
+
+/* ---------- conexiones ---------- */
+const quieto=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const HOY=new Date().toLocaleDateString("sv-SE");
+const fecha=iso=>new Date(iso+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}).replace(/ de |\./g," ").replace(/\s+/g," ");
+/* Nunca presentar un evento pasado como próximo. Sin fecha de cierre segura, solo se dice desde cuándo. */
+function cuando(e){
+  if(e.inicio>HOY)return "Próximo · "+fecha(e.inicio);
+  if(e.fin&&e.fin<HOY&&!e.incierto)return "Ya pasó · "+fecha(e.fin);
+  if(e.fin&&e.fin>=HOY)return "En exhibición · desde el "+fecha(e.inicio);
+  return fecha(e.inicio);
+}
+const vigente=e=>e.inicio>HOY||!!(e.fin&&e.fin>=HOY);
+const enlaceVisto=(url,titulo,sub,clase)=>`<li><a class="${clase||""}" href="${esc(url)}"${url.startsWith("#")?"":' target="_blank" rel="noopener"'}><b>${esc(titulo)}</b><span class="mono">${esc(sub)}</span></a></li>`;
+const expoHusky=sub=>enlaceVisto("#/expo/husky",H.titulo,sub+" · "+cuando({inicio:H.inicioISO,fin:H.finISO}));
+const eventosDe=a=>[...a.eventos].sort((x,y)=>vigente(y)-vigente(x)||y.inicio.localeCompare(x.inicio)).map(e=>enlaceVisto(e.url,e.titulo,["En /mty",e.lugar,cuando(e)].filter(Boolean).join(" · "),vigente(e)?"ahora":""));
+const muralesDe=a=>a.murales.map(m=>enlaceVisto(m.url,"Mural en la calle",m.donde,"mty"));
+const episodiosDe=(a,n)=>a.episodios.slice(0,n).map(e=>enlaceVisto(e.url,e.titulo,"Podcast Resis77e · "+e.etiqueta));
+const fuera=(url,texto,clase)=>`<a class="${clase||"pill"}" href="${esc(url)}" target="_blank" rel="noopener">${texto}</a>`;
+const pideAlgo=(a,clase)=>a.encargo?fuera(a.perfil+"#encargo","Pide algo así",clase):"";
+const mural=a=>a.mural?fuera("https://cucoarts.com/murales","Cotiza un mural"):"";
+
+/* ---------- carruseles (imán horizontal, con la siguiente pieza asomada) ---------- */
+const carrusel=(nombre,items,clase)=>`<div class="carrusel ${clase}"><div class="pista" tabindex="0" role="group" aria-label="${esc(nombre)}">${items.join("")}</div>
+ ${items.length>1?`<button type="button" class="flecha ant" aria-label="Anterior">←</button><button type="button" class="flecha sig" aria-label="Siguiente">→</button><p class="paso mono mut" aria-hidden="true"></p>`:""}</div>`;
+function activaCarruseles(){
+  main.querySelectorAll(".carrusel").forEach(c=>{
+    const p=c.firstElementChild, ant=c.querySelector(".ant"), sig=c.querySelector(".sig"), paso=c.querySelector(".paso");
+    if(!ant)return;
+    const n=p.children.length, ancho=()=>p.children[1].offsetLeft-p.children[0].offsetLeft;
+    const actual=()=>p.scrollLeft>=p.scrollWidth-p.clientWidth-4?n-1:Math.round(p.scrollLeft/ancho());
+    const pinta=()=>{
+      const cabe=p.scrollWidth<=p.clientWidth+4;
+      ant.hidden=cabe||p.scrollLeft<4; sig.hidden=cabe||p.scrollLeft>=p.scrollWidth-p.clientWidth-4;
+      paso.textContent=cabe?"":(actual()+1)+" / "+n;
+      c.parentElement.querySelectorAll(".minis button").forEach((b,i)=>b.setAttribute("aria-pressed",i===actual()));
+    };
+    const ve=d=>p.scrollBy({left:d*ancho(),behavior:quieto()?"auto":"smooth"});
+    ant.onclick=()=>ve(-1); sig.onclick=()=>ve(1);
+    /* teclado: las flechas avanzan una pieza completa */
+    p.addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&e.target===p){e.preventDefault();ve(d)}});
+    p.onscroll=pinta;
+    if(window.ResizeObserver)new ResizeObserver(pinta).observe(p);
+    pinta();
+  });
+}
+const tira=(nombre,l)=>carrusel(nombre,l.map(o=>"<div"+tarjeta(o,9).slice(3,-5)+"</div>"),"tira");
+/* recorrido obra por obra: una pieza grande a la vez */
+const recorrido=(nombre,l)=>carrusel(nombre,l.map((o,i)=>`<article class="pieza"><a class="lienzo" href="#/obra/${esc(o.h)}"><img src="${esc(img(o.imgs[0].u,1000))}" alt="${esc(o.t)}, de ${esc(slugNombre(o))}" ${i?'loading="lazy"':""}></a>
+  <h3>${esc(o.t)}</h3><p>${esc(slugNombre(o))} · <span class="${o.disp?"mono":"casa"}">${o.disp?mxn(o.precio):agotada(o)}</span></p>
+  <p class="mono mut">${esc([o.tecnica,o.medidas].filter(Boolean).join(" · "))}</p>
+  <div class="acciones centro"><a class="pill" href="#/obra/${esc(o.h)}">Ver la obra</a><button type="button" class="pill" data-cedula="${esc(o.h)}">Cédula QR</button></div></article>`),"recorrido");
+
+/* ---------- cédula de sala con QR ---------- */
+const dlg=document.getElementById("cedula");
+function cedula(o){
+  /* hoy el QR abre la ficha real en la tienda actual; con la tienda propia abrirá la ficha nueva */
+  const q=qrcode(0,"M");q.addData(o.url+"?ref=qr-sala");q.make();
+  dlg.innerHTML=`<p class="mono mut">Vista previa · cédula de sala</p><div class="papel"><h2>${esc(o.t)}</h2><p><b>${esc(slugNombre(o))}</b></p>
+   <p class="mono">${[o.tecnica,o.medidas,o.disp?mxn(o.precio):null].filter(Boolean).map(esc).join("<br>")}</p>
+   ${q.createSvgTag({cellSize:4,margin:8,scalable:true})}<p class="mono">Escanea para ver la obra<br>CUCO ARTS</p></div>
+   <p class="mono mut">El código abre la ficha en store.cucoarts.com</p><form method="dialog"><button class="pill">Cerrar</button></form>`;
+  dlg.showModal();
+}
+main.addEventListener("click",ev=>{const b=ev.target.closest("[data-cedula]");if(b)cedula(porId.get(b.dataset.cedula))});
+
+/* ---------- 2. ficha ---------- */
+function escala(o){
+  const {w,h,redonda}=o.dims, P=170, chica=Math.max(w,h)<=35;
+  const alto=Math.max(P,h+20)+16, piso=alto-8, xp=10, ox=xp+50+30;
+  const ancho=ox+w+(chica?34:0)+14;
+  /* centro a 150 cm del piso (altura usual de colgado), sin salirse del lienzo ni tocar el piso */
+  const oy=Math.max(4,Math.min(piso-h-4,piso-150-h/2));
+  const persona=`<g fill="currentColor" opacity=".35" transform="translate(${xp} ${piso-P})"><circle cx="25" cy="13" r="12"/><path d="M11 29h28q8 0 9 10l2 54q0 5-4 5t-5-5l-3-38v55l-2 55q0 5-5 5t-5-5l-1-56h-1l-1 56q0 5-5 5t-5-5l-2-55V55L8 93q-1 5-5 5t-3-5l2-54q1-10 9-10z"/></g>`;
+  const obra=redonda?`<circle cx="${ox+w/2}" cy="${oy+h/2}" r="${w/2}" fill="var(--tienda)"/>`:`<rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="var(--tienda)"/>`;
+  const hoja=chica?`<rect x="${ox+w+8}" y="${oy+h-27.9}" width="21.6" height="27.9" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>`:"";
+  return `<figure class="escala"><svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="La obra, de ${esc(o.medidas)}, dibujada a escala junto a una persona de 1.70 metros">${persona}${obra}${hoja}<line x1="0" x2="${ancho}" y1="${piso}" y2="${piso}" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><figcaption class="mono mut">${esc(o.medidas)} junto a una persona de 1.70 m${chica?" y una hoja carta (línea punteada)":""}${o.dims.dudosa?". La orientación puede ser vertical u horizontal: ve la foto":""}</figcaption></figure>`;
+}
+function ficha(h){
+  const o=porId.get(h);if(!o)return noEsta();
+  const a=A[o.a];
+  const tec=(o.tecnica||"").split(" · "), anio=tec.length>1&&/^(19|20)\d\d$/.test(tec[tec.length-1])?tec.pop():null;
+  const marco={incluido:"Incluido",opcional:"Opcional","no incluido":"No incluido"}[o.marco];
+  const datos=[["Pieza",tipoPieza(o)],["Técnica",tec.join(" · ")],["Medidas",o.medidas],["Año",anio],["Marco",marco],["Hecha en",o.hecho],["Certificado",o.cert?.id],["En colaboración con",o.colab]].filter(d=>d[1]);
+  const deLaPieza=[
+    ...(o.husky?[expoHusky("Esta pieza se expuso en "+H.sede)]:[]),
+    ...(o.cert?[enlaceVisto(o.cert.url,"Registro de autenticidad "+o.cert.id,[o.cert.sello,"Certificado digital CUCO ARTS"].filter(Boolean).join(" · "),"cert")]:[])];
+  const deQuien=[...eventosDe(a),...(!o.husky&&H.artistas.includes(o.a)?[expoHusky("Expuso en "+H.sede)]:[]),...muralesDe(a),...episodiosDe(a,2)];
+  const otras=O.filter(x=>x.a===o.a&&x.h!==o.h&&x.disp).slice(0,8);
+  const boton=o.disp?(C.activo?C.botones(o):`<a class="comprar" id="bComprar" href="${esc(o.url)}">Comprar</a><p class="nota mono mut">La compra se completa en store.cucoarts.com</p>`)
+    :C.miPago(o.h)?`<div class="vendido"><a class="comprar" href="#/carrito">Apartada para ti: terminar el pago</a></div>`
+    :o.apartada?`<div class="vendido"><p class="mono mut">Alguien la está pagando. Si no se completa, vuelve a estar disponible.</p><a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`
+    :`<div class="vendido">${pideAlgo(a,"comprar")}<a class="comprar apagado" href="#/artista/${esc(o.a)}">Ver más de ${esc(a.nombre)}</a></div>`;
+  const fotos=o.imgs.map((i,n)=>`<div class="foto"><img src="${esc(img(i.u,1200))}" alt="${esc(o.t)}, de ${esc(slugNombre(o))}. Foto ${n+1}" tabindex="0" ${n?'loading="lazy"':""}></div>`);
+  main.innerHTML=`<div class="migas mono"><a href="#/">← Todas las obras</a></div>
+  <article class="ficha">
+   <div class="galeria">${carrusel("Fotos de la obra",fotos,"visor")}
+   ${o.imgs.length>1?`<div class="minis" role="group" aria-label="Elegir foto">${o.imgs.map((i,n)=>`<button type="button" data-n="${n}" aria-pressed="${!n}" aria-label="Foto ${n+1} de ${o.imgs.length}"><img src="${esc(img(i.u,160))}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
+   <div class="info">
+    <div><h1>${esc(o.t)}</h1><p class="por">de <a href="#/artista/${esc(o.a)}">${esc(slugNombre(o))}</a></p></div>
+    <p class="${o.disp?"precio":"casa grande"}">${o.disp?mxn(o.precio):agotada(o)}${o.disp&&o.stock>1?`<small>${o.stock} disponibles</small>`:""}</p>
+    <dl class="bondades">${datos.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${boton}
+    <div class="plegables">
+     <details><summary>Envío y entrega</summary><ul>
+      <li>A domicilio en Monterrey, San Pedro, San Nicolás, Guadalupe, Apodaca, Escobedo y Santa Catarina: $200 MXN. De 2 a 10 días hábiles.</li>
+      <li>A domicilio en Juárez, García y Santiago: $350 MXN.</li>
+      <li>Envío nacional: $250 MXN económico para obra en papel sin marco; $650 MXN por DHL para lienzo o enmarcada. De 2 a 10 días hábiles.</li>
+      <li>Recoger con el artista, en el área metropolitana de Monterrey: gratis.</li>
+      <li>Punto de entrega acordado en el área metropolitana: $50 MXN.</li>
+      <li>Estados Unidos, Unión Europea y Japón: tarifa base de $1,000 MXN (total por correo). De 5 a 30 días naturales. Impuestos de importación a cargo de quien compra.</li>
+      ${o.enrollada?"<li>Para envíos internacionales, la tela puede viajar sin bastidor, enrollada en un tubo.</li>":""}
+     </ul><p><a href="https://store.cucoarts.com/policies/shipping-policy" target="_blank" rel="noopener">Política de envíos</a></p></details>
+     <details><summary>Devoluciones</summary><p>Tienes 30 días desde que recibes la obra para pedir una devolución; el envío de regreso corre por tu cuenta. Si llega dañada, avisa dentro de las 48 horas.</p><p><a href="https://store.cucoarts.com/policies/refund-policy" target="_blank" rel="noopener">Condiciones completas</a></p></details>
+     ${marco&&o.marco!=="incluido"?`<details><summary>Enmarcado</summary><p>Puedes pedirlo en tu carrito. Te enviamos el precio para que lo confirmes; no se cobra al pagar la obra, sino por transferencia o liga de pago.</p></details>`:""}
+    </div>
+   </div>
+  </article>
+  ${o.dims?`<section class="parada"><h2>Tamaño real</h2>${escala(o)}</section>`:""}
+  <section class="parada"><h2>Quién la hizo</h2>
+   <div class="persona">${a.retrato?`<img src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy">`:""}<div><h3>${esc(a.nombre)}</h3><p class="mono mut">${esc(a.ubicacion||"")}</p><a class="liga-a" href="#/artista/${esc(o.a)}">Entrar a su sala</a></div></div>
+   <p class="intro">${esc(a.intro)}</p>
+   ${otras.length?tira("Más obra de "+a.nombre,otras):""}
+  </section>
+  <section class="${deLaPieza.length+Math.min(deQuien.length,4)>2?"parada":"parada corta"}"><h2>Sigue la pista</h2><div class="pistas">
+   ${deLaPieza.length?`<div><h3>Esta pieza</h3><ul class="visto">${deLaPieza.join("")}</ul></div>`:""}
+   ${deQuien.length?`<div><h3>Dónde ver a ${esc(a.nombre)}</h3><ul class="visto">${deQuien.slice(0,4).join("")}</ul></div>`:""}
+   </div>
+   <div class="acciones centro">${o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">Cédula de sala con QR</button>`:pideAlgo(a)}${mural(a)}${fuera(a.perfil,"Su historia completa")}</div>
+  </section>
+  ${o.disp?`<div class="compra-fija" id="fija"><b>${mxn(o.precio)}</b>${C.activo?C.botonFijo(o):`<a class="comprar" href="${esc(o.url)}">Comprar</a>`}</div>`:""}`;
+  document.body.classList.toggle("con-compra",o.disp);
+  main.querySelectorAll(".minis button").forEach(b=>b.onclick=()=>{
+    const p=main.querySelector(".visor .pista");
+    p.scrollTo({left:p.children[+b.dataset.n].offsetLeft-p.children[0].offsetLeft,behavior:quieto()?"auto":"smooth"});
+  });
+  /* la barra fija del celular se quita cuando el botón principal ya está a la vista */
+  const fija=document.getElementById("fija");
+  if(fija&&window.IntersectionObserver){obs=new IntersectionObserver(([e])=>fija.classList.toggle("oculta",e.isIntersecting));obs.observe(document.getElementById("bComprar"))}
+  return o.t+" · "+slugNombre(o);
+}
+
+/* ---------- 3. artistas ---------- */
+function artistas(){
+  const l=Object.values(A).sort((x,y)=>x.nombre.localeCompare(y.nombre,"es"));
+  main.innerHTML=`<div class="cabeza"><h1>Artistas</h1><p class="mono mut">${l.length} salas, una por artista</p></div>
+  <ul class="artistas">${l.map(a=>{const n=O.filter(o=>o.a===a.slug&&o.disp).length;return `<li><a href="#/artista/${a.slug}"><div class="marco-img">${a.retrato?`<img src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy">`:""}</div><h2>${esc(a.nombre)}</h2><span class="mono mut">${n} ${n===1?"obra":"obras"}</span></a></li>`}).join("")}</ul>`;
+  return "Artistas";
+}
+function sala(slug){
+  const a=A[slug];if(!a)return noEsta();
+  const suyas=O.filter(o=>o.a===slug).sort((x,y)=>y.disp-x.disp||y.fecha.localeCompare(x.fecha));
+  const disp=suyas.filter(o=>o.disp).length;
+  const ciudad=[...eventosDe(a),...(H.artistas.includes(slug)?[expoHusky("Expuso en "+H.sede)]:[]),...muralesDe(a),...episodiosDe(a,9)];
+  const paseo=suyas.filter(o=>o.disp&&o.imgs[0]).slice(0,6);
+  const pide=a.encargo||a.mural;
+  main.innerHTML=`<div class="migas mono"><a href="#/artistas">← Artistas</a></div>
+  <div class="sala">${a.retrato?`<img class="retrato" src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}">`:""}
+   <div><h1>${esc(a.nombre)}</h1><p class="mono mut">${esc([a.ubicacion,a.tagline].filter(Boolean).join(" · "))}</p>
+   <p class="texto">${esc(a.intro)}</p>
+   <div class="acciones">${fuera(a.perfil,"Su historia completa")}${a.ig?fuera("https://www.instagram.com/"+a.ig+"/","@"+esc(a.ig)):""}</div></div></div>
+  ${paseo.length>1?`<section class="parada"><h2>Recorre su sala</h2>${recorrido("Obra de "+a.nombre+", una por una",paseo)}</section>`:""}
+  <section class="parada libre"><h2>Toda su obra · ${disp} ${disp===1?"disponible":"disponibles"}</h2>${rejilla(suyas)}</section>
+  ${ciudad.length||pide?`<section class="${ciudad.length>2?"parada":"parada corta"}"><h2>${esc(a.nombre)} en la ciudad</h2>${ciudad.length?`<ul class="visto expos">${ciudad.join("")}</ul>`:""}<div class="acciones centro">${pideAlgo(a)}${mural(a)}</div></section>`:""}`;
+  return a.nombre;
+}
+
+/* ---------- 4. exposiciones ---------- */
+function expos(){
+  main.innerHTML=`<div class="cabeza"><h1>Exposiciones</h1><p class="mono mut">La obra, con el lugar donde se vivió</p></div>
+  <div class="expos">
+   <a class="tarjeta" style="text-decoration:none;display:block" href="#/expo/husky"><span class="sello">${H.estado}</span><h2>${esc(H.titulo)}</h2><p>${esc(H.sede)} · ${esc(H.inicio)} al ${esc(H.fin)}</p><span class="pill">Entrar a la sala</span></a>
+   <div class="tarjeta"><span class="sello prop">Propuesta</span><h2>¿Tienes un espacio, un evento o una colección de un artista?</h2><p>Damos de alta la exposición completa: sede, fechas, artistas y obra a la venta en una sola sala, enlazada con la agenda /mty.</p><a class="pill" href="mailto:hello@cucoarts.com?subject=Quiero%20dar%20de%20alta%20una%20exposici%C3%B3n">Escríbenos</a></div>
+  </div>`;
+  return "Exposiciones";
+}
+function expo(){
+  const obras=H.obras.map(h=>porId.get(h)).filter(Boolean);
+  const arts=H.artistas.filter(s=>A[s]);
+  const paso=cuando({inicio:H.inicioISO,fin:H.finISO});
+  main.innerHTML=`<div class="migas mono"><a href="#/exposiciones">← Exposiciones</a></div>
+  <div class="expo-cab"><span class="sello">Exposición ${H.estado.toLowerCase()}</span><h1>${esc(H.titulo)}</h1><p>${esc(H.texto)}</p></div>
+  <dl class="datos-expo"><div><dt>Sede</dt><dd>${esc(H.sede)}<br><span class="mut">${esc(H.direccion)}</span></dd></div><div><dt>Fechas</dt><dd>${esc(H.inicio)}<br>al ${esc(H.fin)}</dd></div><div><dt>Entrada</dt><dd>${esc(H.entrada)} durante la exposición</dd></div><div><dt>Zona cultural</dt><dd>${esc(H.zona)}</dd></div></dl>
+  <div class="barra">${fuera(H.mty,"Ver en la agenda /mty","pill btn-mty")}${fuera(H.pagina,"El recorrido completo")}</div>
+  <section class="parada"><h2>Obra por obra</h2>${recorrido("Obra expuesta que está en la tienda",obras)}<p class="credito mono mut">Algunas piezas de la exposición no están en la tienda en línea.</p></section>
+  <section class="parada"><h2>En las paredes</h2>${carrusel("Fotos de la exposición en "+H.sede,H.fotos.map((f,i)=>`<div class="muro"><img src="${esc(f)}" alt="Obra expuesta dentro de ${esc(H.sede)}, foto ${i+1}" loading="lazy"></div>`),"paredes")}<p class="credito mono mut">${esc(H.credito)}</p></section>
+  <section class="parada"><h2>Quiénes expusieron</h2><ul class="chips">${arts.map(s=>`<li><a class="pill" href="#/artista/${s}">${esc(A[s].nombre)}</a></li>`).join("")}</ul>
+   <div class="plegables expos"><details><summary>Más que una exposición</summary><ul>${H.dinamicas.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details></div>
+   <div class="vuelta"><p class="mono mut">${esc(paso)}</p>${fuera(H.mty,"← Volver al evento en /mty","pill btn-mty")}</div></section>`;
+  return H.titulo;
+}
+function noEsta(){main.innerHTML=`<div class="cabeza"><h1>No encontramos esa página</h1><p><a class="pill" href="#/">Ver las obras</a></p></div>`;return "No encontrada"}
+
+/* ---------- rutas ---------- */
+let obs=null, antes=null;
+function ruta(){
+  if(location.hash&&!location.hash.startsWith("#/"))return; /* ancla interna (saltar al contenido) */
+  const [,v="",id=""]=location.hash.split("/");
+  if(obs){obs.disconnect();obs=null}
+  if(dlg.open)dlg.close();
+  window.Seguimiento?.detiene();
+  if(C.activo){C.cancela();C.alCambiar(v).then(recarga=>{if(recarga)ruta()})}
+  /* imán solo en las vistas pensadas en pantallas: ficha, sala de artista y exposición */
+  const iman=v==="obra"||v==="artista"||v==="expo";
+  raiz.classList.remove("iman");
+  if(antes==="")F.y=scrollY;
+  document.body.classList.remove("con-compra");
+  const titulo=v==="obra"?ficha(decodeURIComponent(id)):v==="artista"?sala(id):v==="artistas"?artistas():v==="exposiciones"?expos():v==="expo"&&id==="husky"?expo():v===""?catalogo():v==="archivo"?archivo():v==="pedido"&&window.TIENDA_API?(window.Seguimiento.vista(main,id),"Tu obra en camino"):v==="carrito"&&C.activo?(C.vista(main),"Tu carrito"):v==="comprar"&&C.activo?(C.comprar(main),"Finalizar compra"):v==="cuenta"&&C.activo?(C.cuenta(main),"Mi cuenta"):v==="entrar"&&C.activo?(id&&C.entrar(main,id),"Entrando"):v==="gracias"&&C.activo?(C.gracias(main),"Tu pedido"):noEsta();
+  document.title=titulo+" · Tienda CUCO ARTS (prototipo)";
+  const sec=v===""||v==="obra"||v==="archivo"||v==="pedido"?"obras":v.startsWith("artista")?"artistas":["carrito","comprar","gracias"].includes(v)&&C.activo?"carrito":(v==="cuenta"||v==="entrar")&&C.activo?"cuenta":"expos";
+  document.querySelectorAll("[data-nav]").forEach(n=>n.toggleAttribute("aria-current",false));
+  document.querySelector(`[data-nav=${sec}]`).setAttribute("aria-current","page");
+  scrollTo(0,v===""&&antes!==null?F.y:0);
+  raiz.classList.toggle("iman",iman);
+  activaCarruseles();
+  if(antes!==null)main.focus({preventScroll:true});
+  antes=v;
+}
+history.scrollRestoration="manual";
+addEventListener("hashchange",ruta);
+if(window.TIENDA_API)C.iniciar(O).then(ruta);else ruta();
+})();

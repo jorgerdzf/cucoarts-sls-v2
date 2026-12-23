@@ -16,6 +16,7 @@ provider:
     apiKeys:
       - ${sls:stage}-cucoarts-apikey
       - ${sls:stage}-cucoarts-mty-apikey   # llave de /mty: la cuota del plan se cuenta por llave, así no compite con los formularios
+      - ${sls:stage}-cucoarts-tienda-apikey
     # límite de uso: el formulario del sitio es público, así que se acota el abuso
     usagePlan:
       quota:
@@ -56,6 +57,15 @@ provider:
           Action:
             - ssm:GetParameter
           Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${self:custom.mtySecretParam}"
+        - Effect: Allow
+          Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Query]
+          Resource: !GetAtt TiendaTable.Arn
+        - Effect: Allow
+          Action: [geo-places:Autocomplete, geo-places:GetPlace]
+          Resource: !Sub "arn:aws:geo-places:${AWS::Region}::provider/default"
+        - Effect: Allow
+          Action: ssm:GetParameter
+          Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/cucoarts/${sls:stage}/tienda/*"
 
 package:
   individually: true
@@ -65,6 +75,7 @@ package:
     - '!.git/**'
     - '!.vscode/**'
     - '!frontend/**'
+    - '!backend/lambda/tienda/node_modules/**'   # solo la tienda los empaqueta (ver custom.tiendaPaquete)
 
 plugins:
   - serverless-s3-sync
@@ -189,6 +200,153 @@ functions:
     environment:
       MTY_TABLE: ${self:custom.mtyTableName}
       MTY_SECRET_PARAM: ${self:custom.mtySecretParam}
+  tiendaEstado:
+    name: ${sls:stage}-tiendaEstado-lambda
+    handler: backend/lambda/tienda/index.estado
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/estado, method: get, private: true, cors: true } }]
+  tiendaDirecciones:                      # sugerencias de dirección (Amazon Location); tope diario en el código
+    name: ${sls:stage}-tiendaDirecciones-lambda
+    handler: backend/lambda/tienda/index.direcciones
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    reservedConcurrency: 2
+    events: [{ http: { path: tienda/direcciones, method: post, private: true, cors: true } }]
+  tiendaDireccionElegir:
+    name: ${sls:stage}-tiendaDireccionElegir-lambda
+    handler: backend/lambda/tienda/index.direccionElegir
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    reservedConcurrency: 2
+    events: [{ http: { path: tienda/direcciones/elegir, method: post, private: true, cors: true } }]
+  tiendaCotizar:
+    name: ${sls:stage}-tiendaCotizar-lambda
+    handler: backend/lambda/tienda/index.cotizar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/cotizar, method: post, private: true, cors: true } }]
+  tiendaCheckout:
+    name: ${sls:stage}-tiendaCheckout-lambda
+    handler: backend/lambda/tienda/index.checkout
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    timeout: 25
+    reservedConcurrency: 3
+    events: [{ http: { path: tienda/checkout, method: post, private: true, cors: true } }]
+  tiendaCancelar:
+    name: ${sls:stage}-tiendaCancelar-lambda
+    handler: backend/lambda/tienda/index.cancelar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    timeout: 25
+    events: [{ http: { path: tienda/cancelar, method: post, private: true, cors: true } }]
+  tiendaSesion:
+    name: ${sls:stage}-tiendaSesion-lambda
+    handler: backend/lambda/tienda/index.sesion
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    timeout: 25
+    events: [{ http: { path: tienda/sesion, method: get, private: true, cors: true } }]
+  tiendaSeguimiento:
+    name: ${sls:stage}-tiendaSeguimiento-lambda
+    handler: backend/lambda/tienda/index.seguimiento
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/seguimiento, method: post, private: true, cors: true } }]
+  tiendaCuentaEnlace:
+    name: ${sls:stage}-tiendaCuentaEnlace-lambda
+    handler: backend/lambda/tienda/index.cuentaEnlace
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    reservedConcurrency: 1                # freno: en 0 apaga el envío de correos de acceso
+    events: [{ http: { path: tienda/cuenta/enlace, method: post, private: true, cors: true } }]
+  tiendaCuentaEntrar:
+    name: ${sls:stage}-tiendaCuentaEntrar-lambda
+    handler: backend/lambda/tienda/index.cuentaEntrar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/cuenta/entrar, method: post, private: true, cors: true } }]
+  tiendaCuenta:
+    name: ${sls:stage}-tiendaCuenta-lambda
+    handler: backend/lambda/tienda/index.cuenta
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/cuenta, method: post, private: true, cors: true } }]
+  tiendaCuentaGuardar:
+    name: ${sls:stage}-tiendaCuentaGuardar-lambda
+    handler: backend/lambda/tienda/index.cuentaGuardar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/cuenta/guardar, method: post, private: true, cors: true } }]
+  tiendaCuentaSalir:
+    name: ${sls:stage}-tiendaCuentaSalir-lambda
+    handler: backend/lambda/tienda/index.cuentaSalir
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/cuenta/salir, method: post, private: true, cors: true } }]
+  tiendaCuentaBorrar:
+    name: ${sls:stage}-tiendaCuentaBorrar-lambda
+    handler: backend/lambda/tienda/index.cuentaBorrar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    events: [{ http: { path: tienda/cuenta/borrar, method: post, private: true, cors: true } }]
+  tiendaWebhook:
+    name: ${sls:stage}-tiendaWebhook-lambda
+    handler: backend/lambda/tienda/index.webhook
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    timeout: 25
+    reservedConcurrency: 2
+    url: true                             # sin API Gateway; la protege la firma de Stripe
+  tiendaConciliar:
+    name: ${sls:stage}-tiendaConciliar-lambda
+    handler: backend/lambda/tienda/index.conciliar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    timeout: 60
+    reservedConcurrency: 1
+    events: [{ schedule: rate(10 minutes) }]
+  tiendaSembrar:                          # sin eventos: aws lambda invoke
+    name: ${sls:stage}-tiendaSembrar-lambda
+    handler: backend/lambda/tienda/index.sembrar
+    runtime: nodejs24.x
+    package: ${self:custom.tiendaPaquete}
+    environment: ${self:custom.tiendaEnv}
+    memorySize: 256
+    timeout: 60
 
 custom:
   bucketName: cucoarts-sls-v2-deploy-assets
@@ -201,6 +359,38 @@ custom:
   mtyTableName: ${sls:stage}-cucoarts-mty
   mtySecretParam: cucoarts-mty-secret
   budgetUsd: 5
+  tiendaTableName: ${sls:stage}-cucoarts-tienda
+  # solo los archivos que la tienda necesita en su paquete
+  tiendaPaquete:
+    patterns:
+      - '!backend/**'
+      - '!docs/**'
+      - '!infra/**'
+      - backend/lambda/tienda/index.js
+      - backend/lambda/tienda/lib.js
+      - backend/lambda/tienda/dominio.js
+      - backend/lambda/tienda/cuentas.js
+      - backend/lambda/tienda/direcciones.js
+      - backend/lambda/tienda/store.js
+      - backend/lambda/tienda/stripe.js
+      - backend/lambda/tienda/catalogo.json
+      - backend/lambda/tienda/tarifas.json
+      - backend/lambda/tienda/package.json
+      - backend/lambda/tienda/node_modules/**   # clientes del SDK: npm ci --omit=dev en esa carpeta antes de publicar
+      # solo el código que se ejecuta: con los tipos y copias ES, Windows se queda sin archivos abiertos (EMFILE)
+      - '!backend/lambda/tienda/node_modules/**/dist-types/**'
+      - '!backend/lambda/tienda/node_modules/**/dist-es/**'
+      - '!backend/lambda/tienda/node_modules/**/*.{ts,map,md}'
+  tiendaEnv:
+    TIENDA_TABLE: ${self:custom.tiendaTableName}
+    STRIPE_KEY_PARAM: /cucoarts/${sls:stage}/tienda/stripe-secret-key
+    STRIPE_WEBHOOK_PARAM: /cucoarts/${sls:stage}/tienda/stripe-webhook-secret
+    URL_BASE: https://cucoarts.com/tienda/index.html
+    ORIGEN: https://cucoarts.com          # www redirige aquí
+    NOTIFY_TO: ${self:custom.notifyEmail}
+    NOTIFY_FROM: ${self:custom.notifyEmail}
+    RETENCION_DIAS: '30'                  # pedidos sin pago; por confirmar
+    MAX_ENLACES_DIA: '100'                # correos de acceso de todo el sitio
   s3Sync:
     - bucketName: ${self:custom.bucketName}
       localDir: frontend/build/
@@ -417,3 +607,26 @@ resources:
             ViewerProtocolPolicy: redirect-to-https
           ViewerCertificate:
             CloudFrontDefaultCertificate: true
+    # permiso extra que pide una URL de función pública (igual que MtyModerateInvokeViaUrl)
+    TiendaWebhookInvokeViaUrl:
+      Type: AWS::Lambda::Permission
+      Properties:
+        FunctionName: !Ref TiendaWebhookLambdaFunction
+        Action: lambda:InvokeFunction
+        Principal: '*'
+        InvokedViaFunctionUrl: true
+    TiendaTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tiendaTableName}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - { AttributeName: pk, AttributeType: S }
+          - { AttributeName: sk, AttributeType: S }
+        KeySchema:
+          - { AttributeName: pk, KeyType: HASH }
+          - { AttributeName: sk, KeyType: RANGE }
+        TimeToLiveSpecification: { AttributeName: expira, Enabled: true }   # avisos, límites y sesiones; nunca pedidos ni piezas
+        PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }

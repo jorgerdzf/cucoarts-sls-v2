@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de pedidos · CUCO ARTS (local)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/estilo.css">
+<script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+.p-cab{text-align:center;padding:20px 0 8px}
+.p-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pedido{background:var(--panel);border-radius:12px;padding:14px;margin-bottom:12px}
+.pedido h2{font-size:17px}
+.fila{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
+.estado{display:inline-block;font:700 12px "Courier Prime",monospace;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:3px 10px}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.campos{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:10px}
+.campos label{display:grid;gap:4px;font:700 12px "Courier Prime",monospace;text-transform:uppercase}
+input[type=text],input[type=number],input[type=url],input[list]{min-height:44px;width:100%;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Neue Montreal",Arial,sans-serif;padding:0 8px}
+.casilla{display:flex;align-items:center;gap:8px;min-height:44px}
+.casilla input{width:20px;height:20px;accent-color:var(--tienda)}
+.debe{font-weight:700;border-left:5px solid var(--tienda);padding-left:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--linea)}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
+#msg{position:sticky;top:0;z-index:5;text-align:center;font-weight:700}
+#msg:not(:empty){background:var(--mty);color:#232322;padding:10px;border-radius:8px}
+details p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<main class="w">
+  <div class="p-cab"><h1>Pedidos</h1><p class="mono mut">Panel local. Muestra datos de compradores: no lo compartas en pantalla.</p></div>
+  <p id="msg" role="status"></p>
+  <nav class="p-nav" aria-label="Secciones">
+    <button class="pill" type="button" data-v="atender">Por atender</button>
+    <button class="pill" type="button" data-v="todos">Todos</button>
+    <button class="pill" type="button" data-v="sala">Venta en sala</button>
+    <button class="pill" type="button" data-v="reparto">Reparto</button>
+  </nav>
+  <div id="vista"></div>
+</main>
+<script src="/panel/app.js"></script>
+</body>
+</html>

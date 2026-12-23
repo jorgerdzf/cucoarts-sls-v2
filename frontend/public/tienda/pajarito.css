@@ -1,0 +1,10 @@
+/* Pajarito Correoppola × CUCO ARTS (ver pajarito.js). Tamaño: --tam. */
+.pajarito{display:inline-block;position:relative;width:var(--tam,132px);height:var(--tam,132px);border-radius:50%;background:#A552DE;/* morado de instagram.com/p/DLDQT1VyeWJ */vertical-align:middle}
+.pajarito-toca{position:absolute;inset:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pajarito-toca:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+/* centrado por el círculo que envuelve el dibujo, no por su caja */
+.pajarito .pajaro{position:absolute;left:9.85%;top:11.36%;width:81.8%;height:81.8%;object-fit:contain}
+.pajarito-gota{position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50% 50% 50% 0;pointer-events:none}
+/* respira; usa translate/rotate para poder combinarlo con animaciones de transform */
+@media(prefers-reduced-motion:no-preference){.pajarito .pajaro{animation:pajarito-flota 2.8s ease-in-out infinite}}
+@keyframes pajarito-flota{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -5px;rotate:2deg}}
