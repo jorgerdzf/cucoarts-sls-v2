@@ -13,7 +13,9 @@
  const r=document.documentElement;
  {const st=document.createElement("style");st.textContent="html.sh-on .sh-old{display:none!important}";document.head.appendChild(st);
   const lk=document.createElement("link");lk.rel="stylesheet";lk.href=base+"sitio.css";document.head.appendChild(lk)}
- const LANG=(()=>{try{return localStorage.getItem("cucoarts-lang")==="en"?"en":"es"}catch(e){return "es"}})();
+ /* los perfiles y el directorio traen su idioma en la página (/en/…); el certificado solo sigue la elección guardada */
+ const PAG=r.dataset.cucoLang;
+ const LANG=PAG||(()=>{try{return localStorage.getItem("cucoarts-lang")==="en"?"en":"es"}catch(e){return "es"}})();
  const T={es:{day:"Modo día",night:"Modo noche",toDay:"Cambiar a modo día",toNight:"Cambiar a modo noche"},
   en:{day:"Day mode",night:"Night mode",toDay:"Switch to day mode",toNight:"Switch to night mode"}}[LANG];
  const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
@@ -40,14 +42,19 @@
  const tb=hd.querySelector("#shTheme");
  function paintTheme(){const d=eff()==="dark";tb.innerHTML=(d?SUN:MOON)+'<span class="cl-hide-s">'+(d?T.day:T.night)+"</span>";tb.setAttribute("aria-label",d?T.toDay:T.toNight);tb.setAttribute("aria-pressed",String(d));
   const m=document.querySelector("meta[name=theme-color]");if(m)m.content=d?"#161616":"#F5F1F1";
-  const o=document.getElementById("theme");if(o)o.textContent=d?"Modo día":"Modo noche"}
+  const o=document.getElementById("theme");if(o)o.textContent=d?T.day:T.night}
  tb.onclick=()=>{const n=eff()==="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.setItem("cucoarts-theme",n)}catch(e){}paintTheme()};
  window.addEventListener("storage",e=>{if(e.key==="cucoarts-theme"&&e.newValue){r.dataset.theme=e.newValue;paintTheme()}});
  paintTheme();
 
- /* idioma, modo, cuenta y carrito: /sitio/cabecera.js (antes del menú). Estas páginas no se traducen: sin botón de idioma */
+ /* idioma, modo, cuenta y carrito: /sitio/cabecera.js (antes del menú). Donde no hay inglés (certificado), sin botón de idioma.
+    Cambiar de idioma: la misma vista en la otra dirección, como en la tienda */
+ let bi=null;
+ if(PAG){bi=document.createElement("button");bi.type="button";bi.hidden=true;hd.querySelector(".sh-nav").appendChild(bi);
+  bi.onclick=()=>{const en=LANG==="en";try{localStorage.setItem("cucoarts-lang",en?"es":"en")}catch(e){}
+   const p=en?location.pathname.replace(/^\/en(?=\/)/,""):"/en"+location.pathname;location.assign(p+location.search+location.hash)}}
  const cab=document.createElement("script");cab.src=new URL("/sitio/cabecera.js",me.src).href;cab.async=false;
- cab.onload=()=>window.CUCOCAB.montar({caja:hd.querySelector(".sh-nav"),tema:tb,lang:()=>LANG});document.body.appendChild(cab);
+ cab.onload=()=>window.CUCOCAB.montar({caja:hd.querySelector(".sh-nav"),tema:tb,idioma:bi,lang:()=>LANG});document.body.appendChild(cab);
 
  /* menú del sitio (copia de sitemenu.js de /mty) */
  const l=document.createElement("link");l.rel="stylesheet";l.href=base+"sitemenu.css";document.head.appendChild(l);

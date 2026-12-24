@@ -38,7 +38,7 @@
   /* ruta en inglés de las páginas que la tienen; el resto se queda igual */
   const lp=(en,p)=>en?(p==='/'?'/en':'/en'+({'/murales':'/murals','/arte-por-encargo':'/custom-art','/descubre-monterrey':'/discover-monterrey'}[p]||p)):p;
   const path=(location.pathname.replace(/\/+$/,'')||'/').replace(/^\/en(?=\/)/,'');
-  const curId=path.indexOf('/artistas')===0?'artists':path.indexOf('/mty/arte-urbano')===0?'street':path.indexOf('/descubre-monterrey')===0||path.indexOf('/discover-monterrey')===0?'guide':path==='/mty'||path.indexOf('/mty/')===0?'today':'';
+  const curId=/^(\/en)?\/artistas/.test(path)?'artists':path.indexOf('/mty/arte-urbano')===0?'street':path.indexOf('/descubre-monterrey')===0||path.indexOf('/discover-monterrey')===0?'guide':path==='/mty'||path.indexOf('/mty/')===0?'today':'';
   /* imagen de cada entrada (igual que SiteMenu.tsx): fotos y obra ya publicadas y acreditadas, sin carteles que caduquen */
   const IMG={
     today: { img: '/landing-pool/foto-rob-5.jpg' },
@@ -66,7 +66,7 @@
     return [
       {id:'today',group:t.g1,label:t.i1,sub:t.s1,href:'/mty'},
       {id:'map',label:t.i2,sub:t.s2,href:'/mty#mapa'},
-      {id:'artists',label:t.i3,sub:t.s3,href:'/artistas'},
+      {id:'artists',label:t.i3,sub:t.s3,href:(LANG==='en'?'/en':'')+'/artistas'},
       {id:'street',label:t.i4,sub:t.s4,href:lp(en,'/mty/arte-urbano')},
       {id:'guide',label:t.i5,sub:t.s5,href:lp(en,'/descubre-monterrey')},
       {id:'buy',group:t.g2,label:t.i6,sub:t.s6,href:en?'/en/tienda/index.html':'/tienda/index.html'},

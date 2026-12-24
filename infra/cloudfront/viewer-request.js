@@ -30,6 +30,7 @@ var KNOWN = {
   '/nosotros': '/nosotros/index.html',
   '/us': '/nosotros/index.html',
   '/artistas': '/artistas/directorio/index.html',
+  '/en/artistas': '/en/artistas/directorio/index.html',
   '/mty/arte-urbano': '/mty/arte-urbano/index.html',
   '/en/mty/arte-urbano': '/en/mty/arte-urbano/index.html',
   '/ripple': '/ripple/index.html',
@@ -106,7 +107,7 @@ function storeRedirect(uri, query) {
   if (p) {
     path = '/tienda/obra/' + p[1] + '.html';
   } else if (a) {
-    hash = '#/artista/' + (a[1] === 'jmr' ? 'jhoseph-mata' : a[1]); // jmr = Jhoseph Mata
+    return redirect(APEX + en + '/artistas/' + (a[1] === 'jmr' ? 'jhoseph-mata' : a[1]) + query); // jmr = Jhoseph Mata
   } else if (Object.prototype.hasOwnProperty.call(STORE_PAGES, key)) {
     path = STORE_PAGES[key];
   } else if (/^(\/\d+)?\/(account|orders|checkouts)(\/|$)/.test(key)) {
@@ -185,9 +186,9 @@ function handler(event) {
 
   // perfiles de artistas: /artistas/<nombre> sirve la página estática de ese artista (/artistas/<nombre>/index.html);
   // un nombre que no existe llega a S3 sin archivo y CloudFront responde con /404.html y estado 404 real
-  var am = key.match(/^\/artistas\/([a-z0-9-]+)$/);
-  if (am && am[1] !== 'datos' && am[1] !== 'img' && am[1] !== 'sitio' && am[1] !== 'og' && am[1] !== 'directorio') {
-    request.uri = '/artistas/' + am[1] + '/index.html';
+  var am = key.match(/^(\/en)?\/artistas\/([a-z0-9-]+)$/);
+  if (am && !/^(datos|img|sitio|og|directorio)$/.test(am[2])) {
+    request.uri = key + '/index.html';
     return request;
   }
 

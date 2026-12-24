@@ -127,12 +127,17 @@ entries.push(`  <url>
   entries.push(`  <url>\n    <loc>${url(lang === 'es' ? '/mty/arte-urbano' : '/en/mty/arte-urbano')}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${lang === 'es' ? '0.7' : '0.6'}</priority>\n    ${alts}\n  </url>`);
 });
 /* directorio de artistas: /artistas (generado con PERFILES_ARTISTAS/herramientas/build_directorio_publico.js) */
-entries.push(`  <url>\n    <loc>${url('/artistas')}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
+/* /artistas y cada perfil, en español e inglés (scripts/perfiles.js) */
+const artista = (ruta, freq, prio) => {
+  const alts = [['es', ruta], ['en', '/en' + ruta], ['x-default', ruta]].map(([l, r]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(r)}"/>`).join('\n    ');
+  [ruta, '/en' + ruta].forEach((r) => entries.push(`  <url>\n    <loc>${url(r)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${prio}</priority>\n    ${alts}\n  </url>`));
+};
+artista('/artistas', 'weekly', '0.7');
 /* perfiles de artistas: /artistas/<nombre> (frontend/public/artistas, generado con PERFILES_ARTISTAS/herramientas/build_perfiles_publicos.js) */
 fs.readdirSync(path.join(__dirname, '..', 'public', 'artistas', 'datos'))
   .filter((f) => /\.json$/.test(f) && !/-obras|zonas|^resis77e|^donde-verlo/.test(f))
   .forEach((f) => {
-    entries.push(`  <url>\n    <loc>${url('/artistas/' + f.replace('.json', ''))}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
+    artista('/artistas/' + f.replace('.json', ''), 'monthly', '0.6');
   });
 /* tienda: portada y páginas de confianza en los dos idiomas (las de cada obra tienen su propio sitemap, lo sube el panel) */
 ['index', 'envios', 'devoluciones', 'condiciones', 'privacidad', 'preguntas', 'nosotros', 'contacto'].forEach((p) => {

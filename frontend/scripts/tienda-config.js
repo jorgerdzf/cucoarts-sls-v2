@@ -37,6 +37,12 @@ if (require.main === module) {
     const api = JSON.stringify({ base: env.REACT_APP_API_ENDPOINT, key: env.REACT_APP_API_KEY });
     fs.writeFileSync(pie, fs.readFileSync(pie, 'utf8').replace('const API=null/*__API__*/;', () => `const API=${api};`));
   }
+  /* perfiles de artista: lo apartado o vendido en el momento (artistas/viva.js), misma API y llave que la tienda */
+  const viva = path.join(FRONT, 'build', 'artistas', 'viva.js');
+  if (env.REACT_APP_API_ENDPOINT && env.REACT_APP_TIENDA_API_KEY && fs.existsSync(viva)) {
+    const api = JSON.stringify({ base: `${env.REACT_APP_API_ENDPOINT.replace(/\/+$/, '')}/tienda`, key: env.REACT_APP_TIENDA_API_KEY });
+    fs.writeFileSync(viva, fs.readFileSync(viva, 'utf8').replace('const API = null/*__TIENDA__*/;', () => `const API = ${api};`));
+  }
   console.log(nuevo ? 'Tienda conectada a su API.' : 'Tienda sin conectar (falta REACT_APP_TIENDA_API_KEY o la carpeta).');
 }
 

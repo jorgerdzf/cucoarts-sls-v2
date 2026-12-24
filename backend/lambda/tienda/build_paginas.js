@@ -178,7 +178,7 @@ ${alternas(x.archivo)}
   </div>
   <nav class="w nav" aria-label="${I.tienda}">
     <a href="index.html#/">${I.nav[0]}</a>
-    <a href="index.html#/artistas">${I.nav[1]}</a>
+    <a href="/artistas">${I.nav[1]}</a>
     <a href="index.html#/playeras">${I.nav[3]}</a>
     <a href="index.html#/exposiciones">${I.nav[2]}</a>
   </nav>

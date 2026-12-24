@@ -92,7 +92,7 @@ function Footer() {
             </div>
           </div>
           <Grupo titulo={c.explore} className="explora">
-            <a href="/artistas">{c.artists}</a>
+            <a href={lang === 'en' ? '/en/artistas' : '/artistas'}>{c.artists}</a>
             <a href="/mty">{c.agenda}</a>
             <a href={`${tienda}/index.html`}>{c.store}</a>
             <a href={lang === 'en' ? '/en/murals' : '/murales'}>{c.murals}</a>

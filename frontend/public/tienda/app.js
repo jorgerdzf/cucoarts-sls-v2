@@ -10,6 +10,10 @@ if(I18N.en){
   Object.assign(H,X.husky);
   Object.values(A).forEach(a=>a.murales.forEach(m=>m.donde=dato(m.donde)));
 }
+/* artistas con página propia (tienda/perfiles.js); la colección de la casa y los nuevos del panel siguen en la tienda */
+const PERFILES=window.CUCO_PERFILES||[];
+const perfil=s=>PERFILES.includes(s)?(I18N.en?"/en":"")+"/artistas/"+s:"";
+const hrefArtista=s=>perfil(s)||"#/artista/"+s;
 const agotada=o=>tr(o.apartada?"Apartada":o.tallas?"Agotada":"Ya encontró casa");
 const autorDe=o=>dato(slugNombre(o));
 const altDe=o=>tr("{t}, de {a}",{t:o.t,a:autorDe(o)});
@@ -164,7 +168,7 @@ const eventosDe=a=>[...a.eventos].sort((x,y)=>vigente(y)-vigente(x)||y.inicio.lo
 const muralesDe=a=>a.murales.map(m=>enlaceVisto(m.url,tr("Mural en la calle"),m.donde,"mty"));
 const episodiosDe=(a,n)=>a.episodios.slice(0,n).map(e=>enlaceVisto(e.url,e.titulo,tr("Podcast Resis77e · {e}",{e:e.etiqueta})));
 const fuera=(url,texto,clase)=>`<a class="${clase||"pill"}" href="${esc(url)}" target="_blank" rel="noopener">${texto}</a>`;
-const pideAlgo=(a,clase)=>a.encargo?fuera(a.perfil+"#encargo",tr("Pide algo así"),clase):"";
+const pideAlgo=(a,clase)=>a.encargo&&perfil(a.slug)?`<a class="${clase||"pill"}" href="${perfil(a.slug)}#encargo">${tr("Pide algo así")}</a>`:"";
 const mural=a=>a.mural?fuera("https://cucoarts.com"+(I18N.en?"/en/murals":"/murales"),tr("Cotiza un mural")):"";
 
 /* ---------- carruseles (imán horizontal, con la siguiente pieza asomada) ---------- */
@@ -243,15 +247,15 @@ function ficha(h){
   const boton=o.disp&&o.ubic?`<p class="nota">${esc(notaFuera(o))}</p>${cotiza(o,true)}<p class="nota mono mut">${tr("Se abre tu correo. Si no abre, escríbenos a hello@cucoarts.com")}</p>`
     :o.disp?(C.activo?C.botones(o):`<a class="comprar" id="bComprar" href="${esc(o.url)}">${tr("Comprar")}</a><p class="nota mono mut">${tr("La compra se completa en store.cucoarts.com")}</p>`)
     :C.miPago(o.h)?`<div class="vendido"><a class="comprar" href="#/carrito">${tr("Apartada para ti: terminar el pago")}</a></div>`
-    :o.apartada?`<div class="vendido"><p class="mono mut">${tr("Alguien la está pagando. Si no se completa, vuelve a estar disponible.")}</p><a class="comprar apagado" href="#/artista/${esc(o.a)}">${tr("Ver más de {a}",{a:esc(a.nombre)})}</a></div>`
-    :`<div class="vendido">${pideAlgo(a,"comprar")}<a class="comprar apagado" href="#/artista/${esc(o.a)}">${tr("Ver más de {a}",{a:esc(a.nombre)})}</a></div>`;
+    :o.apartada?`<div class="vendido"><p class="mono mut">${tr("Alguien la está pagando. Si no se completa, vuelve a estar disponible.")}</p><a class="comprar apagado" href="${esc(hrefArtista(o.a))}">${tr("Ver más de {a}",{a:esc(a.nombre)})}</a></div>`
+    :`<div class="vendido">${pideAlgo(a,"comprar")}<a class="comprar apagado" href="${esc(hrefArtista(o.a))}">${tr("Ver más de {a}",{a:esc(a.nombre)})}</a></div>`;
   const fotos=o.imgs.map((i,n)=>`<div class="foto"><img ${n?'loading="lazy"':'fetchpriority="high"'} ${fuentes(i.u,[600,800,1200],"(min-width:760px) 660px, 100vw",1,i.w/i.h)} alt="${esc(altDe(o))}. ${tr("Foto {n}",{n:n+1})}" tabindex="0"></div>`);
   main.innerHTML=`<div class="migas mono"><a href="#/">${tr("← Todas las obras")}</a></div>
   <article class="ficha">
    <div class="galeria">${carrusel(tr("Fotos de la obra"),fotos,"visor")}
    ${o.imgs.length>1?`<div class="minis" role="group" aria-label="${tr("Elegir foto")}">${o.imgs.map((i,n)=>`<button type="button" data-n="${n}" aria-pressed="${!n}" aria-label="${tr("Foto {n} de {m}",{n:n+1,m:o.imgs.length})}"><img src="${esc(img(i.u,160))}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
    <div class="info">
-    <div><h1>${esc(o.t)}</h1><p class="por">${tr("de ")}<a href="#/artista/${esc(o.a)}">${esc(autorDe(o))}</a></p></div>
+    <div><h1>${esc(o.t)}</h1><p class="por">${tr("de ")}<a href="${esc(hrefArtista(o.a))}">${esc(autorDe(o))}</a></p></div>
     <p class="${o.disp?"precio":"casa grande"}">${o.disp?mxn(o.precio):agotada(o)}${o.disp&&!o.tallas&&o.stock>1?`<small>${tr("{n} disponibles",{n:o.stock})}</small>`:""}</p>
     <dl class="bondades">${datos.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${o.sobrePedido&&o.disp?`<p class="sobre grande">${sobrePedido()}</p>`:""}
@@ -276,7 +280,7 @@ function ficha(h){
   </article>
   ${o.dims?`<section class="parada"><h2>${tr("Tamaño real")}</h2>${escala(o)}</section>`:""}
   <section class="parada"><h2>${tr("Quién la hizo")}</h2>
-   <div class="persona">${a.retrato?`<img src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy">`:""}<div><h3>${esc(a.nombre)}</h3><p class="mono mut">${esc(a.ubicacion||"")}</p><a class="liga-a" href="#/artista/${esc(o.a)}">${tr("Entrar a su sala")}</a></div></div>
+   <div class="persona">${a.retrato?`<img src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy">`:""}<div><h3>${esc(a.nombre)}</h3><p class="mono mut">${esc(a.ubicacion||"")}</p><a class="liga-a" href="${esc(hrefArtista(o.a))}">${tr("Entrar a su sala")}</a></div></div>
    <p class="intro">${esc(a.intro)}</p>
    ${otras.length?tira(tr("Más obra de {a}",{a:a.nombre}),otras):""}
   </section>
@@ -284,7 +288,7 @@ function ficha(h){
    ${deLaPieza.length?`<div><h3>${tr("Esta pieza")}</h3><ul class="visto">${deLaPieza.join("")}</ul></div>`:""}
    ${deQuien.length?`<div><h3>${tr("Dónde ver a {a}",{a:esc(a.nombre)})}</h3><ul class="visto">${deQuien.slice(0,4).join("")}</ul></div>`:""}
    </div>
-   <div class="acciones centro">${o.tallas?"":o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">${tr("Cédula de sala con QR")}</button>`:pideAlgo(a)}${mural(a)}${a.perfil?fuera(a.perfil,tr("Su historia completa")):""}</div>
+   <div class="acciones centro">${o.tallas?"":o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">${tr("Cédula de sala con QR")}</button>`:pideAlgo(a)}${mural(a)}</div>
   </section>
   ${o.disp?`<div class="compra-fija" id="fija"><b>${mxn(o.precio)}</b>${o.ubic?cotiza(o):C.activo?C.botonFijo(o):`<a class="comprar" href="${esc(o.url)}">${tr("Comprar")}</a>`}</div>`:""}`;
   document.body.classList.toggle("con-compra",o.disp);
@@ -299,13 +303,6 @@ function ficha(h){
 }
 
 /* ---------- 3. artistas ---------- */
-const sinRetrato=s=>{const o=O.find(o=>o.a===s&&o.imgs[0]);return o?`<img src="${esc(img(o.imgs[0].u,360))}" alt="" loading="lazy" decoding="async">`:""};
-function artistas(){
-  const l=Object.values(A).sort((x,y)=>x.nombre.localeCompare(y.nombre,"es"));
-  main.innerHTML=`<div class="cabeza"><h1>${tr("Artistas")}</h1><p class="mono mut">${tr("{n} salas, una por artista",{n:l.length})}</p></div>
-  <ul class="artistas">${l.map(a=>{const n=O.filter(o=>o.a===a.slug&&o.disp).length;return `<li><a href="#/artista/${a.slug}"><div class="marco-img">${a.retrato?`<img src="${esc(a.mini||a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy" decoding="async">`:sinRetrato(a.slug)}</div><h2>${esc(a.nombre)}</h2><span class="mono mut">${n} ${tr(n===1?"obra":"obras")}</span></a></li>`}).join("")}</ul>`;
-  return tr("Artistas");
-}
 function sala(slug){
   const a=A[slug];if(!a)return noEsta();
   const suyas=O.filter(o=>o.a===slug).sort((x,y)=>y.disp-x.disp||y.fecha.localeCompare(x.fecha));
@@ -313,11 +310,11 @@ function sala(slug){
   const ciudad=[...eventosDe(a),...(H.artistas.includes(slug)?[expoHusky(tr("Expuso en {s}",{s:H.sede}))]:[]),...muralesDe(a),...episodiosDe(a,9)];
   const paseo=suyas.filter(o=>o.disp&&o.imgs[0]).slice(0,6);
   const pide=a.encargo||a.mural;
-  main.innerHTML=`<div class="migas mono"><a href="#/artistas">${tr("← Artistas")}</a></div>
+  main.innerHTML=`<div class="migas mono"><a href="${I18N.en?"/en":""}/artistas">${tr("← Artistas")}</a></div>
   <div class="sala">${a.retrato?`<img class="retrato" src="${esc(a.retrato)}" alt="${esc(a.retratoAlt)}">`:""}
    <div><h1>${esc(a.nombre)}</h1><p class="mono mut">${esc([a.ubicacion,a.tagline].filter(Boolean).join(" · "))}</p>
    <p class="texto">${esc(a.intro)}</p>
-   <div class="acciones">${a.perfil?fuera(a.perfil,tr("Su historia completa")):""}${a.ig?fuera("https://www.instagram.com/"+a.ig+"/","@"+esc(a.ig)):""}</div></div></div>
+   <div class="acciones">${a.ig?fuera("https://www.instagram.com/"+a.ig+"/","@"+esc(a.ig)):""}</div></div></div>
   ${paseo.length>1?`<section class="parada"><h2>${tr("Recorre su sala")}</h2>${recorrido(tr("Obra de {a}, una por una",{a:a.nombre}),paseo)}</section>`:""}
   <section class="parada libre"><h2>${tr(disp===1?"Toda su obra · {n} disponible":"Toda su obra · {n} disponibles",{n:disp})}</h2>${rejilla(suyas)}</section>
   ${ciudad.length||pide?`<section class="${ciudad.length>2?"parada":"parada corta"}"><h2>${tr("{a} en la ciudad",{a:esc(a.nombre)})}</h2>${ciudad.length?`<ul class="visto expos">${ciudad.join("")}</ul>`:""}<div class="acciones centro">${pideAlgo(a)}${mural(a)}</div></section>`:""}`;
@@ -345,7 +342,7 @@ function expo(){
   <div class="barra">${fuera(H.mty,tr("Ver en la agenda /mty"),"pill btn-mty")}${fuera(I18N.en?H.pagina.replace("/husky","/en/husky"):H.pagina,tr("El recorrido completo"))}</div>
   <section class="parada"><h2>${tr("Obra por obra")}</h2>${recorrido(tr("Obra expuesta que está en la tienda"),obras)}<p class="credito mono mut">${tr("Algunas piezas de la exposición no están en la tienda en línea.")}</p></section>
   <section class="parada"><h2>${tr("En las paredes")}</h2>${carrusel(tr("Fotos de la exposición en {s}",{s:H.sede}),H.fotos.map((f,i)=>`<div class="muro"><img src="${esc(f)}" alt="${esc(tr("Obra expuesta dentro de {s}, foto {n}",{s:H.sede,n:i+1}))}" loading="lazy"></div>`),"paredes")}<p class="credito mono mut">${esc(H.credito)}</p></section>
-  <section class="parada"><h2>${tr("Quiénes expusieron")}</h2><ul class="chips">${arts.map(s=>`<li><a class="pill" href="#/artista/${s}">${esc(A[s].nombre)}</a></li>`).join("")}</ul>
+  <section class="parada"><h2>${tr("Quiénes expusieron")}</h2><ul class="chips">${arts.map(s=>`<li><a class="pill" href="${esc(hrefArtista(s))}">${esc(A[s].nombre)}</a></li>`).join("")}</ul>
    <div class="plegables expos"><details><summary>${tr("Más que una exposición")}</summary><ul>${H.dinamicas.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details></div>
    <div class="vuelta"><p class="mono mut">${esc(paso)}</p>${fuera(H.mty,tr("← Volver al evento en /mty"),"pill btn-mty")}</div></section>`;
   return H.titulo;
@@ -357,6 +354,8 @@ let obs=null, antes=null;
 function ruta(){
   if(location.hash&&!location.hash.startsWith("#/"))return; /* ancla interna (saltar al contenido) */
   const [,v="",id=""]=location.hash.split("/");
+  /* las salas de artista viven en /artistas: los enlaces compartidos siguen llegando */
+  if(v==="artistas"||(v==="artista"&&perfil(id)))return location.replace((v==="artistas"?(I18N.en?"/en":"")+"/artistas":perfil(id))+location.search);
   if(obs){obs.disconnect();obs=null}
   if(dlg.open)dlg.close();
   window.Seguimiento?.detiene();
@@ -366,7 +365,7 @@ function ruta(){
   raiz.classList.remove("iman");
   if(antes==="")F.y=scrollY;
   document.body.classList.remove("con-compra");
-  const titulo=v==="obra"?ficha(decodeURIComponent(id)):v==="artista"?sala(id):v==="artistas"?artistas():v==="exposiciones"?expos():v==="expo"&&id==="husky"?expo():v===""?catalogo():v==="playeras"?playeras():v==="archivo"?archivo():v==="pedido"&&window.TIENDA_API?(window.Seguimiento.vista(main,id),tr("Tu obra en camino")):v==="carrito"&&C.activo?(C.vista(main),tr("Tu carrito")):v==="comprar"&&C.activo?(C.comprar(main),tr("Finalizar compra")):v==="cuenta"&&C.activo?(C.cuenta(main),tr("Mi cuenta")):v==="entrar"&&C.activo?(id&&C.entrar(main,id),tr("Entrando")):v==="gracias"&&C.activo?(C.gracias(main),tr("Tu pedido")):noEsta();
+  const titulo=v==="obra"?ficha(decodeURIComponent(id)):v==="artista"?sala(id):v==="exposiciones"?expos():v==="expo"&&id==="husky"?expo():v===""?catalogo():v==="playeras"?playeras():v==="archivo"?archivo():v==="pedido"&&window.TIENDA_API?(window.Seguimiento.vista(main,id),tr("Tu obra en camino")):v==="carrito"&&C.activo?(C.vista(main),tr("Tu carrito")):v==="comprar"&&C.activo?(C.comprar(main),tr("Finalizar compra")):v==="cuenta"&&C.activo?(C.cuenta(main),tr("Mi cuenta")):v==="entrar"&&C.activo?(id&&C.entrar(main,id),tr("Entrando")):v==="gracias"&&C.activo?(C.gracias(main),tr("Tu pedido")):noEsta();
   document.title=titulo+" · "+tr("Tienda CUCO ARTS");
   const sec=v==="playeras"||v==="obra"&&porId.get(decodeURIComponent(id))?.tallas?"playeras":v===""||v==="obra"||v==="archivo"||v==="pedido"?"obras":v.startsWith("artista")?"artistas":["carrito","comprar","gracias"].includes(v)&&C.activo?"carrito":(v==="cuenta"||v==="entrar")&&C.activo?"cuenta":"expos";
   document.querySelectorAll("[data-nav]").forEach(n=>n.toggleAttribute("aria-current",false));
