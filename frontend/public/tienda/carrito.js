@@ -183,7 +183,7 @@ async function traeCuenta(){
 }
 const nombrePais=p=>{try{return new Intl.DisplayNames(["es"],{type:"region"}).of(p)}catch(e){return p}};
 const CAMPOS={correo:"Revisa tu correo.",nombre:"Escribe tu nombre.",telefono:"El teléfono necesita al menos 10 dígitos.",codigo_postal:"Revisa el código postal (en México son 5 dígitos).",direccion:"Completa calle, número y ciudad.",colonia:"Escribe tu colonia.",pais:"Todavía no enviamos a ese país.",sin_transferencia:"Por ahora no recibimos transferencias. Paga con tarjeta.",transferencias_abiertas:"Ya tienes dos apartados sin pagar con ese correo. Paga uno o espera a que se libere.",envio:"Esa entrega ya no aplica a tu domicilio. Elige otra.",limite:"Hubo demasiados intentos seguidos. Espera un rato y vuelve a probar."};
-const avisoPrivacidad=`<p class="mono mut centro">Usamos tus datos para tu pedido y tu cuenta. <a href="https://cucoarts.com/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a></p>`;
+const avisoPrivacidad=`<p class="mono mut centro">Usamos tus datos para tu pedido y tu cuenta. <a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></p>`;
 const campo=(id,etiqueta,valor,extra="")=>`<label class="campo">${etiqueta}<input name="${id}" value="${esc(valor)}" ${extra}></label>`;
 const contactoOk=()=>!!compra.contacto;
 const entregaOk=()=>!!compra.entregaLista;
