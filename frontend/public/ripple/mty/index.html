@@ -1726,7 +1726,7 @@ function draw(fromScroll){
   root.querySelectorAll('.rail').forEach(r=>{
     if(saved[r.id]!=null)r.scrollLeft=saved[r.id];
     const a=r.querySelector('[aria-pressed="true"]');
-    if(a)a.scrollIntoView({inline:'center',block:'nearest',behavior:(S.anim&&!fromScroll)?'smooth':'auto'});
+    if(a){const c=r.getBoundingClientRect(),k=a.getBoundingClientRect();r.scrollTo({left:r.scrollLeft+k.left-c.left-(c.width-k.width)/2,behavior:(S.anim&&!fromScroll)?'smooth':'auto'})}
     bindRail(r);
   });
   /* scrollIntoView con block:nearest no debe mover la página: se vuelve a poner donde estaba */
@@ -1854,7 +1854,7 @@ init();
   document.body.appendChild(panel);
   let open=false, lastFocus=null, rt=null;
   const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function label(){btn.querySelector('.cl-menutxt').textContent=open?TXT[LANG].close:TXT[LANG].menu}
+  function label(){const x=open?TXT[LANG].close:TXT[LANG].menu;btn.querySelector('.cl-menutxt').textContent=x;btn.setAttribute('aria-label',x)}
   /* vista previa rotativa: opciones en /menu/previews.json (ahí se explica cómo agregar una). Misma lógica que menuPreviews.ts de la landing. */
   const KEY='cucoarts-menu-last'; let data=null, roundN=0;
   const getData=()=>data||(data=new Promise(res=>{
@@ -1914,12 +1914,13 @@ init();
     const cards=its.map(it=>'<a class="cl-card" data-for="'+it.id+'" href="'+esc2(it.href)+'"'+(it.ext?' rel="noopener"':'')+' tabindex="-1" aria-hidden="true"><span class="cl-card-img"><img alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'is-empty\');this.style.display=\'none\'"><span class="cl-card-cr">'+esc2(it.prev.cr)+'</span></span>'+
       '<span class="cl-card-b"><span class="cl-card-k">'+esc2(it.prev.k)+'</span><span class="cl-card-t">'+esc2(it.prev.t)+'</span><span class="cl-card-d">'+esc2(it.prev.d)+'</span><span class="cl-card-c">'+esc2(it.prev.c)+' →</span></span></a>').join('');
     panel.innerHTML='<div class="cl-menu-in"><div class="cl-menu-top"><span class="cl-menu-logo" aria-hidden="true"></span>'+
-      '<span class="cl-city-w"><span class="cl-city is-static">'+PIN+'<span>MONTERREY</span></span></span>'+
+      '<span class="cl-city-w"><span class="cl-city is-static" role="img" aria-label="Monterrey">'+PIN+'<span aria-hidden="true">MTY</span></span></span>'+
       '<button type="button" class="cl-menu-x" aria-label="'+esc2(t.close)+'"><span aria-hidden="true">✕</span></button></div>'+
       '<div class="cl-menu-body"><ol class="cl-menu-list">'+list+'</ol><div class="cl-menu-side" aria-hidden="true">'+cards+'</div></div>'+
       '<div class="cl-menu-foot"><div class="cl-foot-main"><a href="'+esc2(lp(LANG==='en','/')+'#vende')+'" tabindex="'+tab+'">'+esc2(t.sell)+' →</a><a href="/ripple/mty" tabindex="'+tab+'">'+esc2(t.ripple)+' →</a></div>'+
       '<div class="cl-foot-sub"><a href="/nosotros" tabindex="'+tab+'">'+(LANG==='en'?'About us':'Nosotros')+'</a><span>'+esc2(t.connect)+'</span><a href="mailto:hello@cucoarts.com" tabindex="'+tab+'">hello@cucoarts.com</a><a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener noreferrer" tabindex="'+tab+'">Instagram ↗</a><button type="button" class="cl-copy" aria-live="polite" tabindex="'+tab+'">'+esc2(t.copy)+'</button></div></div></div>';
     panel.querySelector('.cl-menu-x').onclick=close;
+    if(window.CUCOCAB)CUCOCAB.prefs(panel,{tab:tab,redibuja:()=>{render();label()}});
     /* vista previa en escritorio: al pasar o enfocar una entrada se muestra su tarjeta; al abrir, la de la página actual (o Hoy) */
     const side=panel.querySelector('.cl-menu-side');
     function show(id){const has=side.querySelector('[data-for="'+id+'"]');side.querySelectorAll('.cl-card').forEach(c=>c.classList.toggle('is-on',!!has&&c.dataset.for===id));side.classList.toggle('is-none',!has)}
@@ -1940,7 +1941,7 @@ init();
   }
   function setOpen(o){
     open=o; btn.classList.toggle('is-open',o); btn.setAttribute('aria-expanded',String(o)); panel.classList.toggle('is-open',o); panel.setAttribute('aria-hidden',String(!o)); label();
-    panel.querySelectorAll('a.cl-mi,.cl-foot-main a,.cl-foot-sub a,.cl-foot-sub button,.cl-city,.cl-menu-x').forEach(el=>el.tabIndex=o?0:-1);
+    panel.querySelectorAll('a.cl-mi,.cl-foot-main a,.cl-foot-sub a,.cl-foot-sub button,.cl-city,.cl-menu-x,.cu-pref').forEach(el=>el.tabIndex=o?0:-1);
     document.body.style.overflow=o?'hidden':'';
     clearTimeout(rt); panel.classList.remove('is-ready');
     if(o){rt=setTimeout(()=>panel.classList.add('is-ready'),1000);setTimeout(()=>panel.focus({preventScroll:true}),120)}
@@ -2361,6 +2362,19 @@ try{btn.setAttribute('aria-label',NAME[lg()]);btn.title=NAME[lg()]}catch(e){}
 (function(){function f(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=/^(\/en)?(\/(tienda|artistas)(?=[\/#?]|$).*)$/.exec(a.getAttribute('href'));if(!m)return;var n=(document.documentElement.lang.slice(0,2)==='en'?'/en':'')+m[2];if(n!==a.getAttribute('href'))a.setAttribute('href',n)}
 ['pointerover','pointerdown','focusin','click','auxclick','contextmenu'].forEach(function(v){document.addEventListener(v,f,true)})})();
 </script>
+<style>
+header.top .nav.cu-caja{gap:8px}
+header.top .nav.cu-caja .seg{order:-1}
+header.top #mapBtn{display:none}
+header.top .nav.cu-caja .cu-b{height:42px;min-width:42px}
+header.top .nav.cu-caja .seg .segb{height:38px;min-width:38px}
+header.top .nav.cu-caja .pill.seg{height:auto;min-height:0;min-width:0;border-radius:999px}
+@media(max-width:760px){header.top .nav.cu-caja{gap:6px}header.top .nav.cu-caja .cu-b,header.top .nav.cu-caja .cl-menubtn{width:44px;height:44px;min-width:44px}header.top .nav.cu-caja .seg .segb{width:40px;height:40px;min-width:40px}}
+@media(max-width:389px){header.top .nav.cu-caja{gap:4px}header.top .nav.cu-caja .cu-b,header.top .nav.cu-caja .cl-menubtn{width:40px;height:40px;min-width:40px}header.top .nav.cu-caja .seg .segb{width:36px;height:36px;min-width:36px}}
+@media(max-width:760px){header.top .nav.cu-caja .pill.seg{border:0;height:44px;overflow:visible}header.top .nav.cu-caja .seg .segb{box-sizing:border-box;width:44px;height:44px;min-width:44px;padding:0;border:2px solid var(--ink);border-radius:999px}}
+@media(max-width:389px){header.top .nav.cu-caja .pill.seg{height:40px}header.top .nav.cu-caja .seg .segb{width:40px;height:40px;min-width:40px}}
+</style>
+<script src="/sitio/cabecera.js" data-caja="header.top .nav" data-tema="#themeBtn" data-idioma="#langBtn"></script>
 <style>@media(max-width:760px){html body footer.cf.cf2{padding-bottom:24px}}</style>
 <script src="/sitio/pie.js" data-origen="ripple" data-en="footer.cf"></script>
 </body>

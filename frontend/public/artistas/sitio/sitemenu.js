@@ -83,7 +83,7 @@
   document.body.appendChild(panel);
   let open=false, lastFocus=null, rt=null;
   const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function label(){btn.querySelector('.cl-menutxt').textContent=open?TXT[LANG].close:TXT[LANG].menu}
+  function label(){const x=open?TXT[LANG].close:TXT[LANG].menu;btn.querySelector('.cl-menutxt').textContent=x;btn.setAttribute('aria-label',x)}
   /* vista previa rotativa: opciones en /menu/previews.json (ahí se explica cómo agregar una). Misma lógica que menuPreviews.ts de la landing. */
   const KEY='cucoarts-menu-last'; let data=null, roundN=0;
   const getData=()=>data||(data=new Promise(res=>{

@@ -2892,7 +2892,7 @@ a.cl-mi.is-current:hover .cl-mi-n,a.cl-mi.is-current:focus-visible .cl-mi-n,a.cl
     <a class="cl-logo" href="https://cucoarts.com/" aria-label="CUCO ARTS · cucoarts.com"><span class="cl-sr">CUCO ARTS</span></a>
     <a class="mtytag" href="#/" data-home aria-label="/mty">/mty</a>
     <nav class="nav" aria-label="Main">
-      <div class="pill seg" role="group" aria-label="Buscar o ver el mapa" data-i18n-aria="seg_label">
+      <div class="pill seg">
         <button class="segb" type="button" id="searchBtn" data-i18n-title="srch_btn" title="Buscar" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button>
         <button type="button" class="segb" id="mapBtn" data-i18n-title="nav_map" title="Mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"></path><path d="M9 4v13.5M15 6.5V20"></path></svg></button>
       </div>
@@ -12965,7 +12965,7 @@ document.addEventListener('click',e=>{
   document.body.appendChild(panel);
   let open=false, lastFocus=null, rt=null;
   const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function label(){btn.querySelector('.cl-menutxt').textContent=open?TXT[LANG].close:TXT[LANG].menu}
+  function label(){const x=open?TXT[LANG].close:TXT[LANG].menu;btn.querySelector('.cl-menutxt').textContent=x;btn.setAttribute('aria-label',x)}
   /* vista previa rotativa: opciones en /menu/previews.json (ahí se explica cómo agregar una). Misma lógica que menuPreviews.ts de la landing. */
   const KEY='cucoarts-menu-last'; let data=null, roundN=0;
   const getData=()=>data||(data=new Promise(res=>{
@@ -13025,12 +13025,13 @@ document.addEventListener('click',e=>{
     const cards=its.map(it=>'<a class="cl-card" data-for="'+it.id+'" href="'+esc2(it.href)+'"'+(it.ext?' rel="noopener"':'')+' tabindex="-1" aria-hidden="true"><span class="cl-card-img"><img alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'is-empty\');this.style.display=\'none\'"><span class="cl-card-cr">'+esc2(it.prev.cr)+'</span></span>'+
       '<span class="cl-card-b"><span class="cl-card-k">'+esc2(it.prev.k)+'</span><span class="cl-card-t">'+esc2(it.prev.t)+'</span><span class="cl-card-d">'+esc2(it.prev.d)+'</span><span class="cl-card-c">'+esc2(it.prev.c)+' →</span></span></a>').join('');
     panel.innerHTML='<div class="cl-menu-in"><div class="cl-menu-top"><span class="cl-menu-logo" aria-hidden="true"></span>'+
-      '<span class="cl-city-w"><span class="cl-city is-static">'+PIN+'<span>MONTERREY</span></span></span>'+
+      '<span class="cl-city-w"><span class="cl-city is-static" role="img" aria-label="Monterrey">'+PIN+'<span aria-hidden="true">MTY</span></span></span>'+
       '<button type="button" class="cl-menu-x" aria-label="'+esc2(t.close)+'"><span aria-hidden="true">✕</span></button></div>'+
       '<div class="cl-menu-body"><ol class="cl-menu-list">'+list+'</ol><div class="cl-menu-side" aria-hidden="true">'+cards+'</div></div>'+
       '<div class="cl-menu-foot"><div class="cl-foot-main"><a href="'+esc2(lp(LANG==='en','/')+'#vende')+'" tabindex="'+tab+'">'+esc2(t.sell)+' →</a><a href="/ripple/mty" tabindex="'+tab+'">'+esc2(t.ripple)+' →</a></div>'+
       '<div class="cl-foot-sub"><a href="/nosotros" tabindex="'+tab+'">'+(LANG==='en'?'About us':'Nosotros')+'</a><span>'+esc2(t.connect)+'</span><a href="mailto:hello@cucoarts.com" tabindex="'+tab+'">hello@cucoarts.com</a><a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener noreferrer" tabindex="'+tab+'">Instagram ↗</a><button type="button" class="cl-copy" aria-live="polite" tabindex="'+tab+'">'+esc2(t.copy)+'</button></div></div></div>';
     panel.querySelector('.cl-menu-x').onclick=close;
+    if(window.CUCOCAB)CUCOCAB.prefs(panel,{tab:tab,redibuja:()=>{render();label()}});
     /* vista previa en escritorio: al pasar o enfocar una entrada se muestra su tarjeta; al abrir, la de la página actual (o Hoy) */
     const side=panel.querySelector('.cl-menu-side');
     function show(id){const has=side.querySelector('[data-for="'+id+'"]');side.querySelectorAll('.cl-card').forEach(c=>c.classList.toggle('is-on',!!has&&c.dataset.for===id));side.classList.toggle('is-none',!has)}
@@ -13051,7 +13052,7 @@ document.addEventListener('click',e=>{
   }
   function setOpen(o){
     open=o; btn.classList.toggle('is-open',o); btn.setAttribute('aria-expanded',String(o)); panel.classList.toggle('is-open',o); panel.setAttribute('aria-hidden',String(!o)); label();
-    panel.querySelectorAll('a.cl-mi,.cl-foot-main a,.cl-foot-sub a,.cl-foot-sub button,.cl-city,.cl-menu-x').forEach(el=>el.tabIndex=o?0:-1);
+    panel.querySelectorAll('a.cl-mi,.cl-foot-main a,.cl-foot-sub a,.cl-foot-sub button,.cl-city,.cl-menu-x,.cu-pref').forEach(el=>el.tabIndex=o?0:-1);
     document.body.style.overflow=o?'hidden':'';
     clearTimeout(rt); panel.classList.remove('is-ready');
     if(o){rt=setTimeout(()=>panel.classList.add('is-ready'),1000);setTimeout(()=>panel.focus({preventScroll:true}),120)}
@@ -13086,6 +13087,19 @@ function vivo(){var obras=window.CUCO&&CUCO.obras;if(!obras)return;Object.keys(Z
 function pide(){var s=document.createElement('script');s.src='/fotos/catalogo/datos.js';s.onload=vivo;document.head.appendChild(s)}
 if(document.readyState==='complete')setTimeout(pide,1200);else addEventListener('load',function(){setTimeout(pide,1200)})})();
 </script>
+<style>
+header.top .nav.cu-caja{gap:8px}
+header.top .nav.cu-caja .seg{order:-1}
+header.top #mapBtn{display:none}
+header.top .nav.cu-caja .cu-b{height:42px;min-width:42px}
+header.top .nav.cu-caja .seg .segb{height:38px;min-width:38px}
+header.top .nav.cu-caja .pill.seg{height:auto;min-height:0;min-width:0;border-radius:999px}
+@media(max-width:760px){header.top .nav.cu-caja{gap:6px}header.top .nav.cu-caja .cu-b,header.top .nav.cu-caja .cl-menubtn{width:44px;height:44px;min-width:44px}header.top .nav.cu-caja .seg .segb{width:40px;height:40px;min-width:40px}}
+@media(max-width:389px){header.top .nav.cu-caja{gap:4px}header.top .nav.cu-caja .cu-b,header.top .nav.cu-caja .cl-menubtn{width:40px;height:40px;min-width:40px}header.top .nav.cu-caja .seg .segb{width:36px;height:36px;min-width:36px}}
+@media(max-width:760px){header.top .nav.cu-caja .pill.seg{border:0;height:44px;overflow:visible}header.top .nav.cu-caja .seg .segb{box-sizing:border-box;width:44px;height:44px;min-width:44px;padding:0;border:2px solid var(--ink);border-radius:999px}}
+@media(max-width:389px){header.top .nav.cu-caja .pill.seg{height:40px}header.top .nav.cu-caja .seg .segb{width:40px;height:40px;min-width:40px}}
+</style>
+<script src="/sitio/cabecera.js" data-caja="header.top .nav" data-tema="#themeBtn" data-idioma="#langBtn"></script>
 <script src="/sitio/pie.js" data-origen="mty" data-en="footer.cf"></script>
 </body>
 </html>
