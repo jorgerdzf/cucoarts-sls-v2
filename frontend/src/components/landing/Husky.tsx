@@ -3,7 +3,7 @@ import { COPY } from './copy';
 import { HK, BIOS, WORKS, ARTISTS, PEOPLE, PW_PHOTOS, PwPhoto, HArtist } from './huskyCopy';
 import { POOL } from './pool';
 import { Cycler } from './Cycler';
-import { STORE, useTheme } from './Landing';
+import { STORE, tiendaUrl, useTheme } from './Landing';
 import { useLang, lp } from './lang';
 import { applySeo } from './seo';
 import { buildMenu, buildFoot } from './SiteMenu';
@@ -268,7 +268,7 @@ export default function Husky() {
           <h2 id="cta-h">{h.cta.title}</h2>
           <p className="cl-lede">{h.cta.text}</p>
           <div className="cl-actions">
-            <a className="cl-fun" href={STORE}><span>{h.cta.shop}</span><i aria-hidden="true">→</i></a>
+            <a className="cl-fun" href={tiendaUrl(lang)}><span>{h.cta.shop}</span><i aria-hidden="true">→</i></a>
             <a className="cl-textlink" href={lp(lang, '/')}>{h.cta.home}</a>
           </div>
         </div>

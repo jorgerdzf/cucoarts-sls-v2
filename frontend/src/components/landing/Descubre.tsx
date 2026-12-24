@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { COPY } from './copy';
-import { STORE, useTheme } from './Landing';
+import { tiendaUrl, useTheme } from './Landing';
 import { useLang, lp } from './lang';
 import { Cycler } from './Cycler';
 import { POOL, PoolItem } from './pool';
@@ -33,7 +33,7 @@ const TXT = {
     items: [
       { k: 'Artistas', t: 'Conoce a quien lo crea', d: 'Perfiles con su historia, su técnica, su taller y dónde ver su obra. Detrás de cada pieza hay una persona.', c: 'Ver los perfiles', href: '/artistas', img: '/landing-pool/chema-09.jpg', alt: 'Obra de Chema Chapa, artista de Monterrey', col: '#EA663D' },
       { k: 'Arte urbano', t: 'Los murales de la ciudad', d: 'Recorre los murales de San Nicolás zona por zona: quién los pintó, con qué estilo y dónde encontrar su obra.', c: 'Recorrer murales', href: '/mty/arte-urbano', img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', alt: 'Mural de Greometría en San Nicolás de los Garza', col: '#067DFF' },
-      { k: 'Tienda de arte', t: 'Arte original en venta', d: 'Obra original de artistas de Monterrey —pintura, grabado, ilustración y escultura— con envíos a todo México y al mundo.', c: 'Ir a la tienda', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Dragón naranja sobre una montaña nevada, obra de Ana Ahedo', col: '#F7D649' },
+      { k: 'Tienda de arte', t: 'Arte original en venta', d: 'Obra original de artistas de Monterrey —pintura, grabado, ilustración y escultura— con envíos a todo México y al mundo.', c: 'Ir a la tienda', href: '/tienda/index.html', ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Dragón naranja sobre una montaña nevada, obra de Ana Ahedo', col: '#F7D649' },
     ],
     ripple: { k: 'RIPPLE', t: 'Visita, descubre y suma puntos', d: 'El juego del arte local: cada exposición que visitas suma puntos para ti y para Monterrey.', c: 'Jugar RIPPLE', href: '/ripple/mty' },
     more: { t: '¿Quieres algo hecho para ti?', d: 'También conectamos tu idea con artistas locales para un mural o una obra a tu medida.', c1: 'Crear un mural', c2: 'Arte por encargo' },
@@ -53,7 +53,7 @@ const TXT = {
     items: [
       { k: 'Artists', t: 'Meet the people who make it', d: 'Profiles with their story, their technique, their studio, and where to see their work. Behind every piece there is a person.', c: 'See the profiles', href: '/artistas', img: '/landing-pool/chema-09.jpg', alt: 'Artwork by Chema Chapa, a Monterrey artist', col: '#EA663D' },
       { k: 'Street art', t: 'The city’s murals', d: 'Explore the murals of San Nicolás zone by zone: who painted them, in what style, and where to find their work.', c: 'Explore murals', href: '/mty/arte-urbano', img: '/mty/img/murales/greometria-puente-sn-b1-2.jpg', alt: 'Mural by Greometría in San Nicolás de los Garza', col: '#067DFF' },
-      { k: 'Art store', t: 'Original art for sale', d: 'Original work by Monterrey artists —painting, printmaking, illustration, and sculpture— shipped across Mexico and worldwide.', c: 'Go to the store', href: STORE, ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Orange dragon on a snowy mountain, artwork by Ana Ahedo', col: '#F7D649' },
+      { k: 'Art store', t: 'Original art for sale', d: 'Original work by Monterrey artists —painting, printmaking, illustration, and sculpture— shipped across Mexico and worldwide.', c: 'Go to the store', href: '/en/tienda/index.html', ext: true, img: '/landing-pool/ahedo-49.jpg', alt: 'Orange dragon on a snowy mountain, artwork by Ana Ahedo', col: '#F7D649' },
     ],
     ripple: { k: 'RIPPLE', t: 'Visit, discover, and earn points', d: 'The local art game: every exhibition you visit earns points for you and for Monterrey.', c: 'Play RIPPLE', href: '/ripple/mty' },
     more: { t: 'Want something made for you?', d: 'We also connect your idea with local artists for a mural or a custom artwork.', c1: 'Create a mural', c2: 'Custom art' },
@@ -309,7 +309,7 @@ export default function Descubre() {
           </div>
           <p className="cl-lede"><span className="dm-l-largo">{t.lede}</span><span className="dm-l-corto">{t.ledeCorta}</span></p>
           <nav className="dm-intents" aria-label={t.label}>
-            {['#hoy', '#dia', STORE].map((h, i) => <a key={h} href={h} style={{ ['--i' as string]: i }}><span className="dm-stk" aria-hidden="true">{['🗓️', '🗺️', '🖼️'][i]}</span><span>{t.intents[i]}</span></a>)}
+            {['#hoy', '#dia', tiendaUrl(lang)].map((h, i) => <a key={h} href={h} style={{ ['--i' as string]: i }}><span className="dm-stk" aria-hidden="true">{['🗓️', '🗺️', '🖼️'][i]}</span><span>{t.intents[i]}</span></a>)}
           </nav>
         </div>
       </section>

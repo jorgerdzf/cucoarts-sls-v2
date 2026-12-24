@@ -28,7 +28,8 @@ import './assets/styles/portada.css';
    mandarlas por WhatsApp o correo con el mismo mensaje. */
 
 const THEME_KEY = 'cucoarts-theme';
-export const STORE = 'https://store.cucoarts.com';
+export const STORE = 'https://store.cucoarts.com';   // enlaces a obras y colecciones: CloudFront los lleva a /tienda
+export const tiendaUrl = (lang: Lang) => (lang === 'en' ? '/en/tienda/index.html' : '/tienda/index.html');
 
 /* Las respuestas de las preguntas frecuentes son texto plano (también alimentan los datos estructurados de Google);
    al mostrarlas se convierten en enlace las direcciones conocidas: la tienda y la página de HUSKY. */
@@ -409,7 +410,7 @@ export default function Landing() {
               <div className="pt-actions" role="group" aria-label={h.hero.actionsLabel}>
                 <a className="cl-fun" href="/artistas?ref=portada"><span>{h.hero.artists}</span><i aria-hidden="true">→</i></a>
                 <div className="pt-acts">
-                  <a className="pt-act" href={STORE}><span aria-hidden="true">🛍️</span>{h.hero.store}</a>
+                  <a className="pt-act" href={tiendaUrl(lang)}><span aria-hidden="true">🛍️</span>{h.hero.store}</a>
                   <a className="pt-act" href="/mty?ref=portada"><span aria-hidden="true">🗓️</span>{h.hero.today}</a>
                   <button type="button" className="pt-act" onClick={() => setQuoteOpen(true)}><span aria-hidden="true">🖌️</span>{h.hero.commission}</button>
                 </div>
@@ -439,7 +440,7 @@ export default function Landing() {
 
       {artistas && artistas.length > 0 && <ArtistasTira lang={lang} artistas={artistas} zonas={zonas} />}
 
-      <Pilares lang={lang} store={STORE} onQuote={() => setQuoteOpen(true)} imgs={pillarImgs} />
+      <Pilares lang={lang} store={tiendaUrl(lang)} onQuote={() => setQuoteOpen(true)} imgs={pillarImgs} />
 
       {zonas && <ZonasStrip lang={lang} zonas={zonas} />}
 

@@ -134,6 +134,12 @@ fs.readdirSync(path.join(__dirname, '..', 'public', 'artistas', 'datos'))
   .forEach((f) => {
     entries.push(`  <url>\n    <loc>${url('/artistas/' + f.replace('.json', ''))}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
   });
+/* tienda: portada y páginas de confianza en los dos idiomas (las de cada obra tienen su propio sitemap, lo sube el panel) */
+['index', 'envios', 'devoluciones', 'condiciones', 'privacidad', 'preguntas', 'nosotros', 'contacto'].forEach((p) => {
+  const es = url(`/tienda/${p}.html`), en = url(`/en/tienda/${p}.html`);
+  const alts = [['es', es], ['en', en], ['x-default', es]].map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join('\n    ');
+  [es, en].forEach((loc) => entries.push(`  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${p === 'index' ? 'daily' : 'monthly'}</changefreq>\n    <priority>${p === 'index' ? '0.9' : '0.4'}</priority>\n    ${alts}\n  </url>`));
+});
 fs.writeFileSync(path.join(BUILD, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`);
 console.log('prerender  sitemap.xml (' + entries.length + ' URLs)');

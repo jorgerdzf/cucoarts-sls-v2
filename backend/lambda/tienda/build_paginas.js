@@ -8,8 +8,8 @@ const T = require('./tarifas.json');
 const { FAQ } = require('../../../frontend/src/components/landing/faqData.js');
 const EN = require('./paginas_en');
 
-/* En prueba quedan fuera de Google. Al lanzar: true, volver a generar y agregar las direcciones al sitemap. */
-const INDEXAR = false;
+/* Tienda en venta: con canónica y sin noindex. Las direcciones van en el sitemap desde scripts/prerender.js. */
+const INDEXAR = true;
 const SITIO = 'https://cucoarts.com';
 const DESTINO = path.join(__dirname, '../../../frontend/public/tienda');
 const CORREO = 'hello@cucoarts.com';
@@ -195,6 +195,7 @@ function appEnIngles() {
   let s = fs.readFileSync(path.join(DESTINO, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   const cambia = (a, b) => { if (!s.includes(a)) throw new Error('tienda/index.html cambió y no encuentro: ' + a); s = s.split(a).join(b); };
   cambia('<html lang="es" data-cuco-lang="es">', '<html lang="en" data-cuco-lang="en">');
+  cambia(`<link rel="canonical" href="${SITIO}/tienda/index.html">`, `<link rel="canonical" href="${SITIO}${I.carpeta}index.html">`);
   cambia(A_INGLES, RECUERDA_INGLES);
   cambia('<title>Tienda CUCO ARTS</title>', `<title>${I.sufijo}</title>`);
   cambia('<a class="salto" href="#contenido">Saltar al contenido</a>', `<a class="salto" href="#contenido">${I.salto}</a>`);

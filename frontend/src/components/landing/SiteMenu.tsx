@@ -9,7 +9,6 @@ import './assets/styles/menu.css';
    Cabecera: logo · selector de ciudad · cerrar. Escritorio: al pasar sobre un pilar con tarjeta, se muestra a la derecha.
    Es el mismo menú en la portada, /murales, /arte-por-encargo y /husky, y debe coincidir con MTY_PROTOTIPO/src/sitemenu.js (/mty). */
 
-const STORE = 'https://store.cucoarts.com';
 const TXT = {
   es: {
     menu: 'Menú', close: 'Cerrar menú', here: 'estás aquí', label: 'Menú principal', city: 'Ciudad', cityMore: 'Más ciudades pronto', g1: 'En Monterrey', g2: 'Llévate o pide',
@@ -82,7 +81,7 @@ export function buildMenu(lang: Lang, _c: Copy, page: MenuPage): MenuItem[] {
     { id: 'artists', label: t.i3, sub: t.s3, href: '/artistas' },
     { id: 'street', label: t.i4, sub: t.s4, href: lp(lang, '/mty/arte-urbano') },
     { id: 'guide', label: t.i5, sub: t.s5, href: lp(lang, '/descubre-monterrey'), current: page === 'descubre' },
-    { id: 'buy', group: t.g2, label: t.i6, sub: t.s6, href: STORE, external: true },
+    { id: 'buy', group: t.g2, label: t.i6, sub: t.s6, href: lang === 'en' ? '/en/tienda/index.html' : '/tienda/index.html' },
     { id: 'order', label: t.i7, sub: t.s7, href: lp(lang, '/murales'), current: page === 'murales' || page === 'arte' },
   ];
   return list.map(it => ({ ...it, prev: { ...IMG[it.id], ...t.v[it.id as keyof typeof t.v] } }));

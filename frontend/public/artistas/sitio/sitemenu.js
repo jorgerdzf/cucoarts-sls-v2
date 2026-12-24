@@ -69,7 +69,7 @@
       {id:'artists',label:t.i3,sub:t.s3,href:'/artistas'},
       {id:'street',label:t.i4,sub:t.s4,href:lp(en,'/mty/arte-urbano')},
       {id:'guide',label:t.i5,sub:t.s5,href:lp(en,'/descubre-monterrey')},
-      {id:'buy',group:t.g2,label:t.i6,sub:t.s6,href:'https://store.cucoarts.com',ext:true},
+      {id:'buy',group:t.g2,label:t.i6,sub:t.s6,href:en?'/en/tienda/index.html':'/tienda/index.html'},
       {id:'order',label:t.i7,sub:t.s7,href:lp(en,'/murales')}
     ].map(it=>Object.assign(it,{current:it.id===(map&&curId==='today'?'map':curId),prev:Object.assign({},IMG[it.id],t.v[it.id])}));
   }

@@ -5,3 +5,5 @@ Disallow: /encuesta
 
 Sitemap: https://cucoarts.com/sitemap.xml
 Sitemap: https://cucoarts.com/mty/sitemap.xml
+Sitemap: https://cucoarts.com/tienda/obra/sitemap.xml
+Sitemap: https://cucoarts.com/en/tienda/obra/sitemap.xml

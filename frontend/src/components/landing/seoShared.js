@@ -3,7 +3,7 @@
 const { FAQ } = require('./faqData');
 
 const SITE = 'https://cucoarts.com';
-const STORE = 'https://store.cucoarts.com';
+const STORE = SITE + '/tienda/index.html';
 const SOCIAL = ['https://www.instagram.com/cucoarts/', 'https://www.youtube.com/@cucoarts', STORE];
 
 const ORG = {

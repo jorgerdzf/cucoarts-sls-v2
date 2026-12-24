@@ -94,7 +94,7 @@ function Footer() {
           <Grupo titulo={c.explore} className="explora">
             <a href="/artistas">{c.artists}</a>
             <a href="/mty">{c.agenda}</a>
-            <a href="https://store.cucoarts.com">{c.store}</a>
+            <a href={`${tienda}/index.html`}>{c.store}</a>
             <a href={lang === 'en' ? '/en/murals' : '/murales'}>{c.murals}</a>
             <a href={lang === 'en' ? '/en/custom-art' : '/arte-por-encargo'}>{c.custom}</a>
             <a href="/nosotros">{c.us}</a>

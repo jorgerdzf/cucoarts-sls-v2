@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { COPY } from './copy';
-import { STORE, useTheme } from './Landing';
+import { tiendaUrl, useTheme } from './Landing';
 import { useLang, lp } from './lang';
 import { buildMenu, buildFoot } from './SiteMenu';
 import SiteTools from './SiteTools';
@@ -41,7 +41,7 @@ export default function NotFound() {
             <p className="cl-lede">{t.p}</p>
             <div className="cl-actions">
               <a className="cl-fun" href={lp(lang, '/')}><span>{t.home}</span><i aria-hidden="true">→</i></a>
-              <a className="cl-textlink" href={STORE}>{t.store} ↗</a>
+              <a className="cl-textlink" href={tiendaUrl(lang)}>{t.store} ↗</a>
             </div>
           </div>
         </div>
