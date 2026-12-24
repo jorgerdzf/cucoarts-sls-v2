@@ -23,7 +23,7 @@ function plantilla({ urlBase, titulo, saludo, parrafos = [], obras = [], cuentas
 <body style="margin:0;padding:0;background:#E2E0E0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E2E0E0"><tr><td align="center" style="padding:20px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px;border-radius:14px;overflow:hidden">
-<tr><td bgcolor="#644DEF" style="line-height:0"><img src="${esc(carpeta(urlBase))}img/correo-cabecera.png" width="600" alt="CUCO ARTS" style="display:block;width:100%;max-width:600px;height:auto;color:#ffffff;${F}font-size:24px"></td></tr>
+<tr><td bgcolor="#644DEF" style="line-height:0"><img src="${esc(carpeta(urlBase))}img/correo-cabecera-v2.png" width="600" alt="CUCO ARTS" style="display:block;width:100%;max-width:600px;height:auto;color:#ffffff;${F}font-size:24px"></td></tr>
 ${fila(`<h1 style="${F}font-size:28px;line-height:1.15;color:#232322;margin:26px 0 0">${esc(titulo)}</h1>`)}
 ${saludo ? p(saludo) : ''}${parrafos.map(p).join('')}${camino}${caja}${listaObras}${sumas}${bot}
 ${nota ? fila(`<p style="${F}font-size:14px;color:#5d5956;margin:22px 0 0">${esc(nota)}</p>`) : ''}

@@ -124,6 +124,8 @@ const PAGINAS = [
     cuerpo: [
       p('¿Tienes una duda sobre una obra o tu pedido, una sugerencia o quieres compartir tu historia? Escríbenos.'),
       `<p class="centro"><a class="pill" href="mailto:${CORREO}">${CORREO}</a></p>`,
+      '<p class="centro"><a class="pill" href="https://wa.me/528120321492" target="_blank" rel="noopener">WhatsApp (81) 2032-1492</a></p>',
+      '<p class="centro">Teléfono: <a href="tel:+528120321492">(81) 2032-1492</a></p>',
       p('Para un pedido, incluye tu número de pedido. Para devoluciones, escríbenos antes de enviar cualquier producto, para coordinarla.'),
       h2('Redes', ul([['Instagram', 'https://www.instagram.com/cucoarts/'], ['Facebook', 'https://www.facebook.com/cucoarts'], ['TikTok', 'https://www.tiktok.com/@cucoarts.mx'], ['YouTube', 'https://www.youtube.com/@cucoarts'], ['X', 'https://x.com/cucoarts'], ['LinkedIn', 'https://www.linkedin.com/company/cucoarts']]
         .map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`))),

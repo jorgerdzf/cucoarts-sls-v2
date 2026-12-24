@@ -18,13 +18,8 @@ const { crearDominio } = require('./dominio');
 const { crearCuentas } = require('./cuentas');
 const { crearDirecciones, proveedorAWS } = require('./direcciones');
 
-function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, ...deps }) {
-  const m = L.exigirModo(modo);
-  if ((m === 'real') !== (deps.stripe.modo === 'real')) throw new Error('El cobrador y la tienda no están en el mismo modo.');
-  deps.store = conModo(deps.store, m);
-  const d = crearDominio({ ...deps, sal: webhookSecret });
-  const cuentas = crearCuentas({ ...deps, sal: webhookSecret });
-  const dirs = crearDirecciones({ store: deps.store, proveedor: deps.proveedorDirecciones, ahora: deps.ahora });
+/* Respuesta, lectura del cuerpo y errores: iguales para todas las rutas. */
+function herramientas(origen) {
   const ipDe = (ev) => ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp;
   const headers = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origen, 'Access-Control-Allow-Headers': 'Content-Type,X-Api-Key', 'Cache-Control': 'no-store' };
   const reply = (statusCode, body) => ({ statusCode, headers, body: JSON.stringify(body) });
@@ -40,6 +35,21 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, .
       console.error('tienda', e && e.message); return reply(500, { ok: false, error: 'interno' });
     }
   };
+  return { ipDe, cuerpo, atender, reply };
+}
+const rutasDirecciones = (dirs, { ipDe, cuerpo, atender }) => ({
+  direcciones: atender(async (ev) => dirs.buscar(cuerpo(ev).q, ipDe(ev))),   // por POST: lo escrito no queda en registros de acceso
+  direccionElegir: atender(async (ev) => { const b = cuerpo(ev); return dirs.elegir(b.id, b.q, ipDe(ev)); }),
+});
+
+function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, ...deps }) {
+  const m = L.exigirModo(modo);
+  if ((m === 'real') !== (deps.stripe.modo === 'real')) throw new Error('El cobrador y la tienda no están en el mismo modo.');
+  deps.store = conModo(deps.store, m);
+  const d = crearDominio({ ...deps, sal: webhookSecret });
+  const cuentas = crearCuentas({ ...deps, sal: webhookSecret });
+  const dirs = crearDirecciones({ store: deps.store, proveedor: deps.proveedorDirecciones, ahora: deps.ahora });
+  const { ipDe, cuerpo, atender, reply } = herramientas(origen);
 
   return {
     dominio: d,
@@ -48,8 +58,7 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, .
       economicas: Object.values(deps.catalogo.obras).filter((o) => o.economico).map((o) => o.h), envios: Object.entries(L.ENVIOS).map(([id, e]) => ({ id, nombre: e.nombre, monto: e.monto, nota: e.nota })),
       disponibilidad: await d.disponibilidad(),
     })),
-    direcciones: atender(async (ev) => dirs.buscar(cuerpo(ev).q, ipDe(ev))),   // por POST: lo escrito no queda en registros de acceso
-    direccionElegir: atender(async (ev) => { const b = cuerpo(ev); return dirs.elegir(b.id, b.q, ipDe(ev)); }),
+    ...rutasDirecciones(dirs, { ipDe, cuerpo, atender }),
     cotizar: atender(async (ev) => {
       const b = cuerpo(ev);
       let c = L.cotizar(deps.catalogo, b.items, null);
@@ -96,12 +105,21 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, .
 }
 
 const correoSES = (ses, SendEmailCommand, de, responderA) => ({ enviar: ({ para, asunto, texto, html }) => ses.send(new SendEmailCommand({
-  FromEmailAddress: de, Destination: { ToAddresses: [para] }, ReplyToAddresses: [responderA],
+  FromEmailAddress: de.includes('<') ? de : `CUCO ARTS <${de}>`, Destination: { ToAddresses: [para] }, ReplyToAddresses: [responderA],
   Content: { Simple: { Subject: { Data: asunto, Charset: 'UTF-8' }, Body: { Text: { Data: texto, Charset: 'UTF-8' }, ...(html ? { Html: { Data: html, Charset: 'UTF-8' } } : {}) } } },
 })) });
 
 /* ---------- dependencias reales en AWS (todavía no desplegado) ---------- */
-let listo = null;
+let listo = null, soloDir = null;
+/* Las sugerencias de dirección solo usan la tabla (topes) y Amazon Location: sin secretos, cobrador, correo ni
+ * catálogo, para que el primer uso (arranque en frío) no haga esperar al comprador mientras escribe. */
+function enLambdaDirecciones() {
+  const region = process.env.AWS_REGION || 'us-east-2';
+  const { DynamoStore } = require('./store');
+  const store = conModo(new DynamoStore(process.env.TIENDA_TABLE), L.exigirModo(process.env.TIENDA_MODO));
+  const dirs = crearDirecciones({ store, proveedor: proveedorAWS(region) });
+  return rutasDirecciones(dirs, herramientas(process.env.ORIGEN || 'https://cucoarts.com'));
+}
 async function enLambda() {
   const region = process.env.AWS_REGION || 'us-east-2';
   const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
@@ -137,7 +155,9 @@ async function enLambda() {
 }
 /* Lo que cobra o aparta exige un catálogo confiable; lo demás (avisos de Stripe, seguimiento) no se detiene por él. */
 const CON_CATALOGO = ['estado', 'cotizar', 'checkout', 'sembrar'];
+const DE_DIRECCIONES = ['direcciones', 'direccionElegir'];
 const lambda = (nombre) => async (ev) => {
+  if (DE_DIRECCIONES.includes(nombre)) return (soloDir || (soloDir = enLambdaDirecciones()))[nombre](ev);
   if (!listo) listo = enLambda().catch((e) => { listo = null; throw e; });
   const { handlers, vivo } = await listo;
   try { await vivo.refrescar(); }

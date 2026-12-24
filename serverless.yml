@@ -221,7 +221,7 @@ functions:
     runtime: nodejs24.x
     package: ${self:custom.tiendaPaquete}
     environment: ${self:custom.tiendaEnv}
-    memorySize: 256
+    memorySize: 1024
     reservedConcurrency: 2
     events: [{ http: { path: tienda/direcciones, method: post, private: true, cors: true } }]
   tiendaDireccionElegir:
@@ -230,7 +230,7 @@ functions:
     runtime: nodejs24.x
     package: ${self:custom.tiendaPaquete}
     environment: ${self:custom.tiendaEnv}
-    memorySize: 256
+    memorySize: 1024
     reservedConcurrency: 2
     events: [{ http: { path: tienda/direcciones/elegir, method: post, private: true, cors: true } }]
   tiendaCotizar:

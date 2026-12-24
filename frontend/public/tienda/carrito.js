@@ -181,6 +181,14 @@ async function traeCuenta(){
   cuenta=null;if(!sesion())return;
   try{cuenta=await api("/cuenta",{sesion:sesion()})}catch(e){if(e.message==="sesion")pon("cucoarts-sesion",null)}
 }
+/* despierta las dos funciones de dirección antes de que el comprador escriba: texto e id vacíos se rechazan en el
+   servidor antes de consultar Amazon Location o gastar el tope diario */
+let calentado=0,vuelo=Promise.resolve();
+function calienta(){
+  if(!estado?.direcciones||Date.now()-calentado<240000)return;
+  calentado=Date.now();
+  api("/direcciones",{q:""}).catch(()=>{});api("/direcciones/elegir",{id:""}).catch(()=>{});
+}
 const nombrePais=p=>{try{return new Intl.DisplayNames(["es"],{type:"region"}).of(p)}catch(e){return p}};
 const CAMPOS={correo:"Revisa tu correo.",nombre:"Escribe tu nombre.",telefono:"El teléfono necesita al menos 10 dígitos.",codigo_postal:"Revisa el código postal (en México son 5 dígitos).",direccion:"Completa calle, número y ciudad.",colonia:"Escribe tu colonia.",pais:"Todavía no enviamos a ese país.",sin_transferencia:"Por ahora no recibimos transferencias. Paga con tarjeta.",transferencias_abiertas:"Ya tienes dos apartados sin pagar con ese correo. Paga uno o espera a que se libere.",envio:"Esa entrega ya no aplica a tu domicilio. Elige otra.",limite:"Hubo demasiados intentos seguidos. Espera un rato y vuelve a probar."};
 const avisoPrivacidad=`<p class="mono mut centro">Usamos tus datos para tu pedido y tu cuenta. <a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></p>`;
@@ -201,6 +209,7 @@ C.comprar=async function(main,foco){
   }
   const c=await cargaCarrito(main,yo,cab,destino());if(!c)return;
   if(c.vacio){main.innerHTML=cab+vacio();return}
+  calienta();
   if(c.lineas.some(l=>l.libres<l.q)){location.hash="#/carrito";return}
   if(entregaOk()&&!c.opciones.length){compra.entregaLista=false;guardaS()}
   const actual=!contactoOk()?1:!entregaOk()?2:3;
@@ -301,7 +310,10 @@ function enlazaCompra(main){
       fila("Buscando…");
       espera=setTimeout(async()=>{
         try{
-          const {sugerencias}=await api("/direcciones",{q});if(mio!==pedido||!busca.isConnected)return;
+          /* una búsqueda a la vez: las funciones atienden pocas en paralelo y las de texto ya viejo no se mandan */
+          const turnoDir=vuelo.then(()=>mio===pedido&&busca.isConnected?api("/direcciones",{q}):null);vuelo=turnoDir.catch(()=>{});
+          const r=await turnoDir;if(!r||mio!==pedido||!busca.isConnected)return;
+          const {sugerencias}=r;
           aviso.textContent=sugerencias.length?"Elige la tuya en la lista. Si no está, captúrala a mano.":"No la encontramos. Captúrala a mano.";
           if(!sugerencias.length){fila("Sin resultados: captúrala a mano");return}
           lista.innerHTML="";abre(true);
