@@ -62,12 +62,23 @@ function aplicar(datos, cambios) {
     else if (c.estado === 'vendida') { delete o.oculta; o.disp = false; o.stock = 0; }
     else if (c.estado === 'disponible') { delete o.oculta; o.disp = true; o.stock = c.unidades || Math.max(1, o.stock || 1); }
     else if (c.unidades && o.disp) o.stock = c.unidades;
+    /* playeras: las existencias van por talla y de ahí salen stock y disponible */
+    if (c.tallas) o.tallas = { ...c.tallas };
+    if (c.sobrePedido !== undefined) { if (c.sobrePedido) o.sobrePedido = true; else delete o.sobrePedido; }
+    if (o.sobrePedido) { o.disp = true; o.stock = 0; }
+    else if (o.tallas) {
+      if (c.estado === 'vendida') o.tallas = Object.fromEntries(Object.keys(o.tallas).map((t) => [t, 0]));
+      o.stock = Object.values(o.tallas).reduce((n, x) => n + x, 0);
+      o.disp = o.stock > 0;
+    }
   }
   return out;
 }
 
 /* Envío económico: solo obra en papel sin marco. Si la técnica no lo dice claro, viaja por DHL. */
 const enPapel = (o) => o.marco !== 'incluido' && /papel|cartulina|linograbado|serigraf|risograf|aguafuerte|punta seca/i.test(o.tecnica || '') && !/tela|panel|escultura|relieve|objeto/i.test(o.tecnica || '');
+
+const sinExistencias = (tallas) => Object.fromEntries(Object.keys(tallas).map((t) => [t, 0]));
 
 /* Lo que el servidor considera verdad. Una obra que ya no venga NO desaparece: se queda archivada, sin unidades. */
 function exportar(datos, previo) {
@@ -76,14 +87,14 @@ function exportar(datos, previo) {
     if (!(o.precio > 0) || !Number.isInteger(o.precio)) throw new Error('precio inválido: ' + o.h);
     out[o.h] = {
       h: o.h, pieza: 'p-' + o.h, titulo: o.t, artista: o.a, autor: o.autor || datos.artistas[o.a].nombre, precio: o.precio,
-      unidades: o.disp ? Math.max(1, o.stock || 1) : 0, img: o.imgs[0] ? paraCorreo(o.imgs[0].u) : null, ...(enPapel(o) ? { economico: true } : {}),
+      unidades: o.sobrePedido ? 0 : o.disp ? Math.max(1, o.stock || 1) : 0, ...(o.tallas ? { tallas: { ...o.tallas }, sinMarco: true } : {}), ...(o.sobrePedido ? { sobrePedido: true } : {}), img: o.imgs[0] ? paraCorreo(o.imgs[0].u) : null, ...(enPapel(o) ? { economico: true } : {}),
       ...(/escultura|relieve|objeto|acero/i.test(o.tecnica || '') ? { sinMarco: true } : {}),
       ...(o.ubic ? { ubic: o.ubic } : {}), ...(o.oculta ? { oculta: true } : {}),      // ubic = fuera de México: no se cobra en línea
     };
   }
-  for (const [h, o] of Object.entries((previo && previo.obras) || {})) if (!out[h]) out[h] = { ...o, unidades: 0 };
+  for (const [h, o] of Object.entries((previo && previo.obras) || {})) if (!out[h]) out[h] = { ...o, unidades: 0, ...(o.tallas ? { tallas: sinExistencias(o.tallas) } : {}) };
   return { generado: datos.generado, obras: out };
 }
 const escribirCatalogo = (cat) => JSON.stringify(cat, null, 1) + '\n';
 
-module.exports = { CABECERA, IMPRESA, leerDatos, escribirDatos, dimsDe, estadoDe, aplicar, exportar, escribirCatalogo };
+module.exports = { sinExistencias, CABECERA, IMPRESA, leerDatos, escribirDatos, dimsDe, estadoDe, aplicar, exportar, escribirCatalogo };

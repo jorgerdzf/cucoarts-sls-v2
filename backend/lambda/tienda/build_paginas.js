@@ -49,6 +49,11 @@ const PAGINAS = [
         `Envío nacional por DHL, para lienzo u obra enmarcada: <b>${p$('nacional')}</b>.`,
         'De 2 a 10 días hábiles. Te enviamos el número de guía cuando el pedido sale.',
       ])),
+      h2('Playeras', p('Las playeras son <b>sobre pedido</b>: se entregan en <b>10 días hábiles</b>.'), ul([
+        `A domicilio en el área de Monterrey, incluidos Juárez, García y Santiago: <b>${p$('playera_local')}</b>.`,
+        `Envío nacional: <b>${p$('playera_nacional')}</b>.`,
+        'Para pedidos solo de playeras, una vez por pedido. Si el pedido lleva también obra, aplica la tarifa de la obra. Recoger es gratis. En envíos al extranjero, el plazo se confirma por correo.',
+      ])),
       h2('Estados Unidos, Unión Europea y Japón', p(`Tarifa base de <b>${p$('internacional')}</b>; el total se confirma por correo según la dirección. De 5 a 30 días naturales. Los impuestos y derechos de importación corren por cuenta de quien compra.`)),
       `<section class="inciso" id="fuera-de-mexico"><h2>Obras ubicadas fuera de México</h2>${p(FUERA)}${p(`Antes de pagar una de ellas, escríbenos a ${correo}.`)}</section>`,
       plegable('Enmarcado', p('El enmarcado se puede pedir al comprar. Se cotiza aparte y se cobra solo si lo apruebas, por transferencia o liga de pago; no se cobra junto con la obra.')),
@@ -76,6 +81,7 @@ const PAGINAS = [
     archivo: 'condiciones.html', menu: 'Términos', titulo: 'Términos del servicio',
     descripcion: 'Términos del servicio de la tienda CUCO ARTS: pedidos, precios, envíos, propiedad intelectual y legislación.',
     cuerpo: [
+      p('Las playeras se hacen sobre pedido y se entregan en 10 días hábiles.'),
       p('Ver también ' + a('devoluciones.html', 'devoluciones y reembolsos') + ', ' + a('envios.html', 'envíos y entregas') + ' y el ' + a(PRIVACIDAD, 'aviso de privacidad') + '.'),
       terminos(),
     ],
@@ -90,7 +96,7 @@ const PAGINAS = [
     descripcion: 'Envíos, devoluciones, pago, enmarcado y cómo vender tu obra en CUCO ARTS.',
     cuerpo: [
       h2('Sobre tu compra',
-        plegable('¿Cuánto cuesta el envío y cuánto tarda?', p(`Depende de dónde estés y de la obra. Están todos los costos y plazos en ${a('envios.html', 'envíos y entregas')}.`)),
+        plegable('¿Cuánto cuesta el envío y cuánto tarda?', p(`Depende de dónde estés y de la obra. Están todos los costos y plazos en ${a('envios.html', 'envíos y entregas')}. Las playeras son sobre pedido y se entregan en 10 días hábiles.`)),
         plegable('¿Puedo recoger mi obra?', p('Sí, gratis, con el artista en el área metropolitana de Monterrey. El lugar se confirma por correo.')),
         plegable('¿Cómo pago?', p('Con tarjeta, en la página segura de Stripe. CUCO ARTS no guarda los datos de tu tarjeta.')),
         plegable('¿Necesito crear una cuenta?', p('No. Puedes comprar sin cuenta.')),
@@ -136,8 +142,8 @@ const PAGINAS = [
 
 /* Las dos versiones: español en /tienda/ e inglés en /en/tienda/. Los archivos (css, js, datos) son los mismos y viven en /tienda/. */
 const IDIOMAS = {
-  es: { carpeta: '/tienda/', destino: DESTINO, sufijo: 'Tienda CUCO ARTS', salto: 'Saltar al contenido', logo: 'CUCO ARTS, ir a las obras', tienda: 'Tienda', nav: ['Obras', 'Artistas', 'Exposiciones'] },
-  en: { carpeta: '/en/tienda/', destino: path.join(DESTINO, '../en/tienda'), sufijo: 'CUCO ARTS Store', salto: 'Skip to content', logo: 'CUCO ARTS, go to the works', tienda: 'Store', nav: ['Works', 'Artists', 'Exhibitions'] },
+  es: { carpeta: '/tienda/', destino: DESTINO, sufijo: 'Tienda CUCO ARTS', salto: 'Saltar al contenido', logo: 'CUCO ARTS, ir a las obras', tienda: 'Tienda', nav: ['Obras', 'Artistas', 'Exposiciones', 'Playeras'] },
+  en: { carpeta: '/en/tienda/', destino: path.join(DESTINO, '../en/tienda'), sufijo: 'CUCO ARTS Store', salto: 'Skip to content', logo: 'CUCO ARTS, go to the works', tienda: 'Store', nav: ['Works', 'Artists', 'Exhibitions', 'T-shirts'] },
 };
 const alternas = (archivo) => ['es', 'en', 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" href="${SITIO}${IDIOMAS[l === 'en' ? 'en' : 'es'].carpeta}${archivo}">`).join('\n');
 /* quien ya eligió inglés en el sitio y llega a la dirección en español pasa a la inglesa (mismo archivo, consulta y ancla) */
@@ -173,6 +179,7 @@ ${alternas(x.archivo)}
   <nav class="w nav" aria-label="${I.tienda}">
     <a href="index.html#/">${I.nav[0]}</a>
     <a href="index.html#/artistas">${I.nav[1]}</a>
+    <a href="index.html#/playeras">${I.nav[3]}</a>
     <a href="index.html#/exposiciones">${I.nav[2]}</a>
   </nav>
 </header>
@@ -203,6 +210,7 @@ function appEnIngles() {
   cambia('<nav class="w nav" aria-label="Tienda">', `<nav class="w nav" aria-label="${I.tienda}">`);
   cambia('data-nav="obras">Obras<', `data-nav="obras">${I.nav[0]}<`);
   cambia('data-nav="artistas">Artistas<', `data-nav="artistas">${I.nav[1]}<`);
+  cambia('data-nav="playeras">Playeras<', `data-nav="playeras">${I.nav[3]}<`);
   cambia('data-nav="expos">Exposiciones<', `data-nav="expos">${I.nav[2]}<`);
   cambia('aria-label="Cédula de sala"', 'aria-label="Wall label"');
   cambia('<script src="datos.js"></script>', '<script src="/tienda/datos.js"></script>');

@@ -13,10 +13,10 @@ const L = require('../lib');
 const C = require('../catalogo_panel');
 const { crearFotos, MAX_BYTES } = require('./fotos');
 
-const CAMPOS = ['t', 'a', 'precio', 'tecnica', 'cat', 'medidas', 'marco', 'hecho', 'ubic', 'estado', 'unidades'];
-const NOMBRES = { t: 'Título', a: 'Artista', precio: 'Precio', tecnica: 'Técnica', cat: 'Tipo de obra', medidas: 'Medidas', marco: 'Marco', hecho: 'Hecho en', ubic: 'Ubicación', estado: 'Estado', unidades: 'Piezas disponibles' };
+const CAMPOS = ['t', 'a', 'precio', 'tecnica', 'cat', 'medidas', 'marco', 'hecho', 'ubic', 'estado', 'unidades', 'tallas', 'sobrePedido'];
+const NOMBRES = { t: 'Título', a: 'Artista', precio: 'Precio', tecnica: 'Técnica', cat: 'Tipo de obra', medidas: 'Medidas', marco: 'Marco', hecho: 'Hecho en', ubic: 'Ubicación', estado: 'Estado', unidades: 'Piezas disponibles', tallas: 'Existencias por talla', sobrePedido: 'Sobre pedido' };
 const MARCOS = ['', 'incluido', 'no incluido', 'opcional'];
-const TIPOS_OBRA = ['', 'pintura', 'acuarela', 'dibujo', 'grabado', 'serigrafia', 'escultura', 'papel', 'mixta', 'urbano', 'objeto'];
+const TIPOS_OBRA = ['', 'pintura', 'acuarela', 'dibujo', 'grabado', 'serigrafia', 'escultura', 'papel', 'mixta', 'urbano', 'objeto', 'playeras'];
 const MAX_FOTOS = 12;
 const slug = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 const libre = (base, ocupado) => { let s = base, n = 2; while (ocupado(s)) s = base + '-' + n++; return s; };
@@ -45,11 +45,22 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
 
   const piezas = async () => new Map((await store.query('PIEZA')).map((p) => [p.sk, p]));
 
+  /* Playeras: una pieza por talla. Se juntan para el estado y se lee lo libre de cada una. */
+  function deTallas(o, ps) {
+    if (o.sobrePedido) return { tallas: o.tallas, unidades: 0, estado: o.oculta ? 'oculta' : 'disponible', sobrePedido: true };
+    const l = Object.keys(o.tallas).map((t) => ({ t, p: ps.get('p-' + o.h + '.' + t) }));
+    const tallas = Object.fromEntries(l.map(({ t, p }) => [t, p ? p.libres : o.tallas[t]]));
+    const unidades = Object.values(tallas).reduce((n, x) => n + x, 0);
+    const estado = o.oculta || l.every(({ p }) => p && p.retirada) ? 'oculta' : unidades > 0 ? 'disponible' : l.some(({ p }) => p && p.reservadas > 0) ? 'apartada' : 'vendida';
+    return { tallas, unidades, estado, sobrePedido: false };
+  }
+
   /* Lo que hay hoy: la ficha publicada y, para el estado, la pieza (una venta en línea o en sala manda). */
-  function actual(o, p) {
+  function actual(o, ps) {
+    const p = ps.get('p-' + o.h);
     const estado = o.oculta || (p && p.retirada) ? 'oculta' : !p ? C.estadoDe(o) : p.libres > 0 ? 'disponible' : p.reservadas > 0 ? 'apartada' : 'vendida';
     return { t: o.t, a: o.a, precio: o.precio, tecnica: o.tecnica || '', cat: o.cat || '', medidas: o.medidas || '', marco: o.marco || '', hecho: o.hecho || '', ubic: o.ubic || '',
-      estado, unidades: p ? p.libres : o.disp ? Math.max(1, o.stock || 1) : 0, fotos: o.imgs.map((i) => i.u) };
+      estado, unidades: p ? p.libres : o.disp ? Math.max(1, o.stock || 1) : 0, fotos: o.imgs.map((i) => i.u), ...(o.tallas ? deTallas(o, ps) : {}) };
   }
 
   /* El borrador: { <obra>: { campos, visto, nueva } , _artistas: { <slug>: ficha } } */
@@ -74,7 +85,7 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
   async function lista() {
     const borrador = leerBorrador(), artistas = artistasCon(borrador.artistas), ps = await piezas(), pendientes = [], nuevas = [];
     const obras = datos.obras.map((o) => {
-      const hoy = actual(o, ps.get('p-' + o.h)), b = borrador.obras[o.h];
+      const hoy = actual(o, ps), b = borrador.obras[o.h];
       if (b) pendientes.push({ h: o.h, t: o.t, cambios: frases(artistas, hoy, b.campos) });
       return { h: o.h, ...hoy, ...(b ? b.campos : {}), pendiente: !!b, estadoHoy: hoy.estado };
     });
@@ -95,6 +106,12 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
       if (c[k] === undefined) continue;
       let v = c[k];
       if (k === 'precio') { v = Number(v); if (!Number.isInteger(v) || v < 1 || v > 10000000) mal(NOMBRES[k]); }
+      else if (k === 'sobrePedido') { if (typeof v !== 'boolean') mal(NOMBRES[k]); }
+      else if (k === 'tallas') {
+        const e = v && typeof v === 'object' ? Object.entries(v) : [];
+        if (!e.length || e.some(([t, n]) => !L.TALLAS.includes(t) || n === '' || !Number.isInteger(Number(n)) || Number(n) < 0 || Number(n) > 999)) mal(NOMBRES[k]);
+        v = Object.fromEntries(L.TALLAS.filter((t) => v[t] !== undefined).map((t) => [t, Number(v[t])]));
+      }
       else if (k === 'unidades') { v = Number(v); if (c[k] === '' || !Number.isInteger(v) || v < 0 || v > 999) mal(NOMBRES[k]); }
       else {
         v = L.limpio(v, k === 'tecnica' ? 200 : 120);
@@ -153,7 +170,10 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
       return { h: nuevo };
     }
 
-    const p = ps.get('p-' + h), hoy = actual(o, p);
+    const hoy = actual(o, ps);
+    if (o.tallas) return guardarTallas(borrador, ps, o, hoy, c);
+    delete c.tallas;
+    const p = ps.get('p-' + h);
     const dif = Object.fromEntries(Object.entries(c).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(hoy[k])));
     if (c.estado && c.estado !== C.estadoDe(o)) dif.estado = c.estado;    // la ficha publicada también cuenta, no solo la pieza
     /* estado y piezas van juntos: vendida u oculta no llevan cantidad; volver a disponible lleva al menos una */
@@ -166,6 +186,32 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
     else delete borrador.obras[h];
     escribirBorrador(borrador);
     return { h, sinCambios: !Object.keys(dif).length };
+  }
+
+  /* Playeras: se capturan las existencias de cada talla; vendida = todas en cero. visto = lo libre de cada talla al guardar. */
+  function guardarTallas(borrador, ps, o, hoy, c) {
+    delete c.unidades;
+    const sobre = c.sobrePedido === undefined ? hoy.sobrePedido : c.sobrePedido;
+    if (sobre) {                          // sin existencias: solo importa si se ve o no
+      delete c.tallas;
+      if (c.estado === 'vendida') mal('Estado');
+    }
+    const tallas = { ...hoy.tallas, ...(c.tallas || {}) };
+    delete c.tallas;
+    const dif = Object.fromEntries(Object.entries(c).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(hoy[k])));
+    const cambian = !sobre && (hoy.sobrePedido || Object.keys(tallas).some((t) => tallas[t] !== hoy.tallas[t]));
+    let estado = dif.estado || hoy.estado;
+    if (!sobre && estado === 'disponible' && !Object.values(tallas).some((n) => n > 0)) {
+      if (dif.estado) mal('Existencias por talla');          // volver a la venta pide al menos una talla
+      dif.estado = estado = 'vendida';
+    }
+    if (estado === 'disponible' && (cambian || dif.estado)) dif.tallas = tallas;
+    if (dif.fotos && !dif.fotos.length && estado !== 'oculta') throw new L.ErrorTienda('sin_foto');
+    const visto = Object.fromEntries(Object.keys(tallas).map((t) => { const p = ps.get('p-' + o.h + '.' + t); return [t, p ? p.libres : null]; }));
+    if (Object.keys(dif).length) borrador.obras[o.h] = { campos: dif, visto };
+    else delete borrador.obras[o.h];
+    escribirBorrador(borrador);
+    return { h: o.h, sinCambios: !Object.keys(dif).length };
   }
 
   async function descartar({ h } = {}) {
@@ -186,6 +232,17 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
       set.vendidas = Math.max(0, p.vendidas + p.libres - n);
     }
     return { update: { pk: 'PIEZA', sk: p.sk }, set, si: [['libres', '=', p.libres], ['reservadas', '=', 0], ['retirada', '=', p.retirada]] };
+  }
+
+  /* Lo mismo, talla por talla. tope = nunca subir existencias (al regresar una versión anterior). */
+  function opsTallas(ps, h, tallas, c) {
+    const ops = [];
+    for (const t of Object.keys(tallas)) {
+      const sk = 'p-' + h + '.' + t, p = ps.get(sk), n = c.estado === 'vendida' ? 0 : tallas[t];
+      if (!p) ops.push({ put: { pk: 'PIEZA', sk, obra: h, talla: t, libres: n, reservadas: 0, vendidas: 0, retirada: c.estado === 'oculta', exposicion: null }, si: [['pk', 'no_existe']] });
+      else ops.push(opPieza(p, c.estado === 'oculta' ? c : { estado: 'disponible', unidades: n }));
+    }
+    return ops;
   }
 
   async function publicar() {
@@ -209,12 +266,20 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
         continue;
       }
       if (!o) continue;
-      if (c.estado !== undefined || c.unidades !== undefined) {
+      if (o.tallas) {
+        const sobre = c.sobrePedido === undefined ? o.sobrePedido : c.sobrePedido;
+        if (!sobre && (c.estado !== undefined || c.tallas !== undefined)) {
+          const tallas = c.tallas || actual(o, ps).tallas;
+          const movida = Object.keys(tallas).some((t) => { const q = ps.get('p-' + h + '.' + t); return q && (q.reservadas > 0 || (!o.sobrePedido && q.libres !== (b.visto || {})[t])); });
+          if (movida) choques.push(o.t);
+          else ops.push(...opsTallas(ps, h, tallas, c.estado === undefined ? { estado: 'disponible' } : c));
+        }
+      } else if (c.estado !== undefined || c.unidades !== undefined) {
         if (!p || p.reservadas > 0 || p.libres !== b.visto) choques.push(o.t);
         else ops.push(opPieza(p, c));
       }
       cambios[h] = { ...cambios[h], ...c };
-      const era = { ...actual(o, p), imgs: o.imgs };
+      const era = { ...actual(o, ps), imgs: o.imgs };
       registro.push({ h, antes: Object.fromEntries(Object.keys(c).map((k) => [k, era[k]])), despues: c });
     }
     if (!registro.length) throw new L.ErrorTienda('sin_cambios');
@@ -241,6 +306,15 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
      * unidades no suben. Para volver a ofrecer algo hay que marcarlo disponible a mano. */
     for (const o of construir(cambios).d.obras) {
       const a = eran.obras.find((x) => x.h === o.h), p = ps.get('p-' + o.h);
+      if (o.sobrePedido) continue;
+      if (o.tallas) {          // por talla: se queda la menor entre la versión anterior y lo que hay hoy
+        if (!o.oculta && a && a.tallas) {
+          const hoy = actual(a, ps).tallas;
+          const tallas = Object.fromEntries(Object.entries(o.tallas).map(([t, n]) => [t, Math.min(n, hoy[t] === undefined ? n : hoy[t])]));
+          cambios[o.h] = { ...cambios[o.h], tallas, estado: Object.values(tallas).some((n) => n > 0) ? 'disponible' : 'vendida' };
+        }
+        continue;
+      }
       const vendida = vendidas.includes(o.h) || (!!a && C.estadoDe(a) === 'vendida') || (!!p && p.libres === 0 && (p.vendidas > 0 || p.reservadas > 0));
       const quedan = a && a.disp ? Math.max(1, a.stock || 1) : null;
       if (vendida && !o.oculta) cambios[o.h] = { ...cambios[o.h], estado: 'vendida' };
@@ -249,6 +323,11 @@ function crearCatalogo({ carpeta, datosBase, catalogoBase, store, ahora = () => 
     const nuevo = construir(cambios);
     for (const o of nuevo.d.obras) {
       const a = eran.obras.find((x) => x.h === o.h), p = ps.get('p-' + o.h);
+      if (o.sobrePedido) continue;
+      if (o.tallas) {
+        if (Object.keys(o.tallas).every((t) => { const q = ps.get('p-' + o.h + '.' + t); return !q || !q.reservadas; })) ops.push(...opsTallas(ps, o.h, o.tallas, o.oculta ? { estado: 'oculta' } : { estado: 'disponible' }));
+        continue;
+      }
       if (!a || !p || p.reservadas > 0 || (C.estadoDe(a) === C.estadoDe(o) && a.stock === o.stock)) continue;
       ops.push(opPieza(p, o.oculta ? { estado: 'oculta' } : { estado: o.disp ? 'disponible' : 'vendida', unidades: Math.max(1, o.stock || 1) }));
     }

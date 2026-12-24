@@ -32,6 +32,15 @@ const ENVIOS = {
   },
   recoger: { nombre: 'Recoger con el artista', monto: T.recoger.monto, entregaLocal: true, nota: 'Gratis. El punto de recolección se confirma por correo.' },
   punto: { nombre: 'Punto de entrega acordado', monto: T.punto.monto, entregaLocal: true, nota: 'El punto y la hora se acuerdan por correo.' },
+  /* pedido solo de playeras: una tarifa por pedido; con obra en el carrito manda la de la obra */
+  playera_local: {
+    nombre: 'Playeras a domicilio en el área de Monterrey', monto: T.playera_local.monto, paises: ['MX'], dias: { unidad: 'business_day', min: 2, max: 10 },
+    nota: 'De 2 a 10 días hábiles.',
+  },
+  playera_nacional: {
+    nombre: 'Envío nacional de playeras', monto: T.playera_nacional.monto, paises: ['MX'], dias: { unidad: 'business_day', min: 2, max: 10 },
+    nota: `${p$(T.playera_nacional.monto)} a cualquier parte de México. De 2 a 10 días hábiles.`,
+  },
   internacional: {
     nombre: 'Envío a Estados Unidos, Unión Europea o Japón', monto: T.internacional.monto, porConfirmar: true, paises: ['US', 'JP', ...UE], dias: { unidad: 'day', min: 5, max: 30 },
     nota: `Tarifa base de ${p$(T.internacional.monto)}; el total se confirma por correo. De 5 a 30 días naturales. Impuestos de importación a cargo de quien compra.`,
@@ -46,6 +55,8 @@ const EN = {
   nacional: ['DHL shipping within Mexico', `${p$(T.nacional.monto)} MXN anywhere in Mexico by DHL. 2 to 10 business days.`],
   recoger: ['Pick up from the artist', 'Free. The pickup place is confirmed by email.'],
   punto: ['Agreed meeting point', 'Place and time are agreed by email.'],
+  playera_local: ['T-shirt home delivery, Monterrey area', '2 to 10 business days.'],
+  playera_nacional: ['T-shirt shipping within Mexico', `${p$(T.playera_nacional.monto)} MXN anywhere in Mexico. 2 to 10 business days.`],
   internacional: ['Shipping to the United States, European Union or Japan', `Base rate of ${p$(T.internacional.monto)} MXN; the total is confirmed by email. 5 to 30 calendar days. Import duties are paid by the buyer.`],
 };
 for (const [id, [nombreEn, notaEn]] of Object.entries(EN)) Object.assign(ENVIOS[id], { nombreEn, notaEn });
@@ -125,10 +136,35 @@ function opciones(catalogo, lineas, destino) {
   if (!destino) return [];
   if (destino.recoger) return LOCALES.slice();
   if (destino.country !== 'MX') return PAISES.includes(destino.country) ? ['internacional'] : [];
-  const z = zona(String(destino.postal_code));
-  if (z) return [z];
+  const z = zona(String(destino.postal_code)), obra = lineas.filter((l) => !catalogo.obras[l.h].tallas);   // las playeras viajan con la obra
+  if (z) return [obra.length ? z : 'playera_local'];
   if (!/^\d{5}$/.test(String(destino.postal_code))) return [];
-  return [lineas.every((l) => catalogo.obras[l.h].economico && !l.enmarcar) ? 'economico' : 'nacional'];
+  if (!obra.length) return ['playera_nacional'];
+  return [obra.every((l) => catalogo.obras[l.h].economico && !l.enmarcar) ? 'economico' : 'nacional'];
+}
+
+/* Playeras: la obra trae tallas { S: n, ... } y cada talla es una pieza aparte (p-<obra>.<talla>). Lo demás, una pieza. */
+const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+/* sobre pedido: se fabrica al venderse, así que no tiene piezas ni tope; tallas solo dice cuáles se ofrecen */
+const DIAS_PEDIDO = 10;                                   // días hábiles de entrega
+const conStock = (items) => items.filter((l) => !l.sobrePedido);
+const piezasDe = (o) => (o.sobrePedido ? [] : o.tallas
+  ? Object.keys(o.tallas).map((t) => ({ pieza: o.pieza + '.' + t, talla: t, unidades: o.tallas[t] }))
+  : [{ pieza: o.pieza, talla: null, unidades: o.unidades }]);
+const PEDIDO_TXT = { es: `sobre pedido, ${DIAS_PEDIDO} días hábiles`, en: `made to order, ${DIAS_PEDIDO} business days` };
+const conTalla = (l, lang) => {
+  const x = [l.talla && `${lang === 'en' ? 'size' : 'talla'} ${l.talla}`, l.sobrePedido && PEDIDO_TXT[lang === 'en' ? 'en' : 'es']].filter(Boolean).join(' · ');
+  return x ? `${l.titulo} (${x})` : l.titulo;
+};
+/* la nota de la entrega: con algo sobre pedido en el carrito no se puede prometer 2 a 10 días */
+function notaEnvio(metodo, items, lang) {
+  const e = ENVIOS[metodo], en = lang === 'en';
+  if (!items.some((l) => l.sobrePedido)) return en ? e.notaEn : e.nota;
+  if (metodo === 'internacional') return en ? `Your order includes a made-to-order T-shirt (${DIAS_PEDIDO} business days). International shipping time and total are confirmed by email.`
+    : `Tu pedido incluye playera sobre pedido (${DIAS_PEDIDO} días hábiles). El plazo y el total del envío internacional se confirman por correo.`;
+  if (e.entregaLocal) return en ? `Your order includes a made-to-order T-shirt: ready in ${DIAS_PEDIDO} business days. The place is confirmed by email.`
+    : `Tu pedido incluye playera sobre pedido: lista en ${DIAS_PEDIDO} días hábiles. El lugar se confirma por correo.`;
+  return en ? `Your order includes a made-to-order T-shirt: delivery in ${DIAS_PEDIDO} business days.` : `Tu pedido incluye playera sobre pedido: entrega en ${DIAS_PEDIDO} días hábiles.`;
 }
 
 /* Del navegador solo se aceptan identificadores y cantidades. Precio, título y disponibilidad salen del catálogo del servidor:
@@ -143,15 +179,20 @@ function cotizar(catalogo, items, envio) {
     if (!Object.prototype.hasOwnProperty.call(catalogo.obras, h) || catalogo.obras[h].oculta) throw new ErrorTienda('obra_desconocida');
     if (catalogo.obras[h].ubic) throw new ErrorTienda('cotizar_envio', 409, { items: [h] });     // fuera de México: sin cobro en línea
     if (!Number.isInteger(q) || q < 1 || q > 20) throw new ErrorTienda('cantidad');
-    juntos.set(h, (juntos.get(h) || 0) + q);
+    const tallas = catalogo.obras[h].tallas, talla = tallas ? String((it && it.talla) || '') : '';
+    if (tallas && !Object.prototype.hasOwnProperty.call(tallas, talla)) throw new ErrorTienda('talla', 409, { items: [h] });
+    const llave = h + '|' + talla, previa = juntos.get(llave);
+    juntos.set(llave, { h, talla, q: (previa ? previa.q : 0) + q });
     if (it.marco === true && !catalogo.obras[h].sinMarco) marcos.add(h);       // solo se anota: el enmarcado se cotiza después y no se cobra aquí
   }
   if (envio !== null && !Object.prototype.hasOwnProperty.call(ENVIOS, envio)) throw new ErrorTienda('envio');
-  if (envio === 'economico' && ![...juntos.keys()].every((h) => catalogo.obras[h].economico && !marcos.has(h))) throw new ErrorTienda('envio');
-  const lineas = [...juntos].map(([h, q]) => {
+  const obra = [...juntos.values()].filter(({ h }) => !catalogo.obras[h].tallas);
+  if (obra.length ? /^playera_/.test(envio || '') : ['domicilio', 'domicilio_350', 'economico', 'nacional'].includes(envio)) throw new ErrorTienda('envio');
+  if (envio === 'economico' && !obra.every(({ h }) => catalogo.obras[h].economico && !marcos.has(h))) throw new ErrorTienda('envio');
+  const lineas = [...juntos.values()].map(({ h, talla, q }) => {
     const o = catalogo.obras[h];
-    if (q > Math.max(1, o.unidades)) throw new ErrorTienda('cantidad', 409, { items: [h] });
-    return { h, q, pieza: o.pieza, titulo: o.titulo, artista: o.artista, artistaNombre: o.autor, img: o.img, precio: o.precio, ...(marcos.has(h) ? { enmarcar: true } : {}) };
+    if (!o.sobrePedido && q > Math.max(1, talla ? o.tallas[talla] : o.unidades)) throw new ErrorTienda('cantidad', 409, { items: [h] });
+    return { h, q, pieza: talla ? o.pieza + '.' + talla : o.pieza, ...(talla ? { talla } : {}), ...(o.sobrePedido ? { sobrePedido: true } : {}), titulo: o.titulo, artista: o.artista, artistaNombre: o.autor, img: o.img, precio: o.precio, ...(marcos.has(h) ? { enmarcar: true } : {}) };
   });
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.q, 0);
   const e = envio === null ? { nombre: null, monto: 0 } : ENVIOS[envio];
@@ -166,14 +207,14 @@ function parametrosSesion({ pedido, urlBase, expira }) {
     mode: 'payment',
     allowed_payment_method_types: ['card'],
     locale: en ? 'en' : 'es-419',
-    line_items: pedido.items.map((l) => linea(`${l.titulo}, ${en ? 'by' : 'de'} ${l.artistaNombre}${l.enmarcar ? (en ? ' (framing to be quoted)' : ' (enmarcado por cotizar)') : ''}`.slice(0, 250), l.precio, l.q, l.img ? { images: [l.img] } : {})),
+    line_items: pedido.items.map((l) => linea(`${conTalla(l, lang)}, ${en ? 'by' : 'de'} ${l.artistaNombre}${l.enmarcar ? (en ? ' (framing to be quoted)' : ' (enmarcado por cotizar)') : ''}`.slice(0, 250), l.precio, l.q, l.img ? { images: [l.img] } : {})),
     client_reference_id: pedido.id,
     metadata: { pedido: pedido.id },
     payment_intent_data: { metadata: { pedido: pedido.id } },
     expires_at: expira,
     success_url: `${url}?session_id={CHECKOUT_SESSION_ID}#/gracias`,
     cancel_url: `${url}?cancelado=1#/carrito`,
-    custom_text: { submit: { message: t.nota + (pedido.items.some((l) => l.enmarcar) ? (en ? ' Framing is quoted separately: it is not charged today.' : ' El enmarcado se cotiza aparte: hoy no se cobra.') : '') } },
+    custom_text: { submit: { message: notaEnvio(pedido.envio.metodo, pedido.items, lang) + (pedido.items.some((l) => l.enmarcar) ? (en ? ' Framing is quoted separately: it is not charged today.' : ' El enmarcado se cotiza aparte: hoy no se cobra.') : '') } },
   };
   /* el domicilio y el teléfono ya se pidieron en la tienda: Stripe solo cobra */
   if (e.monto) p.line_items.push(linea(t.nombre, e.monto, 1));
@@ -232,4 +273,4 @@ const exigirLlavePrueba = (llave) => exigirLlave(llave, 'prueba');     // la pru
 
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
-module.exports = { idioma, envioTexto, urlDe, PAISES, LOCALES, esCorreo, zona, limpio, validarContacto, validarDireccion, opciones, PASOS, flujo, tituloPaso, RESERVA_MIN, MAX_LINEAS, ENVIOS, TRANSICIONES, ErrorTienda, repartoNormal, puedeCambiar, cotizar, parametrosSesion, formEncode, firmar, firmaValida, MODOS, exigirModo, exigirLlave, exigirLlavePrueba, sha256 };
+module.exports = { DIAS_PEDIDO, conStock, notaEnvio, TALLAS, piezasDe, conTalla, idioma, envioTexto, urlDe, PAISES, LOCALES, esCorreo, zona, limpio, validarContacto, validarDireccion, opciones, PASOS, flujo, tituloPaso, RESERVA_MIN, MAX_LINEAS, ENVIOS, TRANSICIONES, ErrorTienda, repartoNormal, puedeCambiar, cotizar, parametrosSesion, formEncode, firmar, firmaValida, MODOS, exigirModo, exigirLlave, exigirLlavePrueba, sha256 };

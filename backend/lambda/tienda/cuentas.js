@@ -56,7 +56,7 @@ function crearCuentas({ store, correo, urlBase, sal = '', mostrarEnlace = false,
     const pedidos = [];
     for (const { sk: id } of await store.query('CTA#' + k)) {
       const p = await store.get('PEDIDO', id);
-      if (p && p.historial.some((e) => e.estado === 'pagado')) pedidos.push({ id, fecha: p.creado, estado: p.estado, total: p.total, seguimiento: p.seguimiento, obras: p.items.map((l) => l.titulo) });
+      if (p && p.historial.some((e) => e.estado === 'pagado')) pedidos.push({ id, fecha: p.creado, estado: p.estado, total: p.total, seguimiento: p.seguimiento, obras: p.items.map((l) => (l.talla ? `${l.titulo} (${l.talla})` : l.titulo)) });
     }
     return { correo: c, perfil: perfil ? { nombre: perfil.nombre, telefono: perfil.telefono, direccion: perfil.direccion } : null, pedidos: pedidos.sort((a, b) => b.fecha.localeCompare(a.fecha)) };
   }

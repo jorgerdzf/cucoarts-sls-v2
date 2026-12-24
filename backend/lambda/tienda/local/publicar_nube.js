@@ -11,8 +11,9 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const C = require('../catalogo_panel');
 const { valido, LLAVE } = require('../catalogo_vivo');
 const { generar } = require('../paginas_obra');
-const { ErrorTienda } = require('../lib');
+const { ErrorTienda, piezasDe, conTalla } = require('../lib');
 const { TAMANOS, archivo } = require('./fotos');
+const { publicarFeed } = require('./feed');
 
 const K = { catalogo: LLAVE, datos: 'fotos/catalogo/datos.js', cambios: 'catalogo/cambios.json', publicado: 'catalogo/publicado.json', respaldos: 'catalogo/respaldos/', paginas: 'tienda/obra/', paginasEn: 'en/tienda/obra/' };
 const leerJson = (f, def) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : def);
@@ -26,6 +27,8 @@ function diferencias(antes, ahora) {
     if (!a) { out.push({ h: o.h, t: o.t, cambios: [`Obra nueva, ${dicho('precio', o.precio)}${o.oculta ? ', oculta' : ''}`] }); continue; }
     const c = Object.keys(VER).filter((k) => (a[k] || null) !== (o[k] || null)).map((k) => `${VER[k]}: ${dicho(k, a[k])} → ${dicho(k, o[k])}`);
     if (C.estadoDe(a) !== C.estadoDe(o)) c.push(`Estado: ${C.estadoDe(a)} → ${C.estadoDe(o)}`);
+    else if (!a.sobrePedido !== !o.sobrePedido) c.push(o.sobrePedido ? 'Pasa a sobre pedido' : 'Vuelve a manejar existencias');
+    else if (o.tallas && JSON.stringify(a.tallas) !== JSON.stringify(o.tallas)) c.push('Tallas: ' + Object.entries(o.tallas).map(([t, n]) => `${t} ${n}`).join(', '));
     else if (o.disp && (a.stock || 1) !== (o.stock || 1)) c.push(`Piezas: ${a.stock || 1} → ${o.stock || 1}`);
     if (a.imgs.map((i) => i.u).join() !== o.imgs.map((i) => i.u).join()) c.push(`Fotos: ${a.imgs.length} → ${o.imgs.length}`);
     if (c.length) out.push({ h: o.h, t: o.t, cambios: c });
@@ -34,7 +37,7 @@ function diferencias(antes, ahora) {
   return out;
 }
 
-function crearPublicacion({ carpeta, datosBase, catalogoBase, nube, ahora = () => new Date() }) {
+function crearPublicacion({ carpeta, datosBase, catalogoBase, nube, ahora = () => new Date(), feed = publicarFeed }) {
   const registro = path.join(carpeta, 'nube.json');
 
   async function preparar() {
@@ -55,30 +58,40 @@ function crearPublicacion({ carpeta, datosBase, catalogoBase, nube, ahora = () =
 
     /* lo que estaba en internet y aquí ya no viene no se borra del servidor: queda oculto y sin piezas */
     const obras = { ...local.obras };
-    for (const [h, o] of Object.entries(antes.cat.obras)) if (!obras[h]) obras[h] = { ...o, unidades: 0, oculta: true };
+    for (const [h, o] of Object.entries(antes.cat.obras)) if (!obras[h]) obras[h] = { ...o, unidades: 0, oculta: true, ...(o.tallas ? { tallas: C.sinExistencias(o.tallas) } : {}) };
     const cat = { generado: local.generado, obras };
 
     const store = nube.store(conf.tabla, conf.modo);
     const piezas = new Map((await store.query('PIEZA')).map((p) => [p.sk, p]));
     const ops = [], libresDespues = new Map();
     for (const o of Object.values(obras)) {
-      const p = piezas.get(o.pieza), r = antes.cat.obras[o.h];
-      if (!p) {
-        ops.push({ put: { pk: 'PIEZA', sk: o.pieza, obra: o.h, libres: o.unidades, reservadas: 0, vendidas: 0, retirada: !!o.oculta, exposicion: null }, si: [['pk', 'no_existe']] });
-        libresDespues.set(o.h, o.oculta ? 0 : o.unidades);
-        continue;
+      if (o.sobrePedido) { libresDespues.set(o.h, o.oculta ? 0 : 1); continue; }     // sin piezas ni existencias
+      const r = antes.cat.obras[o.h], oculta = r && !!o.oculta !== !!r.oculta;
+      const previas = new Map(r ? piezasDe(r).map((z) => [z.pieza, z.unidades]) : []);
+      let total = 0, hay = 0, vendida = false;
+      for (const z of piezasDe(o)) {
+        const p = piezas.get(z.pieza), nombre = conTalla({ titulo: o.titulo, talla: z.talla });
+        hay += z.unidades;
+        if (!p) {
+          ops.push({ put: { pk: 'PIEZA', sk: z.pieza, obra: o.h, ...(z.talla ? { talla: z.talla } : {}), libres: z.unidades, reservadas: 0, vendidas: 0, retirada: !!o.oculta, exposicion: null }, si: [['pk', 'no_existe']] });
+          total += o.oculta ? 0 : z.unidades;
+          continue;
+        }
+        let libres = p.libres, retirada = p.retirada;
+        const antesU = previas.get(z.pieza), regresa = !!(r && r.sobrePedido);          // vuelve a manejar existencias
+        const unidades = regresa || (antesU !== undefined && z.unidades !== antesU);
+        if (unidades || oculta) {
+          if (p.reservadas > 0) { bloqueos.push(`«${nombre}»: alguien la está pagando ahora. Inténtalo en una hora.`); continue; }
+          if (unidades && !regresa && p.libres !== antesU && z.unidades > p.libres) { bloqueos.push(`«${nombre}»: se vendió en internet. Márcala vendida y súbela; solo si de verdad la tienes de vuelta, márcala disponible después.`); continue; }
+          if (unidades) libres = z.unidades;
+          retirada = !!o.oculta;
+          if (libres !== p.libres || retirada !== p.retirada) ops.push({ update: { pk: 'PIEZA', sk: p.sk }, set: { libres, retirada, vendidas: Math.max(0, p.vendidas + p.libres - libres) }, si: [['libres', '=', p.libres], ['reservadas', '=', 0], ['retirada', '=', p.retirada]] });
+        }
+        total += retirada ? 0 : libres;
+        if (!retirada && libres === 0 && z.unidades > 0 && p.reservadas === 0) vendida = nombre;
       }
-      let libres = p.libres, retirada = p.retirada;
-      const unidades = r && o.unidades !== r.unidades, oculta = r && !!o.oculta !== !!r.oculta;
-      if (unidades || oculta) {
-        if (p.reservadas > 0) { bloqueos.push(`«${o.titulo}»: alguien la está pagando ahora. Inténtalo en una hora.`); continue; }
-        if (unidades && p.libres !== r.unidades && o.unidades > p.libres) { bloqueos.push(`«${o.titulo}»: se vendió en internet. Márcala vendida y súbela; solo si de verdad la tienes de vuelta, márcala disponible después.`); continue; }
-        if (unidades) libres = o.unidades;
-        retirada = !!o.oculta;
-        if (libres !== p.libres || retirada !== p.retirada) ops.push({ update: { pk: 'PIEZA', sk: p.sk }, set: { libres, retirada, vendidas: Math.max(0, p.vendidas + p.libres - libres) }, si: [['libres', '=', p.libres], ['reservadas', '=', 0], ['retirada', '=', p.retirada]] });
-      }
-      libresDespues.set(o.h, retirada ? 0 : libres);
-      if (!retirada && libres === 0 && o.unidades > 0 && p.reservadas === 0) avisos.push(`«${o.titulo}» ya se vendió en internet y el catálogo la sigue marcando disponible. Márcala vendida cuando puedas.`);
+      libresDespues.set(o.h, total);
+      if (vendida && hay > 0) avisos.push(`«${vendida}» ya se vendió en internet y el catálogo la sigue marcando disponible. Márcala vendida cuando puedas.`);
     }
 
     const nuevas = [...new Set(datos.obras.flatMap((o) => o.imgs.map((i) => (i.u.match(/^\/fotos\/v1\/web\/(n-[0-9a-f]+)\.webp$/) || [])[1])).filter(Boolean))];
@@ -129,7 +142,12 @@ function crearPublicacion({ carpeta, datosBase, catalogoBase, nube, ahora = () =
       await nube.sincronizarPaginas(dir, destino);
     }
 
-    return { publicadas: p.cambios.length, fotos: p.fotos.length / TAMANOS.length, paginas: Object.keys(paginas).length - 1 };
+    /* catálogos de Google y Meta: si fallan, la tienda ya quedó publicada; se avisa y se reintenta al volver a subir */
+    let catalogos = null;
+    try { catalogos = await feed({ nube, datos: p.datos, carpeta, disponible: (o) => (p.libresDespues.get(o.h) || 0) > 0 }); }
+    catch (e) { console.error('catalogos', e.message); }
+
+    return { publicadas: p.cambios.length, fotos: p.fotos.length / TAMANOS.length, paginas: Object.keys(paginas).length - 1, catalogos };
   }
 
   /* Devuelve también las que en internet ya no se pueden vender: al cargar la versión anterior no deben revivir. */
@@ -141,8 +159,8 @@ function crearPublicacion({ carpeta, datosBase, catalogoBase, nube, ahora = () =
     const cat = JSON.parse((await nube.leer(K.catalogo)) || '{"obras":{}}');
     const piezas = new Map((await nube.store(conf.tabla, conf.modo).query('PIEZA')).map((p) => [p.sk, p]));
     const vendidas = Object.values(cat.obras).filter((o) => {
-      const p = piezas.get(o.pieza);
-      return (!o.oculta && o.unidades === 0) || (!!p && p.libres === 0 && (p.vendidas > 0 || p.reservadas > 0));
+      const l = piezasDe(o).map((z) => piezas.get(z.pieza));
+      return !o.sobrePedido && ((!o.oculta && o.unidades === 0) || l.every((p) => !!p && p.libres === 0 && (p.vendidas > 0 || p.reservadas > 0)));
     }).map((o) => o.h);
     return { cambios: JSON.parse(t), vendidas };
   }

@@ -7,7 +7,7 @@ const main_={el:null};
 let turno=0, reloj=null, previo=null, firma="";
 const {tr,dato}=I18N;
 /* nombre de la entrega: en inglés sale del método */
-const ENVIO_EN={domicilio:"Home delivery, Monterrey area",domicilio_350:"Home delivery to Juárez, García or Santiago",economico:"Economy shipping within Mexico",nacional:"DHL shipping within Mexico",recoger:"Pick up from the artist",punto:"Agreed meeting point",internacional:"Shipping to the United States, European Union or Japan"};
+const ENVIO_EN={domicilio:"Home delivery, Monterrey area",domicilio_350:"Home delivery to Juárez, García or Santiago",economico:"Economy shipping within Mexico",nacional:"DHL shipping within Mexico",recoger:"Pick up from the artist",punto:"Agreed meeting point",playera_local:"T-shirt home delivery, Monterrey area",playera_nacional:"T-shirt shipping within Mexico",internacional:"Shipping to the United States, European Union or Japan"};
 const entrega=e=>(I18N.en&&ENVIO_EN[e.metodo])||e.nombre;
 /* los pasos llegan en español; la llave del diccionario es ese mismo texto */
 const nombrePaso=p=>tr(p.titulo);
@@ -58,7 +58,7 @@ function pinta(main,d,extra){
     <p class="mono mut centro">${tr("Actualizamos estos pasos nosotros; no es rastreo en vivo del paquete.")}</p></div>
    <div class="seg-lado">
     ${banco(d.transferencia,d.modo)}
-    <ul class="seg-obras">${d.items.map(x=>{const o=obras.find(o=>o.h===x.h),u=o&&o.imgs[0]&&o.imgs[0].u;return `<li><a href="#/obra/${esc(x.h)}">${u?`<img src="${esc(Foto.url(u,400))}" alt="">`:""}<span><b>${esc(x.titulo)}</b><span class="mut">${esc(dato(x.artistaNombre))}${x.q>1?" · x"+x.q:""}</span></span></a></li>`}).join("")}</ul>
+    <ul class="seg-obras">${d.items.map(x=>{const o=obras.find(o=>o.h===x.h),u=o&&o.imgs[0]&&o.imgs[0].u;return `<li><a href="#/obra/${esc(x.h)}">${u?`<img src="${esc(Foto.url(u,400))}" alt="">`:""}<span><b>${esc(x.titulo)}</b><span class="mut">${esc(dato(x.artistaNombre))}${x.talla?" · "+tr("Talla {t}",{t:esc(x.talla)}):""}${x.q>1?" · x"+x.q:""}</span>${x.sobrePedido?`<span class="sobre">${tr("Sobre pedido · 10 días hábiles")}</span>`:""}</span></a></li>`}).join("")}</ul>
     <div class="seg-caja"><h2>${tr("Entrega")}</h2><p>${esc(entrega(d.envio))}</p><p class="mono">${tr("Pagado: {m}",{m:d.cobrado?mxn(d.total):tr("aún no")})}</p>${marco(d.enmarcado)}${dinero(d)}${d.correo?`<p class="mono mut">${tr("Avisos a {c}",{c:esc(d.correo)})}</p>`:""}</div>
     ${guia(d.guia)}
     <p class="centro"><a class="liga-a" href="mailto:hello@cucoarts.com?subject=${encodeURIComponent(tr("Pedido")+" "+d.pedido)}">${tr("¿Dudas? Escríbenos")}</a></p>

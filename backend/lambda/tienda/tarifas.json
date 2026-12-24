@@ -1,10 +1,12 @@
 {
-  "_nota": "Montos en MXN. Domicilio local y nacional DHL: y económico (papel sin marco), indicados por Rob el 23-dic-2026. El resto, de store.cucoarts.com (22-dic-2026). Cambiarlas aquí cambia el cobro y los textos del carrito.",
+  "_nota": "Montos en MXN. Domicilio local y nacional DHL: y económico (papel sin marco), indicados por Rob el 23-dic-2026. El resto, de store.cucoarts.com (22-dic-2026). Las de playera (pedido solo de playeras) las fijó Rob el 24-dic-2026. Cambiarlas aquí cambia el cobro y los textos del carrito.",
   "domicilio": { "monto": 200 },
   "domicilio_350": { "monto": 350 },
   "economico": { "monto": 250 },
   "nacional": { "monto": 650 },
   "recoger": { "monto": 0 },
   "punto": { "monto": 50 },
+  "playera_local": { "monto": 50 },
+  "playera_nacional": { "monto": 100 },
   "internacional": { "monto": 1000 }
 }

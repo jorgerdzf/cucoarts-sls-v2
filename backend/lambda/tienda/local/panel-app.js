@@ -26,7 +26,7 @@ function tarjeta(p){
   const marco=!m?"":`<p class="debe">${m.estado==="por_cotizar"?"Pidió enmarcado: falta cotizarlo.":m.estado==="cotizado"?"Enmarcado cotizado en "+mxn(m.precio)+": falta confirmación y cobro.":"Enmarcado cobrado: "+mxn(m.precio)}</p>
    <div class="campos"><label>Precio del enmarcado (MXN)<input type="number" name="marco" min="1" step="1" value="${m.precio??""}"></label></div><label class="casilla"><input type="checkbox" name="marcoCobrado" ${m.estado==="cobrado"?"checked":""}> Ya lo confirmó y pagó</label><div class="acc">${boton("marco","Guardar y avisar precio")}</div>`;
   return `<article class="pedido" data-id="${esc(p.id)}" data-de="${esc(p.estado)}">
-   <div class="fila"><h2>${p.items.map(l=>esc(l.titulo)+(l.q>1?" x"+l.q:"")).join(", ")}</h2><span class="estado">${esc(nombre(p.estado))}</span></div>
+   <div class="fila"><h2>${p.items.map(l=>esc(l.titulo)+(l.talla?" (talla "+esc(l.talla)+")":"")+(l.q>1?" x"+l.q:"")).join(", ")}</h2><span class="estado">${esc(nombre(p.estado))}</span></div>
    <div class="fila mono mut"><span>${esc(p.id)} · ${cuando(p.creado)}</span><b>${mxn(p.total)}</b></div>
    <p>${esc(e.nombre)}${p.exposicion?" · "+esc(p.exposicion):""}${p.ref?" · ref "+esc(p.ref):""}</p>
    ${p.motivo?`<p class="debe">${esc(p.motivo)}</p>`:""}${envio}${marco}

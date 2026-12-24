@@ -2652,6 +2652,116 @@
    "unidades": 1,
    "img": "https://cucoarts.com/fotos/v1/correo/Pizza_fit_Keyholder.jpg",
    "sinMarco": true
+  },
+  "mujer-cactus-wearable-art-t-shirt-size-s": {
+   "h": "mujer-cactus-wearable-art-t-shirt-size-s",
+   "pieza": "p-mujer-cactus-wearable-art-t-shirt-size-s",
+   "titulo": "Mujer Cactus — Wearable Art T-Shirt",
+   "artista": "mizael-valero",
+   "autor": "Mizael Valero",
+   "precio": 500,
+   "unidades": 0,
+   "tallas": {
+    "S": 0
+   },
+   "sinMarco": true,
+   "sobrePedido": true,
+   "img": "https://cucoarts.com/fotos/v1/correo/mizael-13-3.jpg"
+  },
+  "maripeces-wearable-art-t-shirt-size-s": {
+   "h": "maripeces-wearable-art-t-shirt-size-s",
+   "pieza": "p-maripeces-wearable-art-t-shirt-size-s",
+   "titulo": "Maripeces — Wearable Art T-Shirt",
+   "artista": "mizael-valero",
+   "autor": "Mizael Valero",
+   "precio": 500,
+   "unidades": 0,
+   "tallas": {
+    "S": 0
+   },
+   "sinMarco": true,
+   "sobrePedido": true,
+   "img": "https://cucoarts.com/fotos/v1/correo/mizael-17-3.jpg"
+  },
+  "cuco-arts-sketch-freak-graphic-tee-black-euro-cotton-shirt": {
+   "h": "cuco-arts-sketch-freak-graphic-tee-black-euro-cotton-shirt",
+   "pieza": "p-cuco-arts-sketch-freak-graphic-tee-black-euro-cotton-shirt",
+   "titulo": "Cuco Arts \"Sketch Freak\" Graphic Tee – Black Euro Cotton Shirt",
+   "artista": "cuco-arts",
+   "autor": "CUCO ARTS",
+   "precio": 350,
+   "unidades": 0,
+   "tallas": {
+    "XS": 0,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 0,
+    "XXL": 0
+   },
+   "sinMarco": true,
+   "sobrePedido": true,
+   "img": "https://cucoarts.com/fotos/v1/correo/playera-sketch-freak-1.jpg"
+  },
+  "cuco-arts-for-art-lovers-graphic-tee-black-euro-cotton-shirt": {
+   "h": "cuco-arts-for-art-lovers-graphic-tee-black-euro-cotton-shirt",
+   "pieza": "p-cuco-arts-for-art-lovers-graphic-tee-black-euro-cotton-shirt",
+   "titulo": "Cuco Arts \"For Art Lovers\" Graphic Tee – Black Euro Cotton Shirt",
+   "artista": "cuco-arts",
+   "autor": "CUCO ARTS",
+   "precio": 350,
+   "unidades": 0,
+   "tallas": {
+    "XS": 0,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 0,
+    "XXL": 0
+   },
+   "sinMarco": true,
+   "sobrePedido": true,
+   "img": "https://cucoarts.com/fotos/v1/correo/playera-for-art-lovers-1.jpg"
+  },
+  "camisa-art-lover-cuco-arts": {
+   "h": "camisa-art-lover-cuco-arts",
+   "pieza": "p-camisa-art-lover-cuco-arts",
+   "titulo": "Cuco Arts Signature Graphic T-Shirt",
+   "artista": "cuco-arts",
+   "autor": "CUCO ARTS",
+   "precio": 280,
+   "unidades": 0,
+   "tallas": {
+    "XS": 0,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 0,
+    "XXL": 0
+   },
+   "sinMarco": true,
+   "sobrePedido": true,
+   "img": "https://cucoarts.com/fotos/v1/correo/playera-signature-1.jpg"
+  },
+  "camisa-de-artista-cuco-arts": {
+   "h": "camisa-de-artista-cuco-arts",
+   "pieza": "p-camisa-de-artista-cuco-arts",
+   "titulo": "Cuco Arts Color Studio Graphic T-Shirt",
+   "artista": "cuco-arts",
+   "autor": "CUCO ARTS",
+   "precio": 280,
+   "unidades": 0,
+   "tallas": {
+    "XS": 0,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 0,
+    "XXL": 0
+   },
+   "sinMarco": true,
+   "sobrePedido": true,
+   "img": "https://cucoarts.com/fotos/v1/correo/playera-color-studio-1.jpg"
   }
  }
 }

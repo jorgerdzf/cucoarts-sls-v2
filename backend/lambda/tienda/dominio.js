@@ -51,20 +51,28 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
   async function sembrar() {
     const hay = new Set((await store.query('PIEZA')).map((p) => p.sk));
     for (const o of Object.values(catalogo.obras)) {
-      if (hay.has(o.pieza)) continue;    // nunca pisa el estado de una pieza que ya existe
-      await store.transact([{ put: { pk: 'PIEZA', sk: o.pieza, obra: o.h, libres: o.unidades, reservadas: 0, vendidas: 0, retirada: false, exposicion: null }, si: [['pk', 'no_existe']] }]);
+      for (const z of L.piezasDe(o)) {
+        if (hay.has(z.pieza)) continue;    // nunca pisa el estado de una pieza que ya existe
+        await store.transact([{ put: { pk: 'PIEZA', sk: z.pieza, obra: o.h, ...(z.talla ? { talla: z.talla } : {}), libres: z.unidades, reservadas: 0, vendidas: 0, retirada: false, exposicion: null }, si: [['pk', 'no_existe']] }]);
+      }
     }
     for (const p of await store.query('PEDIDO')) await asegurarSeguimiento(p);
   }
   const estadoPieza = (p) => (p.retirada ? 'retirada' : p.libres > 0 ? 'disponible' : p.reservadas > 0 ? 'reservada' : 'vendida');
 
-  /* Solo lo que se aparta del catálogo publicado. propias = piezas que ya tiene reservadas quien pregunta. */
+  /* Solo lo que se aparta del catálogo publicado. propias = { pieza: cantidad } que ya tiene reservada quien pregunta. */
   async function disponibilidad(propias = {}) {
-    const out = {};
-    for (const p of await store.query('PIEZA')) {
-      const o = catalogo.obras[p.obra]; if (!o) continue;
-      const libres = p.retirada ? 0 : p.libres + (propias[p.obra] || 0);
-      if (libres !== o.unidades) out[p.obra] = { libres, estado: libres > 0 ? 'disponible' : estadoPieza(p) };
+    const out = {}, piezas = new Map((await store.query('PIEZA')).map((p) => [p.sk, p]));
+    for (const o of Object.values(catalogo.obras)) {
+      const l = L.piezasDe(o).map((z) => {
+        const p = piezas.get(z.pieza);
+        return { ...z, p, libres: !p ? z.unidades : p.retirada ? 0 : p.libres + (propias[z.pieza] || 0) };
+      });
+      if (l.every((x) => x.libres === x.unidades)) continue;
+      const libres = l.reduce((n, x) => n + x.libres, 0);
+      const estado = libres > 0 ? 'disponible' : l.some((x) => x.p && !x.p.retirada && x.p.reservadas > 0) ? 'reservada' : l.every((x) => x.p && x.p.retirada) ? 'retirada' : 'vendida';
+      out[o.h] = { libres, estado, ...(o.tallas ? { tallas: Object.fromEntries(l.map((x) => [x.talla, x.libres])),
+        apartadas: l.filter((x) => !x.libres && x.p && x.p.reservadas > 0).map((x) => x.talla) } : {}) };
     }
     return out;
   }
@@ -73,7 +81,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
   const opsReserva = (pedido) => [
     { put: pedido, si: [['pk', 'no_existe']] },
     { put: { pk: 'PEND', sk: pedido.id } },
-    ...pedido.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: -l.q, reservadas: l.q }, si: [['retirada', '=', false], ['libres', '>=', l.q]] })),
+    ...L.conStock(pedido.items).map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: -l.q, reservadas: l.q }, si: [['retirada', '=', false], ['libres', '>=', l.q]] })),
     { put: { pk: 'SEG', sk: pedido.seguimiento, pedido: pedido.id } },
   ];
 
@@ -81,7 +89,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
     const r = await store.transact([
       { update: { pk: 'PEDIDO', sk: pedido.id }, set: { estado, historial: [...pedido.historial, { estado, fecha: iso() }] }, si: [['estado', '=', pedido.estado]] },
       { del: { pk: 'PEND', sk: pedido.id } },
-      ...pedido.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, reservadas: -l.q }, si: [['reservadas', '>=', l.q]] })),
+      ...L.conStock(pedido.items).map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, reservadas: -l.q }, si: [['reservadas', '>=', l.q]] })),
     ]);
     return r.ok;                          // false: otro proceso ya lo resolvió
   }
@@ -124,7 +132,8 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
       r = await store.transact(opsReserva(pedido));
     }
     if (!r.ok) {
-      const ocupadas = r.fallaron.filter((i) => i >= 2 && i < 2 + pedido.items.length).map((i) => pedido.items[i - 2].h);
+      const apartan = L.conStock(pedido.items);
+      const ocupadas = r.fallaron.filter((i) => i >= 2 && i < 2 + apartan.length).map((i) => apartan[i - 2].h);
       throw new L.ErrorTienda('no_disponible', 409, { items: ocupadas });
     }
 
@@ -167,7 +176,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
   async function reservaDe(id, token) {
     const p = id && (await leer(String(id)));
     if (!p || p.estado !== PENDIENTE || p.tokenHash !== L.sha256(token)) return {};
-    return Object.fromEntries(p.items.map((l) => [l.h, l.q]));
+    return Object.fromEntries(L.conStock(p.items).map((l) => [l.pieza, l.q]));
   }
 
   /* ---------- pago ---------- */
@@ -232,7 +241,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
       { put: { pk: 'CORREO', sk: p.id } },
       ...indiceCuenta(p.cliente || datosCliente(s), p.id),   // "Mis pedidos": solo se indexa lo pagado
       ...(s.payment_intent ? [{ put: { pk: 'PI', sk: s.payment_intent, pedido: p.id } }] : []),
-      ...p.items.map((l) => (tarde
+      ...L.conStock(p.items).map((l) => (tarde
         ? { update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: -l.q, vendidas: l.q }, si: [['retirada', '=', false], ['libres', '>=', l.q]] }
         : { update: { pk: 'PIEZA', sk: l.pieza }, add: { reservadas: -l.q, vendidas: l.q }, si: [['reservadas', '>=', l.q]] })),
     ]);
@@ -267,25 +276,27 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
   }
 
   /* ---------- correos ---------- */
-  const resumen = (p) => p.items.map((l) => `- ${l.titulo}, de ${l.artistaNombre}${l.q > 1 ? ' x' + l.q : ''}: ${pesos(l.precio * l.q)}${l.enmarcar ? ' (enmarcado por cotizar, no cobrado)' : ''}`)
+  const resumen = (p) => p.items.map((l) => `- ${L.conTalla(l)}, de ${l.artistaNombre}${l.q > 1 ? ' x' + l.q : ''}: ${pesos(l.precio * l.q)}${l.enmarcar ? ' (enmarcado por cotizar, no cobrado)' : ''}`)
     .concat(`- ${p.envio.nombre}: ${p.envio.monto ? pesos(p.envio.monto) : 'gratis'}`, `Total cobrado: ${pesos(p.total)}`).join('\n');
 
   const direccion = (d) => (d ? [d.line1, d.interior && 'Int. ' + d.interior, d.colonia, d.line2, d.postal_code, d.city, d.state, d.country].filter(Boolean).join(', ') : 'no aplica');
 
-  const obrasCorreo = (p) => p.items.map((l) => ({ img: l.img, titulo: l.titulo + (l.q > 1 ? ' x' + l.q : ''), artista: l.artistaNombre, detalle: l.enmarcar ? (p.lang === 'en' ? 'Framing to be quoted (not charged)' : 'Enmarcado por cotizar (no cobrado)') : '', precio: pesos(l.precio * l.q) }));
+  const obrasCorreo = (p) => p.items.map((l) => ({ img: l.img, titulo: L.conTalla(l, p.lang) + (l.q > 1 ? ' x' + l.q : ''), artista: l.artistaNombre, detalle: l.enmarcar ? (p.lang === 'en' ? 'Framing to be quoted (not charged)' : 'Enmarcado por cotizar (no cobrado)') : '', precio: pesos(l.precio * l.q) }));
   const entregaCorreo = (p) => [[L.envioTexto(p.envio.metodo, p.lang).nombre, p.envio.monto ? pesos(p.envio.monto) : p.lang === 'en' ? 'Free' : 'Gratis']];
   const horaMty = (s, lang) => new Date(s * 1000).toLocaleString(lang === 'en' ? 'en-US' : 'es-MX', { timeZone: 'America/Monterrey', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
   /* resumen para quien compra en inglés; los correos internos siguen en español */
-  const resumenEn = (p, total) => p.items.map((l) => `- ${l.titulo}, by ${l.artistaNombre}${l.q > 1 ? ' x' + l.q : ''}: ${pesos(l.precio * l.q)}${l.enmarcar ? ' (framing to be quoted, not charged)' : ''}`)
+  const resumenEn = (p, total) => p.items.map((l) => `- ${L.conTalla(l, 'en')}, by ${l.artistaNombre}${l.q > 1 ? ' x' + l.q : ''}: ${pesos(l.precio * l.q)}${l.enmarcar ? ' (framing to be quoted, not charged)' : ''}`)
     .concat(`- ${L.envioTexto(p.envio.metodo, 'en').nombre}: ${p.envio.monto ? pesos(p.envio.monto) : 'free'}`, `${total}: ${pesos(p.total)}`).join('\n');
   const MARCO_EN = 'You asked for framing: we will quote it and send you the price to confirm. You have not been charged for it yet.';
 
   async function correosTransferencia(p) {
     const c = p.cliente, en = p.lang === 'en', seguir = enlace(p.seguimiento, p.lang), limite = horaMty(p.reservaHasta);
-    const pasosTxt = `Haz tu transferencia por ${pesos(p.total)} y pon ${p.id} como concepto. Luego responde este correo con tu comprobante. Apartamos tu obra hasta el ${limite.replace(/\.$/, "")}.`;
+    const pasosTxt = `Haz tu transferencia por ${pesos(p.total)} y pon ${p.id} como concepto. Luego responde este correo con tu comprobante. Apartamos tu obra hasta el ${limite.replace(/\.$/, "")}.`
+      + (p.items.some((l) => l.sobrePedido) ? ' ' + L.notaEnvio(p.envio.metodo, p.items, 'es') : '');
     const enviar = async (m) => { try { await correo.enviar(m); } catch (e) { console.error('correo', e.name); } };   // los datos también se ven en la página del pedido
     const hasta = horaMty(p.reservaHasta, 'en').replace(/\.$/, '');
-    const pasosEn = `Make your transfer for ${pesos(p.total)} and use ${p.id} as the payment reference. Then reply to this email with your receipt. We are holding your artwork until ${hasta} (Monterrey time).`;
+    const pasosEn = `Make your transfer for ${pesos(p.total)} and use ${p.id} as the payment reference. Then reply to this email with your receipt. We are holding your artwork until ${hasta} (Monterrey time).`
+      + (p.items.some((l) => l.sobrePedido) ? ' ' + L.notaEnvio(p.envio.metodo, p.items, 'en') : '');
     await enviar(en ? {
       para: c.correo, asunto: `CUCO ARTS: how to pay your order ${p.id}`,
       texto: `Thank you, ${c.nombre}. Your artwork is on hold.\n\n${resumenEn(p, 'Total to transfer')}\n\n${lineasBanco.join('\n')}\nReference: ${p.id}\n\n${pasosEn}\n\nTrack your order here (private link):\n${seguir}\n\nQuestions: hello@cucoarts.com\nCUCO ARTS`,
@@ -314,21 +325,21 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
       catch (e) { console.error('correo', e.name); await store.transact([{ update: { pk: 'PEDIDO', sk: id }, set: { [campo]: false } }]); }
     };
     const c = p.cliente || {};
-    const seguir = enlace(await asegurarSeguimiento(p), p.lang), t = L.envioTexto(p.envio.metodo, p.lang);
+    const seguir = enlace(await asegurarSeguimiento(p), p.lang), nota = L.notaEnvio(p.envio.metodo, p.items, p.lang);
     if (c.correo) await uno('correoCliente', p.lang === 'en' ? {
       para: c.correo, asunto: `CUCO ARTS: your order ${id} is confirmed`,
       html: plantilla({ urlBase, lang: 'en', titulo: "Thank you, it's yours", saludo: `${c.nombre ? c.nombre + ', we' : 'We'} received your payment.`,
-        parrafos: [t.nota, ...(enmarcado(p) ? [MARCO_EN] : [])],
+        parrafos: [nota, ...(enmarcado(p) ? [MARCO_EN] : [])],
         pasos: ['Payment received', 'Preparing', 'Packed', L.ENVIOS[p.envio.metodo].entregaLocal ? 'Delivery' : 'On its way'], obras: obrasCorreo(p), cuentas: entregaCorreo(p), total: ['Total paid', pesos(p.total)],
         boton: { texto: 'Track my artwork', url: seguir }, nota: 'Order ' + id }),
-      texto: `Thank you${c.nombre ? ', ' + c.nombre : ''}. We received your payment.\n\n${resumenEn(p, 'Total charged')}\n\n${t.nota}${enmarcado(p) ? '\n\n' + MARCO_EN : ''}\n\nTrack your artwork here (private link, don't share it):\n${seguir}\n\nQuestions: hello@cucoarts.com\nCUCO ARTS`,
+      texto: `Thank you${c.nombre ? ', ' + c.nombre : ''}. We received your payment.\n\n${resumenEn(p, 'Total charged')}\n\n${nota}${enmarcado(p) ? '\n\n' + MARCO_EN : ''}\n\nTrack your artwork here (private link, don't share it):\n${seguir}\n\nQuestions: hello@cucoarts.com\nCUCO ARTS`,
     } : {
       para: c.correo, asunto: `CUCO ARTS: confirmamos tu pedido ${id}`,
       html: plantilla({ urlBase, titulo: 'Gracias, ya es tuya', saludo: `${c.nombre ? c.nombre + ', r' : 'R'}ecibimos tu pago.`,
-        parrafos: [L.ENVIOS[p.envio.metodo].nota, ...(enmarcado(p) ? ['Pediste enmarcado: lo cotizamos y te enviamos el precio para que lo confirmes. Todavía no se te ha cobrado.'] : [])],
+        parrafos: [nota, ...(enmarcado(p) ? ['Pediste enmarcado: lo cotizamos y te enviamos el precio para que lo confirmes. Todavía no se te ha cobrado.'] : [])],
         pasos: ['Pago recibido', 'Preparando', 'Empacada', L.ENVIOS[p.envio.metodo].entregaLocal ? 'Entrega' : 'En camino'], obras: obrasCorreo(p), cuentas: entregaCorreo(p), total: ['Total pagado', pesos(p.total)],
         boton: { texto: 'Seguir mi obra', url: seguir }, nota: 'Pedido ' + id }),
-      texto: `Gracias${c.nombre ? ', ' + c.nombre : ''}. Recibimos tu pago.\n\n${resumen(p)}\n\n${L.ENVIOS[p.envio.metodo].nota}${enmarcado(p) ? '\n\nPediste enmarcado: lo cotizamos y te enviamos el precio para que lo confirmes. Todavía no se te ha cobrado.' : ''}\n\nSigue tu obra aquí (enlace privado, no lo compartas):\n${seguir}\n\nDudas: hello@cucoarts.com\nCUCO ARTS`,
+      texto: `Gracias${c.nombre ? ', ' + c.nombre : ''}. Recibimos tu pago.\n\n${resumen(p)}\n\n${nota}${enmarcado(p) ? '\n\nPediste enmarcado: lo cotizamos y te enviamos el precio para que lo confirmes. Todavía no se te ha cobrado.' : ''}\n\nSigue tu obra aquí (enlace privado, no lo compartas):\n${seguir}\n\nDudas: hello@cucoarts.com\nCUCO ARTS`,
     });
     await uno('correoInterno', {
       para: avisarA, asunto: `Venta ${id}: ${pesos(p.total)}`,
@@ -381,7 +392,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
       if (s.status === 'complete') await cumplir(s); else if (s.status === 'expired') await sesionVencida(s);
       p = await leer(m.pedido);
     }
-    return { pedido: p.id, seguimiento: await asegurarSeguimiento(p), estado: p.estado, total: p.total, envio: p.envio, items: p.items.map((l) => ({ h: l.h, q: l.q, titulo: l.titulo, artistaNombre: l.artistaNombre, precio: l.precio, enmarcar: !!l.enmarcar })) };
+    return { pedido: p.id, seguimiento: await asegurarSeguimiento(p), estado: p.estado, total: p.total, envio: p.envio, items: p.items.map((l) => ({ h: l.h, q: l.q, titulo: l.titulo, artistaNombre: l.artistaNombre, precio: l.precio, enmarcar: !!l.enmarcar, ...(l.talla ? { talla: l.talla } : {}), ...(l.sobrePedido ? { sobrePedido: true } : {}) })) };
   }
 
   /* Página de seguimiento. Nunca devuelve dirección, teléfono ni correo completos. */
@@ -401,7 +412,7 @@ function crearDominio({ store, stripe, correo, catalogo, urlBase, avisarA, sal =
     const c = p.cliente || {};
     return {
       modo: stripe.modo, pedido: p.id, estado: p.estado, pasos, cobrado: !!fechas.pagado, cerrado: fechas[p.estado] || null,
-      items: p.items.map((l) => ({ h: l.h, q: l.q, titulo: l.titulo, artistaNombre: l.artistaNombre })),
+      items: p.items.map((l) => ({ h: l.h, q: l.q, titulo: l.titulo, artistaNombre: l.artistaNombre, ...(l.talla ? { talla: l.talla } : {}), ...(l.sobrePedido ? { sobrePedido: true } : {}) })),
       total: p.total, envio: { metodo, nombre: p.envio.nombre, monto: p.envio.monto, ...pendienteDeEnvio(p) },
       transferencia: p.estado === TRANSFER ? { lineas: lineasBanco, concepto: p.id, total: p.total, hasta: p.reservaHasta } : null,
       enmarcado: enmarcado(p), guia: p.guia || null, nombre: c.nombre ? c.nombre.trim().split(/\s+/)[0] : null, correo: c.correo ? ocultar(c.correo) : null,

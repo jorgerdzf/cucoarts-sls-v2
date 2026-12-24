@@ -96,9 +96,6 @@ var STORE_PAGES = {
 };
 // colecciones que son de un artista (frontpage, all, merch y las demás van a la portada de la tienda)
 var STORE_ARTISTS = /^\/collections\/(ana-ahedo|chema-chapa|correoppola|dario-diario|eliezer-blanco|frida-balderas|greometria|lindara|mina-martins|mizael-valero|porras-visual|romualdo-castaneda|salvador-lopez|tankez77|jmr)$/;
-// ropa (merch): no existe en la tienda nueva, así que no tiene página de obra
-var STORE_MERCH = /^(camisa-de-artista-cuco-arts|camisa-art-lover-cuco-arts|cuco-arts-(for-art-lovers|sketch-freak)-graphic-tee-black-euro-cotton-shirt|(maripeces|mujer-cactus)-wearable-art-t-shirt-size-s)$/;
-
 function storeRedirect(uri, query) {
   var key = uri.replace(/\/+$/, '').toLowerCase().replace(/^\/(en|es)(-[a-z]{2})?(?=\/|$)/, '');
   var path = '/tienda/index.html';
@@ -107,7 +104,7 @@ function storeRedirect(uri, query) {
   var p = key.match(/^(?:\/collections\/[^/]+)?\/products\/([^\/.]+)$/);
   var a = key.match(STORE_ARTISTS);
   if (p) {
-    if (!STORE_MERCH.test(p[1])) { path = '/tienda/obra/' + p[1] + '.html'; }
+    path = '/tienda/obra/' + p[1] + '.html';
   } else if (a) {
     hash = '#/artista/' + (a[1] === 'jmr' ? 'jhoseph-mata' : a[1]); // jmr = Jhoseph Mata
   } else if (Object.prototype.hasOwnProperty.call(STORE_PAGES, key)) {

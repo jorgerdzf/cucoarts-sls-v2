@@ -68,7 +68,7 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
       { del: { pk: 'PEND', sk: p.id } },
       { put: { pk: 'CORREO', sk: p.id } },
       { put: { pk: 'CTA#' + L.sha256(p.cliente.correo.toLowerCase()), sk: p.id } },
-      ...p.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { reservadas: -l.q, vendidas: l.q }, si: [['reservadas', '>=', l.q]] })),
+      ...L.conStock(p.items).map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { reservadas: -l.q, vendidas: l.q }, si: [['reservadas', '>=', l.q]] })),
     ]);
     await dominio.enviarCorreos(p.id);
     return { estado: 'pagado', avisado: true };
@@ -80,7 +80,7 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     if (p.estado !== 'pendiente_transferencia') throw new L.ErrorTienda('cambio', 409);
     await cambiar(p, conEstado(p, 'cancelado'), [
       { del: { pk: 'PEND', sk: p.id } },
-      ...p.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, reservadas: -l.q }, si: [['reservadas', '>=', l.q]] })),
+      ...L.conStock(p.items).map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, reservadas: -l.q }, si: [['reservadas', '>=', l.q]] })),
     ]);
     return { estado: 'cancelado', avisado: await avisar(await leer(id), ['liberamos tu apartado', 'No registramos tu transferencia, así que la obra volvió a la venta. Si ya pagaste, responde este correo con tu comprobante.'],
       ['your hold was released', "We didn't receive your transfer, so the artwork is back on sale. If you already paid, reply to this email with your receipt."]) };
@@ -111,7 +111,7 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     return { estado, avisado };
   }
 
-  const regresaPiezas = (p) => p.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, vendidas: -l.q }, si: [['vendidas', '>=', l.q]] }));
+  const regresaPiezas = (p) => L.conStock(p.items).map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, vendidas: -l.q }, si: [['vendidas', '>=', l.q]] }));
 
   /* Las piezas de un pedido cerrado NO vuelven solas a la venta: se confirma aquí que ya se tienen de regreso. Una sola vez. */
   async function devolver(id) {
@@ -148,19 +148,20 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
 
   /* Venta en sala o exposición (efectivo o terminal): descuenta del mismo inventario que la web. Primero se marca, luego se cobra. */
   async function venderEnSala({ h, q = 1, exposicion } = {}) {
-    const o = Object.prototype.hasOwnProperty.call(catalogo.obras, h) ? catalogo.obras[h] : null;
-    if (!o) throw new L.ErrorTienda('obra_desconocida');
+    const [base, talla] = String(h || '').split('|');            // playeras: «obra|talla»
+    const o = Object.prototype.hasOwnProperty.call(catalogo.obras, base) ? catalogo.obras[base] : null;
+    if (!o || (o.tallas ? !Object.prototype.hasOwnProperty.call(o.tallas, talla || '') : !!talla)) throw new L.ErrorTienda('obra_desconocida');
     if (!Number.isInteger(q) || q < 1 || q > 20) throw new L.ErrorTienda('cantidad');
     const id = 'SALA-' + new Date(ahora().getTime() - 6 * 3600000).toISOString().slice(2, 10).replace(/-/g, '') + '-' + crypto.randomBytes(4).toString('hex').toUpperCase();
     const fecha = iso();
     const r = await store.transact([
       { put: {
         pk: 'PEDIDO', sk: id, id, estado: 'entregado', creado: fecha, canal: 'en_persona', ref: null, exposicion: texto(exposicion, 80) || null,
-        items: [{ h, q, pieza: o.pieza, titulo: o.titulo, artista: o.artista, artistaNombre: o.autor, precio: o.precio, reparto: L.repartoNormal(o.artista) }],
+        items: [{ h: base, q, pieza: talla ? o.pieza + '.' + talla : o.pieza, ...(talla ? { talla } : {}), ...(o.sobrePedido ? { sobrePedido: true } : {}), titulo: o.titulo, artista: o.artista, artistaNombre: o.autor, precio: o.precio, reparto: L.repartoNormal(o.artista) }],
         envio: { metodo: 'sala', nombre: 'Entregada en sala', monto: 0 }, subtotal: o.precio * q, total: o.precio * q, cliente: null,
         historial: [{ estado: 'pagado', fecha }, { estado: 'entregado', fecha }],
       }, si: [['pk', 'no_existe']] },
-      { update: { pk: 'PIEZA', sk: o.pieza }, add: { libres: -q, vendidas: q }, si: [['retirada', '=', false], ['libres', '>=', q]] },
+      ...(o.sobrePedido ? [] : [{ update: { pk: 'PIEZA', sk: talla ? o.pieza + '.' + talla : o.pieza }, add: { libres: -q, vendidas: q }, si: [['retirada', '=', false], ['libres', '>=', q]] }]),
     ]);
     if (!r.ok) throw new L.ErrorTienda('no_disponible', 409, { items: [h] });
     return { pedido: id };
@@ -201,8 +202,9 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
       reparto: reparto(pedidos),
       enVenta: piezas.filter((x) => !x.retirada && x.libres > 0 && catalogo.obras[x.obra]).map((x) => {
         const o = catalogo.obras[x.obra];
-        return { h: o.h, titulo: o.titulo, autor: o.autor, precio: o.precio, libres: x.libres };
-      }).sort((a, b) => a.titulo.localeCompare(b.titulo, 'es')),
+        return { h: x.talla ? o.h + '|' + x.talla : o.h, titulo: L.conTalla({ titulo: o.titulo, talla: x.talla }), autor: o.autor, precio: o.precio, libres: x.libres };
+      }).concat(Object.values(catalogo.obras).filter((o) => o.sobrePedido && !o.oculta).flatMap((o) => Object.keys(o.tallas).map((t) => (
+        { h: o.h + '|' + t, titulo: L.conTalla({ titulo: o.titulo, talla: t, sobrePedido: true }), autor: o.autor, precio: o.precio, libres: null })))).sort((a, b) => a.titulo.localeCompare(b.titulo, 'es')),
     };
   }
 

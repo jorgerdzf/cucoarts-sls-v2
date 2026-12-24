@@ -34,6 +34,11 @@ function armar({ terminos, aviso, CORREO, p$, correo, a, h2, p, ul, plegable, en
           `DHL shipping within Mexico, for canvas or framed works: <b>${p$('nacional')}</b>.`,
           '2 to 10 business days. We send you the tracking number when the order ships.',
         ])),
+        h2('T-shirts', p('T-shirts are <b>made to order</b>: delivery in <b>10 business days</b>.'), ul([
+          `Home delivery in the Monterrey area, including Juárez, García and Santiago: <b>${p$('playera_local')}</b>.`,
+          `Shipping within Mexico: <b>${p$('playera_nacional')}</b>.`,
+          'For orders with only T-shirts, charged once per order. If the order also has artwork, the artwork rate applies. Pick up is free. For international shipments, the delivery time is confirmed by email.',
+        ])),
         h2('United States, European Union and Japan', p(`Base rate of <b>${p$('internacional')}</b>; the total is confirmed by email according to the address. 5 to 30 calendar days. Import taxes and duties are paid by the buyer.`)),
         `<section class="inciso" id="fuera-de-mexico"><h2>Works located outside Mexico</h2>${p('Works that are currently outside Mexico (for example, in Paris) have different shipping costs and times from the ones on this page. We quote them before charging.')}${p(`Before paying for one of them, write to us at ${correo}.`)}</section>`,
         plegable('Framing', p('You can request framing when you buy. It is quoted separately and charged only if you approve, by bank transfer or payment link; it is not charged together with the artwork.')),
@@ -58,7 +63,7 @@ function armar({ terminos, aviso, CORREO, p$, correo, a, h2, p, ul, plegable, en
     },
     'condiciones.html': {
       titulo: 'Terms of service', descripcion: 'CUCO ARTS store terms of service (available in Spanish).',
-      cuerpo: [p('See also ' + a('devoluciones.html', 'returns and refunds') + ', ' + a('envios.html', 'shipping and delivery') + ' and the ' + a('privacidad.html', 'privacy notice') + '.'), soloEs(terminos())],
+      cuerpo: [p('T-shirts are made to order and delivered in 10 business days.'), p('See also ' + a('devoluciones.html', 'returns and refunds') + ', ' + a('envios.html', 'shipping and delivery') + ' and the ' + a('privacidad.html', 'privacy notice') + '.'), soloEs(terminos())],
     },
     'privacidad.html': {
       titulo: 'Privacy notice', descripcion: 'CUCO ARTS privacy notice (available in Spanish).',
@@ -68,7 +73,7 @@ function armar({ terminos, aviso, CORREO, p$, correo, a, h2, p, ul, plegable, en
       titulo: 'Frequently asked questions', descripcion: 'Shipping, returns, payment, framing and how to sell your work on CUCO ARTS.',
       cuerpo: [
         h2('About your purchase',
-          plegable('How much is shipping and how long does it take?', p(`It depends on where you are and on the work. All costs and times are in ${a('envios.html', 'shipping and delivery')}.`)),
+          plegable('How much is shipping and how long does it take?', p(`It depends on where you are and on the work. All costs and times are in ${a('envios.html', 'shipping and delivery')}. T-shirts are made to order and delivered in 10 business days.`)),
           plegable('Can I pick up my artwork?', p('Yes, for free, from the artist in the Monterrey metro area. The place is confirmed by email.')),
           plegable('How do I pay?', p('By card, on Stripe\'s secure page. CUCO ARTS does not store your card details.')),
           plegable('Do I need an account?', p('No. You can buy without one.')),

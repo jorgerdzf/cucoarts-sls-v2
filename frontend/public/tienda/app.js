@@ -10,7 +10,7 @@ if(I18N.en){
   Object.assign(H,X.husky);
   Object.values(A).forEach(a=>a.murales.forEach(m=>m.donde=dato(m.donde)));
 }
-const agotada=o=>tr(o.apartada?"Apartada":"Ya encontró casa");
+const agotada=o=>tr(o.apartada?"Apartada":o.tallas?"Agotada":"Ya encontró casa");
 const autorDe=o=>dato(slugNombre(o));
 const altDe=o=>tr("{t}, de {a}",{t:o.t,a:autorDe(o)});
 const main=document.getElementById("contenido");
@@ -55,16 +55,20 @@ addEventListener("storage",e=>{if(e.key==="cucoarts-theme"&&e.newValue){raiz.dat
 pintaTema();
 document.getElementById("corte").textContent=tr("Datos del catálogo al {f} · el precio y la disponibilidad oficiales son los de la tienda",{f:D.generado});
 
+/* playeras sobre pedido: sin existencias ni «agotada» */
+const sobrePedido=()=>tr("Sobre pedido · 10 días hábiles");
+const hayTalla=(o,t)=>o.sobrePedido||o.tallas[t]>0;
+
 /* ---------- piezas comunes ---------- */
 const tarjeta=(o,i)=>`<li class="obra"><a href="#/obra/${esc(o.h)}">
  <div class="marco-img">${o.imgs[0]?`<img ${i<6?(i<2?'fetchpriority="high"':""):'loading="lazy" fetchpriority="low"'} ${fuentes(o.imgs[0].u,[360,533,600],TAM_REJILLA,Math.min(1,o.imgs[0].w/o.imgs[0].h||1))} alt="${esc(altDe(o))}">`:""}</div>
  <h3>${esc(o.t)}</h3><span class="autor">${esc(autorDe(o))}</span>
- <span class="dato"><span${o.disp?"":' class="casa"'}>${o.disp?mxn(o.precio):agotada(o)}</span>${corta(o)?`<span class="unica">${corta(o)}</span>`:""}</span></a></li>`;
+ <span class="dato"><span${o.disp?"":' class="casa"'}>${o.disp?mxn(o.precio):agotada(o)}</span>${corta(o)?`<span class="unica">${corta(o)}</span>`:""}</span>${o.sobrePedido?`<span class="sobre">${sobrePedido()}</span>`:""}</a></li>`;
 const rejilla=l=>`<ul class="rejilla">${l.map(tarjeta).join("")}</ul>`;
 
 /* ---------- 1. catálogo ---------- */
 const F={a:"",t:"",s:"",p:"",d:true,orden:"mezcla",abierto:false,n:24,y:0,azar:null};
-const TEC={pintura:"Pintura",acuarela:"Acuarela",dibujo:"Dibujo",grabado:"Grabado",serigrafia:"Serigrafía",escultura:"Escultura",papel:"Obra sobre papel",mixta:"Técnica mixta",urbano:"Arte urbano",objeto:"Arte-objeto"};
+const TEC={pintura:"Pintura",acuarela:"Acuarela",dibujo:"Dibujo",grabado:"Grabado",serigrafia:"Serigrafía",escultura:"Escultura",papel:"Obra sobre papel",mixta:"Técnica mixta",urbano:"Arte urbano",objeto:"Arte-objeto",playeras:"Playeras"};
 const TAM={ch:["Pequeña (hasta 40 cm)",m=>m<=40],md:["Mediana (41 a 80 cm)",m=>m>40&&m<=80],gd:["Grande (más de 80 cm)",m=>m>80]};
 const PRE={a:["Hasta $1,000",p=>p<=1000],b:["$1,001 a $3,000",p=>p>1000&&p<=3000],c:["$3,001 a $10,000",p=>p>3000&&p<=10000],d:["Más de $10,000",p=>p>10000]};
 /* mezcla: una obra de cada artista por ronda, para que el primer vistazo muestre variedad */
@@ -116,12 +120,31 @@ function catalogo(){
 }
 
 /* ---------- archivo ---------- */
-const vendidas=()=>O.filter(o=>!o.disp&&!o.apartada).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+const vendidas=()=>O.filter(o=>!o.disp&&!o.apartada&&!o.tallas).sort((x,y)=>y.fecha.localeCompare(x.fecha));
 function archivo(){
   const l=vendidas();
   main.innerHTML=`<div class="migas mono"><a href="#/">${tr("← Obras disponibles")}</a></div><div class="cabeza"><h1>${tr("Archivo")}</h1><p class="mono mut">${tr("{n} obras que ya encontraron casa. Aquí se quedan, con su ficha y su historia.",{n:l.length})}</p></div>${rejilla(l)}`;
   return tr("Archivo");
 }
+
+/* ---------- playeras ---------- */
+function playeras(){
+  const l=O.filter(o=>o.tallas).sort((x,y)=>y.disp-x.disp);
+  main.innerHTML=`<div class="cabeza"><h1>${tr("Playeras")}</h1><p class="mono mut">${tr("Arte de aquí para llevar puesto")}</p></div>${l.length?rejilla(l):`<p class="vacio">${tr("Por ahora no hay playeras.")}</p>`}`;
+  return tr("Playeras");
+}
+/* selector de talla: la agotada se ve, pero no se puede elegir; si solo queda una, ya viene elegida */
+const estadoTalla=(o,t)=>o.sobrePedido?tr("Talla {t}",{t}):tr("{n} disponibles en talla {t}",{n:o.tallas[t],t});
+function tallas(o){
+  const l=Object.entries(o.tallas),hay=l.filter(([t])=>hayTalla(o,t)),una=hay.length===1?hay[0]:null;
+  return `<fieldset class="tallas"><legend>${tr("Talla")}</legend><div>${l.map(([t,n])=>`<label><input type="radio" name="talla" value="${esc(t)}"${hayTalla(o,t)?"":" disabled"}${una&&una[0]===t?" checked":""}><span>${esc(t)}${hayTalla(o,t)?"":`<span class="sr"> ${tr("Agotada")}</span>`}</span></label>`).join("")}</div>
+   <p class="mono mut" id="tallaEstado" role="status">${una?estadoTalla(o,una[0]):tr("Elige tu talla")}</p></fieldset>`;
+}
+main.addEventListener("change",e=>{
+  if(e.target.name!=="talla")return;
+  const o=porId.get(decodeURIComponent(location.hash.split("/")[2]||""));
+  if(o&&o.tallas)document.getElementById("tallaEstado").textContent=estadoTalla(o,e.target.value);
+});
 
 /* ---------- conexiones ---------- */
 const quieto=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -211,7 +234,7 @@ function ficha(h){
   const tec=(o.tecnica||"").split(" · "), anio=tec.length>1&&/^(19|20)\d\d$/.test(tec[tec.length-1])?tec.pop():null;
   const marco={incluido:"Incluido",opcional:"Opcional","no incluido":"No incluido"}[o.marco];
   const marcoTx=marco&&tr(marco);
-  const datos=[["Pieza",tipoPieza(o)],["Técnica",dato(tec.join(" · "))],["Medidas",dato(o.medidas)],["Año",anio],["Marco",marcoTx],["Hecha en",o.hecho],["Certificado",o.cert?.id],["En colaboración con",o.colab]].filter(d=>d[1]).map(([k,v])=>[tr(k),v]);
+  const datos=[["Pieza",tipoPieza(o)],[o.tallas?"Material":"Técnica",dato(tec.join(" · "))],["Medidas",dato(o.medidas)],["Año",anio],["Marco",marcoTx],["Hecha en",o.hecho],["Certificado",o.cert?.id],[o.tallas?"Diseño":"En colaboración con",o.colab]].filter(d=>d[1]).map(([k,v])=>[tr(k),v]);
   const deLaPieza=[
     ...(o.husky?[expoHusky(tr("Esta pieza se expuso en {s}",{s:H.sede}))]:[]),
     ...(o.cert?[enlaceVisto(o.cert.url,tr("Registro de autenticidad {id}",{id:o.cert.id}),[dato(o.cert.sello),tr("Certificado digital CUCO ARTS")].filter(Boolean).join(" · "),"cert")]:[])];
@@ -229,17 +252,21 @@ function ficha(h){
    ${o.imgs.length>1?`<div class="minis" role="group" aria-label="${tr("Elegir foto")}">${o.imgs.map((i,n)=>`<button type="button" data-n="${n}" aria-pressed="${!n}" aria-label="${tr("Foto {n} de {m}",{n:n+1,m:o.imgs.length})}"><img src="${esc(img(i.u,160))}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
    <div class="info">
     <div><h1>${esc(o.t)}</h1><p class="por">${tr("de ")}<a href="#/artista/${esc(o.a)}">${esc(autorDe(o))}</a></p></div>
-    <p class="${o.disp?"precio":"casa grande"}">${o.disp?mxn(o.precio):agotada(o)}${o.disp&&o.stock>1?`<small>${tr("{n} disponibles",{n:o.stock})}</small>`:""}</p>
+    <p class="${o.disp?"precio":"casa grande"}">${o.disp?mxn(o.precio):agotada(o)}${o.disp&&!o.tallas&&o.stock>1?`<small>${tr("{n} disponibles",{n:o.stock})}</small>`:""}</p>
     <dl class="bondades">${datos.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${o.sobrePedido&&o.disp?`<p class="sobre grande">${sobrePedido()}</p>`:""}
+    ${o.tallas?tallas(o):""}
     ${boton}
     <div class="plegables">
      <details><summary>${tr("Envío y entrega")}</summary>${o.ubic?`<p>${esc(notaFuera(o))}</p>`:`<ul>
-      <li>${tr("A domicilio en Monterrey, San Pedro, San Nicolás, Guadalupe, Apodaca, Escobedo y Santa Catarina: $200 MXN. De 2 a 10 días hábiles.")}</li>
+      ${o.tallas?`${o.sobrePedido?`<li><b>${sobrePedido()}</b></li>`:""}<li>${tr("Playera a domicilio en el área de Monterrey, incluidos Juárez, García y Santiago: $50 MXN.")}</li>
+      <li>${tr("Envío nacional de playeras: $100 MXN.")}</li>
+      <li>${tr("El envío de playeras se cobra una vez por pedido; si tu carrito lleva también obra, aplica la tarifa de la obra.")}</li>`:`<li>${tr("A domicilio en Monterrey, San Pedro, San Nicolás, Guadalupe, Apodaca, Escobedo y Santa Catarina: $200 MXN. De 2 a 10 días hábiles.")}</li>
       <li>${tr("A domicilio en Juárez, García y Santiago: $350 MXN.")}</li>
-      <li>${tr("Envío nacional: $250 MXN económico para obra en papel sin marco; $650 MXN por DHL para lienzo o enmarcada. De 2 a 10 días hábiles.")}</li>
+      <li>${tr("Envío nacional: $250 MXN económico para obra en papel sin marco; $650 MXN por DHL para lienzo o enmarcada. De 2 a 10 días hábiles.")}</li>`}
       <li>${tr("Recoger con el artista, en el área metropolitana de Monterrey: gratis.")}</li>
       <li>${tr("Punto de entrega acordado en el área metropolitana: $50 MXN.")}</li>
-      <li>${tr("Estados Unidos, Unión Europea y Japón: tarifa base de $1,000 MXN (total por correo). De 5 a 30 días naturales. Impuestos de importación a cargo de quien compra.")}</li>
+      <li>${o.sobrePedido?tr("Estados Unidos, Unión Europea y Japón: tarifa base de $1,000 MXN (total y plazo por correo). Impuestos de importación a cargo de quien compra."):tr("Estados Unidos, Unión Europea y Japón: tarifa base de $1,000 MXN (total por correo). De 5 a 30 días naturales. Impuestos de importación a cargo de quien compra.")}</li>
       ${o.enrollada?`<li>${tr("Para envíos internacionales, la tela puede viajar sin bastidor, enrollada en un tubo.")}</li>`:""}
      </ul><p>${tr("Las obras ubicadas fuera de México (hoy en París) tienen otro costo y tiempo de envío: se cotizan antes de cobrar.")}</p>`}<p><a href="envios.html" target="_blank" rel="noopener">${tr("Política de envíos")}</a></p></details>
      <details><summary>${tr("Devoluciones")}</summary><p>${tr("Tienes 30 días desde que recibes la obra para pedir una devolución; el envío de regreso corre por tu cuenta. Si llega dañada, avisa dentro de las 48 horas.")}</p><p><a href="devoluciones.html" target="_blank" rel="noopener">${tr("Condiciones completas")}</a></p></details>
@@ -257,7 +284,7 @@ function ficha(h){
    ${deLaPieza.length?`<div><h3>${tr("Esta pieza")}</h3><ul class="visto">${deLaPieza.join("")}</ul></div>`:""}
    ${deQuien.length?`<div><h3>${tr("Dónde ver a {a}",{a:esc(a.nombre)})}</h3><ul class="visto">${deQuien.slice(0,4).join("")}</ul></div>`:""}
    </div>
-   <div class="acciones centro">${o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">${tr("Cédula de sala con QR")}</button>`:pideAlgo(a)}${mural(a)}${a.perfil?fuera(a.perfil,tr("Su historia completa")):""}</div>
+   <div class="acciones centro">${o.tallas?"":o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">${tr("Cédula de sala con QR")}</button>`:pideAlgo(a)}${mural(a)}${a.perfil?fuera(a.perfil,tr("Su historia completa")):""}</div>
   </section>
   ${o.disp?`<div class="compra-fija" id="fija"><b>${mxn(o.precio)}</b>${o.ubic?cotiza(o):C.activo?C.botonFijo(o):`<a class="comprar" href="${esc(o.url)}">${tr("Comprar")}</a>`}</div>`:""}`;
   document.body.classList.toggle("con-compra",o.disp);
@@ -272,10 +299,11 @@ function ficha(h){
 }
 
 /* ---------- 3. artistas ---------- */
+const sinRetrato=s=>{const o=O.find(o=>o.a===s&&o.imgs[0]);return o?`<img src="${esc(img(o.imgs[0].u,360))}" alt="" loading="lazy" decoding="async">`:""};
 function artistas(){
   const l=Object.values(A).sort((x,y)=>x.nombre.localeCompare(y.nombre,"es"));
   main.innerHTML=`<div class="cabeza"><h1>${tr("Artistas")}</h1><p class="mono mut">${tr("{n} salas, una por artista",{n:l.length})}</p></div>
-  <ul class="artistas">${l.map(a=>{const n=O.filter(o=>o.a===a.slug&&o.disp).length;return `<li><a href="#/artista/${a.slug}"><div class="marco-img">${a.retrato?`<img src="${esc(a.mini||a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy" decoding="async">`:""}</div><h2>${esc(a.nombre)}</h2><span class="mono mut">${n} ${tr(n===1?"obra":"obras")}</span></a></li>`}).join("")}</ul>`;
+  <ul class="artistas">${l.map(a=>{const n=O.filter(o=>o.a===a.slug&&o.disp).length;return `<li><a href="#/artista/${a.slug}"><div class="marco-img">${a.retrato?`<img src="${esc(a.mini||a.retrato)}" alt="${esc(a.retratoAlt)}" loading="lazy" decoding="async">`:sinRetrato(a.slug)}</div><h2>${esc(a.nombre)}</h2><span class="mono mut">${n} ${tr(n===1?"obra":"obras")}</span></a></li>`}).join("")}</ul>`;
   return tr("Artistas");
 }
 function sala(slug){
@@ -338,9 +366,9 @@ function ruta(){
   raiz.classList.remove("iman");
   if(antes==="")F.y=scrollY;
   document.body.classList.remove("con-compra");
-  const titulo=v==="obra"?ficha(decodeURIComponent(id)):v==="artista"?sala(id):v==="artistas"?artistas():v==="exposiciones"?expos():v==="expo"&&id==="husky"?expo():v===""?catalogo():v==="archivo"?archivo():v==="pedido"&&window.TIENDA_API?(window.Seguimiento.vista(main,id),tr("Tu obra en camino")):v==="carrito"&&C.activo?(C.vista(main),tr("Tu carrito")):v==="comprar"&&C.activo?(C.comprar(main),tr("Finalizar compra")):v==="cuenta"&&C.activo?(C.cuenta(main),tr("Mi cuenta")):v==="entrar"&&C.activo?(id&&C.entrar(main,id),tr("Entrando")):v==="gracias"&&C.activo?(C.gracias(main),tr("Tu pedido")):noEsta();
+  const titulo=v==="obra"?ficha(decodeURIComponent(id)):v==="artista"?sala(id):v==="artistas"?artistas():v==="exposiciones"?expos():v==="expo"&&id==="husky"?expo():v===""?catalogo():v==="playeras"?playeras():v==="archivo"?archivo():v==="pedido"&&window.TIENDA_API?(window.Seguimiento.vista(main,id),tr("Tu obra en camino")):v==="carrito"&&C.activo?(C.vista(main),tr("Tu carrito")):v==="comprar"&&C.activo?(C.comprar(main),tr("Finalizar compra")):v==="cuenta"&&C.activo?(C.cuenta(main),tr("Mi cuenta")):v==="entrar"&&C.activo?(id&&C.entrar(main,id),tr("Entrando")):v==="gracias"&&C.activo?(C.gracias(main),tr("Tu pedido")):noEsta();
   document.title=titulo+" · "+tr("Tienda CUCO ARTS");
-  const sec=v===""||v==="obra"||v==="archivo"||v==="pedido"?"obras":v.startsWith("artista")?"artistas":["carrito","comprar","gracias"].includes(v)&&C.activo?"carrito":(v==="cuenta"||v==="entrar")&&C.activo?"cuenta":"expos";
+  const sec=v==="playeras"||v==="obra"&&porId.get(decodeURIComponent(id))?.tallas?"playeras":v===""||v==="obra"||v==="archivo"||v==="pedido"?"obras":v.startsWith("artista")?"artistas":["carrito","comprar","gracias"].includes(v)&&C.activo?"carrito":(v==="cuenta"||v==="entrar")&&C.activo?"cuenta":"expos";
   document.querySelectorAll("[data-nav]").forEach(n=>n.toggleAttribute("aria-current",false));
   document.querySelector(`[data-nav=${sec}]`).setAttribute("aria-current","page");
   scrollTo(0,v===""&&antes!==null?F.y:0);
@@ -354,7 +382,7 @@ history.scrollRestoration="manual";
    Ficha, carrito, cuenta, pedido y el regreso del cobrador siguen esperando al servidor. */
 let listo=!window.TIENDA_API;
 const vista=()=>location.hash.split("/")[1]||"";
-const sinEspera=()=>["","archivo","artistas","artista","exposiciones","expo"].includes(vista())&&!/[?&](cancelado|session_id)\b/.test(location.search);
+const sinEspera=()=>["","playeras","archivo","artistas","artista","exposiciones","expo"].includes(vista())&&!/[?&](cancelado|session_id)\b/.test(location.search);
 const disponibilidad=()=>O.map(o=>+o.disp+""+ +!!o.apartada).join("");
 addEventListener("hashchange",()=>{if(listo||sinEspera())ruta()});
 const pintada=sinEspera()?disponibilidad():null;

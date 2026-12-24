@@ -23,7 +23,7 @@ const ERRORES={campo:e=>"Revisa este dato: "+e.campo+".",sin_cambios:()=>"No hay
   foto_ilegible:()=>"No se pudo abrir esa foto. Prueba con otra copia.",
   sin_python:()=>"Falta Python en esta computadora para preparar las fotos.",
   sin_pillow:()=>"Falta un complemento para las fotos. En una ventana de comandos: python -m pip install Pillow"};
-const TIPOS=[["","Elegir…"],["pintura","Pintura"],["acuarela","Acuarela"],["dibujo","Dibujo"],["grabado","Grabado"],["serigrafia","Serigrafía"],["escultura","Escultura"],["papel","Obra sobre papel"],["mixta","Técnica mixta"],["urbano","Arte urbano"],["objeto","Arte-objeto"]];
+const TIPOS=[["","Elegir…"],["pintura","Pintura"],["acuarela","Acuarela"],["dibujo","Dibujo"],["grabado","Grabado"],["serigrafia","Serigrafía"],["escultura","Escultura"],["papel","Obra sobre papel"],["mixta","Técnica mixta"],["urbano","Arte urbano"],["objeto","Arte-objeto"],["playeras","Playeras"]];
 
 async function api(ruta,cuerpo){
   const r=await fetch("/api/catalogo/"+ruta,{method:cuerpo?"POST":"GET",headers:{"X-Panel":"1",...(cuerpo?{"Content-Type":"application/json"}:{})},body:cuerpo?JSON.stringify(cuerpo):undefined});
@@ -74,8 +74,8 @@ function editar(orig){
     ${campo("t","Título",o.t,'required maxlength="120"')}
     ${elige("a","Artista",artistas,o.a,"required")}
     ${campo("precio","Precio (MXN)",o.precio,'type="number" inputmode="numeric" min="1" step="1" required')}
-    ${campo("unidades","Piezas disponibles",o.unidades,'type="number" inputmode="numeric" min="0" max="999" step="1" required')}
-    ${elige("cat","Tipo de obra",TIPOS,o.cat,o.h?"":"required")}
+    ${o.tallas?`<label><input type="checkbox" name="sobrePedido"${o.sobrePedido?" checked":""}> Sobre pedido (10 días hábiles, sin tope de existencias)</label>`:""}${o.tallas?Object.entries(o.tallas).map(([t,n])=>campo("talla_"+t,"Existencias talla "+t,n,'type="number" inputmode="numeric" min="0" max="999" step="1" required')).join(""):campo("unidades","Piezas disponibles",o.unidades,'type="number" inputmode="numeric" min="0" max="999" step="1" required')}
+    ${elige("cat","Tipo de obra",o.tallas?TIPOS:TIPOS.filter(x=>x[0]!=="playeras"),o.cat,o.h?"":"required")}
     ${campo("tecnica","Técnica",o.tecnica,'maxlength="200" placeholder="Óleo sobre tela"')}
     ${campo("medidas","Medidas (ej. 40 × 50 cm)",o.medidas,'maxlength="120"')}
     ${elige("marco","Marco",[["","Sin dato"],["incluido","Incluido"],["no incluido","No incluido"],["opcional","Opcional"]],o.marco)}
@@ -120,14 +120,18 @@ function editar(orig){
   };
   el.donde.onchange=el.a.onchange=ajusta;ajusta();pintaFotos();
   /* al volver a disponible se propone una pieza */
-  f.querySelectorAll("[name=estado]").forEach(r=>r.onchange=()=>{if(r.value==="disponible"&&+el.unidades.value<1)el.unidades.value=1;if(r.value==="vendida")el.unidades.value=0});
+  f.querySelectorAll("[name=estado]").forEach(r=>r.onchange=()=>{if(o.tallas)return;if(r.value==="disponible"&&+el.unidades.value<1)el.unidades.value=1;if(r.value==="vendida")el.unidades.value=0});
   document.getElementById("volver").onclick=()=>{lista();scrollTo(0,0)};
+  /* sobre pedido: no se capturan existencias ni se marca vendida */
+  if(o.tallas){const sp=el.sobrePedido,alterna=()=>{Object.keys(o.tallas).forEach(t=>{const i=el["talla_"+t];i.disabled=sp.checked;i.closest("label").hidden=sp.checked});const v=f.querySelector("[name=estado][value=vendida]");v.disabled=sp.checked;if(sp.checked&&v.checked)f.querySelector("[name=estado][value=disponible]").checked=true};sp.onchange=alterna;alterna()}
   const d=document.getElementById("descartar");
   if(d)d.onclick=async()=>{if(o.nueva&&!confirm("¿Borrar esta obra que todavía no se publica?"))return;try{await api("descartar",{h:o.h});await carga();msg.textContent="Borrador descartado."}catch(e){msg.textContent=fallo(e)}lista()};
   f.onsubmit=async ev=>{
     ev.preventDefault();if(subiendo)return;
     const campos={fotos};
-    for(const k of ["t","a","tecnica","cat","medidas","marco","hecho","precio","unidades"])campos[k]=el[k].value;
+    for(const k of ["t","a","tecnica","cat","medidas","marco","hecho","precio",...(o.tallas?[]:["unidades"])])campos[k]=el[k].value;
+    if(o.tallas)campos.sobrePedido=el.sobrePedido.checked;
+    if(o.tallas&&!campos.sobrePedido)campos.tallas=Object.fromEntries(Object.keys(o.tallas).map(t=>[t,el["talla_"+t].value]));
     campos.ubic=el.donde.value==="otra"?el.otra.value:el.donde.value;
     const e=f.querySelector("[name=estado]:checked");if(e)campos.estado=e.value;
     if(e&&e.value==="disponible"&&o.estadoHoy==="vendida"&&!confirm("Esta obra figura como vendida. ¿Seguro que la tienes y vuelve a la venta?"))return;
@@ -173,7 +177,7 @@ async function internet(){
   if(s)s.onclick=async()=>{
     if(!confirm(`Esto cambia la tienda que ve la gente${real?", que cobra de verdad":""}. ¿Subir ${p.cambios.length} cambio(s)?`))return;
     s.disabled=true;msg.textContent="Subiendo… no cierres la ventana negra.";
-    try{const r=await api("subir",{huella:p.huella});await internet();msg.textContent=`Listo: en internet en cerca de 1 minuto (${r.publicadas} cambios, ${r.fotos} fotos).`}
+    try{const r=await api("subir",{huella:p.huella});await internet();msg.textContent=`Listo: en internet en cerca de 1 minuto (${r.publicadas} cambios, ${r.fotos} fotos).${r.catalogos?` Catálogos de Google y Meta: ${r.catalogos.productos} obras.`:" Los catálogos de Google y Meta no se actualizaron; vuelve a subir o avisa."}`}
     catch(e){await internet();msg.textContent=fallo(e)}
   };
   const g=document.getElementById("regresar");

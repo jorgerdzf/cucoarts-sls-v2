@@ -27,8 +27,8 @@ function ingles() {
   return dato;
 }
 const TXT = {
-  es: { por: 'de ', filas: ['Técnica', 'Medidas', 'Marco', 'Hecha en', 'Ubicada en'], vendida: 'Ya encontró casa', agotada: 'Ya no está disponible', obra: (t, a) => `«${t}», obra de ${a}`, ver: 'Ver en la tienda', cotizar: 'Cotizar envío', comprar: 'Ver y comprar', volver: '← Todas las obras', logo: 'CUCO ARTS, ir a las obras', ligas: ['Envíos', 'Devoluciones', 'Contacto'], idioma: 'English', locale: 'es-MX' },
-  en: { por: 'by ', filas: ['Medium', 'Dimensions', 'Frame', 'Made in', 'Located in'], vendida: 'Sold', agotada: 'No longer available', obra: (t, a) => `“${t}”, artwork by ${a}`, ver: 'View in the store', cotizar: 'Request a shipping quote', comprar: 'View and buy', volver: '← All works', logo: 'CUCO ARTS, go to the works', ligas: ['Shipping', 'Returns', 'Contact'], idioma: 'Español', locale: 'en' },
+  es: { por: 'de ', filas: ['Técnica', 'Medidas', 'Marco', 'Hecha en', 'Ubicada en', 'Tallas'], vendida: 'Ya encontró casa', sinTalla: 'Agotada', pedido: 'Sobre pedido · 10 días hábiles', playera: (t, a) => `«${t}», playera de ${a}`, agotada: 'Ya no está disponible', obra: (t, a) => `«${t}», obra de ${a}`, ver: 'Ver en la tienda', cotizar: 'Cotizar envío', comprar: 'Ver y comprar', volver: '← Todas las obras', logo: 'CUCO ARTS, ir a las obras', ligas: ['Envíos', 'Devoluciones', 'Contacto'], idioma: 'English', locale: 'es-MX' },
+  en: { por: 'by ', filas: ['Medium', 'Dimensions', 'Frame', 'Made in', 'Located in', 'Sizes'], vendida: 'Sold', sinTalla: 'Sold out', pedido: 'Made to order · 10 business days', playera: (t, a) => `“${t}”, T-shirt by ${a}`, agotada: 'No longer available', obra: (t, a) => `“${t}”, artwork by ${a}`, ver: 'View in the store', cotizar: 'Request a shipping quote', comprar: 'View and buy', volver: '← All works', logo: 'CUCO ARTS, go to the works', ligas: ['Shipping', 'Returns', 'Contact'], idioma: 'Español', locale: 'en' },
 };
 const MARCO_EN = { incluido: 'Included', opcional: 'Optional', 'no incluido': 'Not included' };
 const NOMBRE = /^[^/\\?#%.\s"<>|:*]+$/;      // hay obras con emoji en el nombre; fuera solo lo que no puede ser archivo
@@ -38,14 +38,14 @@ function pagina(datos, o, { disponible, real, lang = 'es', dato = (s) => s }) {
   const a = datos.artistas[o.a], autor = dato(o.autor || a.nombre), url = direccion(o.h, lang);
   const precio = '$' + o.precio.toLocaleString('en-US') + ' MXN';
   const titulo = `${o.t}, ${T.por}${autor} · CUCO ARTS`;
-  const desc = [T.obra(o.t, autor), dato(o.tecnica), dato(o.medidas), disponible ? precio : T.agotada].filter(Boolean).join('. ') + '.';
+  const desc = [(o.tallas ? T.playera : T.obra)(o.t, autor), o.sobrePedido ? T.pedido : '', dato(o.tecnica), dato(o.medidas), disponible ? precio : T.agotada].filter(Boolean).join('. ') + '.';
   const fotos = o.imgs.slice(0, 6).map((i) => abs(i.u));
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product', name: o.t, sku: o.h, url, description: desc, ...(fotos.length ? { image: fotos } : {}),
     brand: { '@type': 'Brand', name: 'CUCO ARTS' }, creator: { '@type': 'Person', name: autor },
-    offers: { '@type': 'Offer', url, price: o.precio, priceCurrency: 'MXN', availability: 'https://schema.org/' + (disponible ? 'InStock' : 'SoldOut'), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'CUCO ARTS' } },
+    offers: { '@type': 'Offer', url, price: o.precio, priceCurrency: 'MXN', availability: 'https://schema.org/' + (!disponible ? 'SoldOut' : o.sobrePedido ? 'MadeToOrder' : 'InStock'), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'CUCO ARTS' } },
   };
-  const valores = [dato(o.tecnica), dato(o.medidas), lang === 'en' ? MARCO_EN[o.marco] || o.marco : o.marco, o.hecho, dato(o.ubic)];
+  const valores = [dato(o.tecnica), dato(o.medidas), lang === 'en' ? MARCO_EN[o.marco] || o.marco : o.marco, o.hecho, dato(o.ubic), o.tallas ? Object.keys(o.tallas).filter((t) => o.sobrePedido || o.tallas[t] > 0).join(', ') : ''];
   const filas = T.filas.map((k, i) => [k, valores[i]]).filter((f) => f[1]);
   const ga = real ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${GA}");
@@ -84,7 +84,7 @@ ${ga}</head>
    <div class="galeria">${o.imgs[0] ? `<img src="${esc(o.imgs[0].u)}" alt="${esc(`${o.t}, ${T.por}${autor}`)}" style="display:block;width:100%;height:auto">` : ''}</div>
    <div class="info">
     <div><h1>${esc(o.t)}</h1><p class="por">${T.por}${esc(autor)}</p></div>
-    <p class="${disponible ? 'precio' : 'casa grande'}">${disponible ? precio : T.vendida}</p>
+    <p class="${disponible ? 'precio' : 'casa grande'}">${disponible ? precio : o.tallas ? T.sinTalla : T.vendida}</p>${disponible && o.sobrePedido ? `\n    <p><b>${T.pedido}</b></p>` : ''}
     <dl class="bondades">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <a class="comprar" href="${base}/index.html#/obra/${esc(o.h)}">${!disponible ? T.ver : o.ubic ? T.cotizar : T.comprar}</a>
     <p class="mono mut"><a href="${base}/envios.html">${T.ligas[0]}</a> · <a href="${base}/devoluciones.html">${T.ligas[1]}</a> · <a href="${base}/contacto.html">${T.ligas[2]}</a></p>

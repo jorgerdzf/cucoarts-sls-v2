@@ -81,6 +81,7 @@ function nubeFalsa(store, modo = 'prueba') {
     async escribir(k, t) { o.set(k, t); orden.push(k); },
     async subir(k) { if (!o.has(k)) { o.set(k, 'foto'); orden.push(k); } },
     async listar(p) { return [...o.keys()].filter((k) => k.startsWith(p)); },
+    async subirCarpeta(dir, p) { for (const f of fs.readdirSync(dir)) o.set(p + f, 'jpg'); },
     async sincronizarPaginas(dir, prefijo) { this[prefijo === K.paginasEn ? 'paginasEn' : 'paginas'] = Object.fromEntries(fs.readdirSync(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')])); },
   };
 }
@@ -103,7 +104,7 @@ const UNA = Object.values(base.obras).find((o) => o.unidades === 1 && !o.ubic &&
 const armar = (modo) => {
   const dir = carpetaPanel(), store = new MemoryStore(), nube = nubeFalsa(store, modo);
   let n = 0;
-  const pub = crearPublicacion({ carpeta: dir, datosBase: path.join(WEB, 'datos.js'), catalogoBase: path.join(__dirname, 'catalogo.json'), nube, ahora: () => new Date(Date.UTC(2026, 11, 23, 0, 0, n++)) });
+  const pub = crearPublicacion({ carpeta: dir, datosBase: path.join(WEB, 'datos.js'), catalogoBase: path.join(__dirname, 'catalogo.json'), nube, feed: async () => ({ productos: 0 }), ahora: () => new Date(Date.UTC(2026, 11, 23, 0, 0, n++)) });
   return { dir, store, nube, pub, subir: async () => pub.aplicar({ huella: (await pub.plan()).huella }) };
 };
 
@@ -122,12 +123,38 @@ caso('subir: plan, respaldo, catálogo, piezas y versión anterior', async () =>
   assert.strictEqual(JSON.parse(nube.o.get(respaldo + 'catalogo.json')).obras[UNA].precio, base.obras[UNA].precio);
   const prev = await pub.anterior();
   assert.deepStrictEqual(prev.cambios, {});
-  assert.deepStrictEqual(prev.vendidas, Object.values(base.obras).filter((o) => o.unidades === 0 && !o.oculta).map((o) => o.h));
+  assert.deepStrictEqual(prev.vendidas, Object.values(base.obras).filter((o) => o.unidades === 0 && !o.oculta && !o.sobrePedido).map((o) => o.h));
   assert.strictEqual((await store.get('PIEZA', 'p-' + UNA)).libres, 1);
   assert.match(nube.paginas[UNA + '.html'], /"price":9999/);
   assert.match(nube.paginasEn[UNA + '.html'], /<html lang="en">[\s\S]*"price":9999[\s\S]*>by [\s\S]*View and buy/);
   assert.match(nube.paginasEn[UNA + '.html'], /hreflang="es" href="https:\/\/cucoarts\.com\/tienda\/obra\//);
   assert.match(nube.paginasEn['sitemap.xml'], /cucoarts\.com\/en\/tienda\/obra\//);
+});
+
+caso('catálogos de Google y Meta: solo disponibles en México, sin ocultas ni prueba, id de 50, se rehacen al subir', async () => {
+  const F = require('./local/feed');
+  const datos = C.leerDatos(fs.readFileSync(path.join(WEB, 'datos.js'), 'utf8'));
+  const [a, b, c, d] = datos.obras.filter((o) => o.disp && !o.ubic);
+  b.oculta = true; c.ubic = 'París, Francia'; d.disp = false; a.t = 'Luz <&> sombra';
+  datos.obras.push({ ...a, h: 'prueba-de-pago-no-comprar', t: 'Prueba de pago (no comprar)' });
+  const l = F.productos(datos);
+  const hs = new Set(l.map((p) => p.h));
+  assert.ok(hs.has(a.h) && ![b.h, c.h, d.h, 'prueba-de-pago-no-comprar'].some((h) => hs.has(h)));
+  assert.ok(l.every((p) => p.id.length <= 50) && new Set(l.map((p) => p.id)).size === l.length);
+  assert.match(F.xml(l, 'google'), /Luz &lt;&amp;&gt; sombra[\s\S]*<g:availability>in_stock<\/g:availability>[\s\S]*<g:identifier_exists>no</);
+  assert.match(F.xml(l, 'meta'), /<g:availability>in stock</);
+  assert.deepStrictEqual(F.idsDeExportacion('id\ttitle\tlink\nshopify_MX_1_2\tx\thttps://store.cucoarts.com/products/' + a.h + '?v=1'), { [a.h]: 'shopify_MX_1_2' });
+
+  const store = new MemoryStore(), nube = nubeFalsa(store), dir = carpetaPanel();
+  const generarJpg = async (nombres, carpeta, destino) => { for (const n of nombres) fs.writeFileSync(path.join(destino, n + '.jpg'), 'x'); return new Set(nombres); };
+  const pub = crearPublicacion({ carpeta: dir, datosBase: path.join(WEB, 'datos.js'), catalogoBase: path.join(__dirname, 'catalogo.json'), nube, feed: (x) => F.publicarFeed({ ...x, generarJpg }) });
+  const r = await pub.aplicar({ huella: (await pub.plan()).huella });
+  assert.ok(r.catalogos.productos > 0);
+  assert.strictEqual((nube.o.get(F.LLAVES.google).match(/<item>/g) || []).length, r.catalogos.productos);
+  assert.ok(nube.orden.indexOf(F.LLAVES.google) >= 0 && nube.o.has(F.LLAVES.meta));
+  editar(dir, UNA, 0, 0);
+  const r2 = await pub.aplicar({ huella: (await pub.plan()).huella });
+  assert.strictEqual(r2.catalogos.productos, r.catalogos.productos - 1);
 });
 
 caso('subir no revive una obra vendida en internet y se detiene si la están pagando', async () => {

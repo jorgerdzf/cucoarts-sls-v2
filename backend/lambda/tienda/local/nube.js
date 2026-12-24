@@ -68,6 +68,10 @@ function crearNube({ perfil = 'cucoarts', region = 'us-east-2', funcion = 'dev-t
       const s = await correr(['s3api', 'list-objects-v2', '--bucket', b(), '--prefix', prefijo, '--query', '{k: Contents[].Key}']);
       return (s.trim() && JSON.parse(s).k) || [];
     },
+    /* fotos JPEG de los catálogos de Google y Meta: solo agrega o actualiza */
+    async subirCarpeta(dir, prefijo) {
+      await correr(['s3', 'sync', dir, `s3://${b()}/${prefijo}`, '--exclude', '*', '--include', '*.jpg', '--content-type', 'image/jpeg', '--cache-control', 'public, max-age=31536000, immutable', '--only-show-errors']);
+    },
     /* solo dentro de su prefijo: borra ahí las páginas de obras que ya no se muestran */
     async sincronizarPaginas(dir, prefijo) {
       await correr(['s3', 'sync', dir, `s3://${b()}/${prefijo}`, '--delete', '--exclude', '*', '--include', '*.html', '--content-type', 'text/html; charset=utf-8', '--cache-control', 'public, max-age=60', '--only-show-errors']);

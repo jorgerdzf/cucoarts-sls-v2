@@ -66,8 +66,16 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, .
       if (opciones.length) c = L.cotizar(deps.catalogo, b.items, opciones.includes(b.envio) ? b.envio : opciones[0]);
       const propias = b.anterior ? await d.reservaDe(b.anterior.pedido, b.anterior.token) : {};
       const disp = await d.disponibilidad(propias);
-      const libres = (h) => (disp[h] ? disp[h].libres : deps.catalogo.obras[h].unidades);
-      return { ...c, opciones, pendiente: Object.keys(propias).length > 0, lineas: c.lineas.map((l) => ({ ...l, libres: libres(l.h), estado: disp[l.h] ? disp[l.h].estado : 'disponible' })) };
+      const de = (l) => {
+        const d = disp[l.h], o = deps.catalogo.obras[l.h];
+        if (l.sobrePedido) return { libres: 20, estado: 'disponible' };
+        if (!l.talla) return { libres: d ? d.libres : o.unidades, estado: d ? d.estado : 'disponible' };
+        const libres = d ? d.tallas[l.talla] : o.tallas[l.talla];
+        return { libres, estado: libres > 0 ? 'disponible' : d && d.apartadas.includes(l.talla) ? 'reservada' : 'vendida' };
+      };
+      const notas = c.lineas.some((l) => l.sobrePedido)
+        ? { notas: Object.fromEntries(opciones.map((id) => [id, { nota: L.notaEnvio(id, c.lineas, 'es'), notaEn: L.notaEnvio(id, c.lineas, 'en') }])) } : {};
+      return { ...c, ...notas, opciones, pendiente: Object.keys(propias).length > 0, lineas: c.lineas.map((l) => ({ ...l, ...de(l) })) };
     }),
     checkout: atender(async (ev) => {
       const b = cuerpo(ev);

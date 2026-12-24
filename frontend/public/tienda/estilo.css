@@ -47,6 +47,20 @@ p{margin:0 0 12px;text-wrap:pretty}
 .nav a[aria-current=page]{border-color:var(--c,var(--tienda));font-weight:700}
 .nav a[data-nav=carrito],.nav a[data-nav=cuenta]{--c:var(--compra)}
 .nav a[data-nav=artistas]{--c:var(--artistas)}
+@media(max-width:420px){.nav{gap:0}.nav a{padding:0 9px;font-size:15px}}
+.sobre{display:block;font:700 11px/1.4 "Courier Prime",monospace;text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.sobre.grande{font-size:13px;margin:0}
+.tallas{border:0;margin:0;padding:0;min-width:0}
+.tallas legend{font-weight:700;padding:0;margin-bottom:6px}
+.tallas div{display:flex;flex-wrap:wrap;gap:6px}
+.tallas label{position:relative;cursor:pointer}
+.tallas input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tallas label>span{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0 8px;border:2px solid var(--ink);border-radius:8px;font:700 15px "Courier Prime",monospace}
+.tallas input:checked+span{background:var(--ink);color:var(--bg)}
+.tallas input:focus-visible+span{outline:3px solid var(--tienda);outline-offset:2px}
+.tallas input:disabled+span{opacity:.4;text-decoration:line-through;cursor:default}
+.tallas p{margin:6px 0 0}
+.tallas .falta-talla{color:var(--ink);font-weight:700}
 .nav a[data-nav=expos]{--c:var(--eventos)}
 .top{border-bottom:1px solid var(--linea)}
 
