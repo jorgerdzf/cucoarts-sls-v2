@@ -14,7 +14,7 @@ const { generar } = require('../paginas_obra');
 const { ErrorTienda } = require('../lib');
 const { TAMANOS, archivo } = require('./fotos');
 
-const K = { catalogo: LLAVE, datos: 'fotos/catalogo/datos.js', cambios: 'catalogo/cambios.json', publicado: 'catalogo/publicado.json', respaldos: 'catalogo/respaldos/', paginas: 'tienda/obra/' };
+const K = { catalogo: LLAVE, datos: 'fotos/catalogo/datos.js', cambios: 'catalogo/cambios.json', publicado: 'catalogo/publicado.json', respaldos: 'catalogo/respaldos/', paginas: 'tienda/obra/', paginasEn: 'en/tienda/obra/' };
 const leerJson = (f, def) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : def);
 const VER = { t: 'Título', a: 'Artista', precio: 'Precio', tecnica: 'Técnica', cat: 'Tipo', medidas: 'Medidas', marco: 'Marco', hecho: 'Hecho en', ubic: 'Ubicación' };
 const dicho = (k, v) => (k === 'precio' && v != null ? '$' + v.toLocaleString('en-US') : v == null || v === '' ? 'sin dato' : String(v));
@@ -118,13 +118,16 @@ function crearPublicacion({ carpeta, datosBase, catalogoBase, nube, ahora = () =
     await nube.escribir(K.publicado, JSON.stringify({ id, anterior: p.antes.id, respaldo: carpetaR }), 'application/json', 'no-store');
     fs.writeFileSync(registro, JSON.stringify({ id }));
 
-    const dir = path.join(carpeta, 'paginas');
-    fs.mkdirSync(dir, { recursive: true });
-    const paginas = generar(p.datos, { real: p.conf.modo === 'real', disponible: (o) => (p.libresDespues.get(o.h) || 0) > 0 });
-    for (const f of fs.readdirSync(dir)) if (!paginas[f]) fs.rmSync(path.join(dir, f));
-    /* solo se reescribe lo que cambió, para que solo eso se vuelva a subir */
-    for (const [f, texto] of Object.entries(paginas)) { const r = path.join(dir, f); if (!fs.existsSync(r) || fs.readFileSync(r, 'utf8') !== texto) fs.writeFileSync(r, texto); }
-    await nube.sincronizarPaginas(dir, K.paginas);
+    let paginas;
+    for (const [lang, sub, destino] of [['es', 'paginas', K.paginas], ['en', 'paginas-en', K.paginasEn]]) {
+      const dir = path.join(carpeta, sub);
+      fs.mkdirSync(dir, { recursive: true });
+      paginas = generar(p.datos, { lang, real: p.conf.modo === 'real', disponible: (o) => (p.libresDespues.get(o.h) || 0) > 0 });
+      for (const f of fs.readdirSync(dir)) if (!paginas[f]) fs.rmSync(path.join(dir, f));
+      /* solo se reescribe lo que cambió, para que solo eso se vuelva a subir */
+      for (const [f, texto] of Object.entries(paginas)) { const r = path.join(dir, f); if (!fs.existsSync(r) || fs.readFileSync(r, 'utf8') !== texto) fs.writeFileSync(r, texto); }
+      await nube.sincronizarPaginas(dir, destino);
+    }
 
     return { publicadas: p.cambios.length, fotos: p.fotos.length / TAMANOS.length, paginas: Object.keys(paginas).length - 1 };
   }

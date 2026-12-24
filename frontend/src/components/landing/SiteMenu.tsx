@@ -93,7 +93,7 @@ export function buildFoot(lang: Lang, h?: { onQuote?: () => void; onSell?: () =>
   return { sellHref: lp(lang, '/') + '#vende', onSell: h?.onSell, quoteHref: lp(lang, '/murales'), onQuote: h?.onQuote };
 }
 
-export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: MenuItem[]; foot: MenuFoot }) {
+export default function SiteMenu({ lang, items, foot, prefs }: { lang: Lang; items: MenuItem[]; foot: MenuFoot; prefs?: (tab: number) => React.ReactNode }) {
   const t = TXT[lang];
   const [open, setOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
@@ -193,11 +193,12 @@ export default function SiteMenu({ lang, items, foot }: { lang: Lang; items: Men
           <div className="cl-menu-top">
             <span className="cl-menu-logo" aria-hidden="true" />
             <span className="cl-city-w">
-              <span className="cl-city is-static">
+              <span className="cl-city is-static" role="img" aria-label="Monterrey">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
-                <span>MONTERREY</span>
+                <span aria-hidden="true">MTY</span>
               </span>
             </span>
+            {prefs && <div className="cl-menu-prefs">{prefs(tab)}</div>}
             <button type="button" className="cl-menu-x" onClick={close} tabIndex={tab} aria-label={t.close}><span aria-hidden="true">✕</span></button>
           </div>
           <div className="cl-menu-body">

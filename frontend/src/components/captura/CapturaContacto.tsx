@@ -15,7 +15,7 @@ const MAIL = 'hello@cucoarts.com'
 const COPY = {
   es: {
     open: 'Recibe novedades',
-    hint: 'Obra nueva y eventos de arte',
+    hint: 'Por correo o WhatsApp',
     lead: 'Deja tu correo, tu WhatsApp o los dos.',
     correo: 'Correo', correoPh: 'tu@correo.com',
     whatsapp: 'WhatsApp', whatsappPh: '81 1234 5678',
@@ -37,7 +37,7 @@ const COPY = {
   },
   en: {
     open: 'Get updates',
-    hint: 'New artwork and art events',
+    hint: 'By email or WhatsApp',
     lead: 'Leave your email, your WhatsApp, or both.',
     correo: 'Email', correoPh: 'you@email.com',
     whatsapp: 'WhatsApp', whatsappPh: '+1 512 555 0199',

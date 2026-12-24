@@ -391,7 +391,7 @@ custom:
       - '!backend/lambda/tienda/node_modules/**/dist-es/**'
       - '!backend/lambda/tienda/node_modules/**/*.{ts,map,md}'
   # «prueba» o «real» (cobros de verdad). Cambiarlo es publicar el backend. En real las llaves salen de …/tienda/real/.
-  tiendaModo: prueba
+  tiendaModo: real
   tiendaBucket: cucoarts-tienda-fotos
   tiendaEnv:
     TIENDA_MODO: ${self:custom.tiendaModo}

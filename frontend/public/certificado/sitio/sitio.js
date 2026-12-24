@@ -14,10 +14,8 @@
  {const st=document.createElement("style");st.textContent="html.sh-on .sh-old{display:none!important}";document.head.appendChild(st);
   const lk=document.createElement("link");lk.rel="stylesheet";lk.href=base+"sitio.css";document.head.appendChild(lk)}
  const LANG=(()=>{try{return localStorage.getItem("cucoarts-lang")==="en"?"en":"es"}catch(e){return "es"}})();
- const T={es:{day:"Modo día",night:"Modo noche",toDay:"Cambiar a modo día",toNight:"Cambiar a modo noche",
-   tag:"Del norte con amor",about:"Plataforma de descubrimiento artístico y cultural de Monterrey.",contact:"Contacto",links:"Enlaces",home:"Inicio",store:"Tienda",priv:"Aviso de privacidad",rights:"Todos los derechos reservados."},
-  en:{day:"Day mode",night:"Night mode",toDay:"Switch to day mode",toNight:"Switch to night mode",
-   tag:"From the north, with love",about:"Art and culture discovery platform from Monterrey.",contact:"Contact",links:"Links",home:"Home",store:"Store",priv:"Privacy notice",rights:"All rights reserved."}}[LANG];
+ const T={es:{day:"Modo día",night:"Modo noche",toDay:"Cambiar a modo día",toNight:"Cambiar a modo noche"},
+  en:{day:"Day mode",night:"Night mode",toDay:"Switch to day mode",toNight:"Switch to night mode"}}[LANG];
  const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
  const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
 
@@ -47,20 +45,23 @@
  window.addEventListener("storage",e=>{if(e.key==="cucoarts-theme"&&e.newValue){r.dataset.theme=e.newValue;paintTheme()}});
  paintTheme();
 
+ /* idioma, modo, cuenta y carrito: /sitio/cabecera.js (antes del menú). Estas páginas no se traducen: sin botón de idioma */
+ const cab=document.createElement("script");cab.src=new URL("/sitio/cabecera.js",me.src).href;cab.async=false;
+ cab.onload=()=>window.CUCOCAB.montar({caja:hd.querySelector(".sh-nav"),tema:tb,lang:()=>LANG});document.body.appendChild(cab);
+
  /* menú del sitio (copia de sitemenu.js de /mty) */
  const l=document.createElement("link");l.rel="stylesheet";l.href=base+"sitemenu.css";document.head.appendChild(l);
- const sc=document.createElement("script");sc.src=base+"sitemenu.js";document.body.appendChild(sc);
+ const sc=document.createElement("script");sc.src=base+"sitemenu.js";sc.async=false;document.body.appendChild(sc);
 
- /* pie global (mismo que Footer.tsx de cucoarts.com) */
- function footerHTML(){const y=new Date().getFullYear(),h=LANG==="en"?"/en":"/";
-  return `<footer class="cf" lang="${LANG}"><div class="cf-in"><div class="cf-grid"><div class="cf-brand"><a class="cf-logo" href="${h}" aria-label="CUCO ARTS"></a><p class="cf-tag">${esc(T.tag)}</p><p class="cf-about">${esc(T.about)}</p></div><div class="cf-col"><h2 class="cf-h">${esc(T.contact)}</h2><a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a><span>Monterrey, N.L., México</span></div><div class="cf-col"><h2 class="cf-h">${esc(T.links)}</h2><a href="${h}">${esc(T.home)}</a><a href="https://store.cucoarts.com">${esc(T.store)}</a><a href="/privacidad">${esc(T.priv)}</a></div></div><div class="cf-legal"><span>© ${y} CUCO Cultural Collective México, S. de R.L. de C.V.</span><span>${esc(T.rights)}</span></div></div></footer>`}
+ /* pie global: /sitio/pie.js (el mismo en todo el sitio). El pie propio de la página queda oculto */
+ const origen=location.pathname.indexOf("/certificado")===0?"certificado":"artistas";
  function ensureFooter(){
-  if(document.querySelector("footer.cf"))return;
+  if(!window.CUCOPIE)return;
   const oldf=[...document.querySelectorAll("footer:not(.cf)")].filter(f=>!f.closest(".modal,.fpop")).pop();
-  if(oldf){oldf.insertAdjacentHTML("afterend",footerHTML());oldf.classList.add("sh-old")}
-  else document.body.insertAdjacentHTML("beforeend",footerHTML());
+  if(oldf)oldf.classList.add("sh-old");
+  window.CUCOPIE.montar({tras:oldf,origen,lang:()=>LANG});
  }
- ensureFooter();
+ const pie=document.createElement("script");pie.src=new URL("/sitio/pie.js",me.src).href;pie.onload=ensureFooter;document.body.appendChild(pie);
  const app=document.getElementById("app");
  if(app)new MutationObserver(ensureFooter).observe(app,{childList:true});
  window.SITIO={ensureFooter,paintTheme};

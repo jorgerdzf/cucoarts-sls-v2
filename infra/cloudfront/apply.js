@@ -102,7 +102,9 @@ if (mode === 'prepare') {
   if (!src || !fs.existsSync(src)) { console.error('Indica el archivo de respaldo.'); process.exit(1); }
   const saved = JSON.parse(fs.readFileSync(src, 'utf8'));
   const cur = aws(['cloudfront', 'get-distribution-config', '--id', DIST]);
-  const upd = aws(['cloudfront', 'update-distribution', '--id', DIST, '--if-match', cur.ETag, '--distribution-config', file(tmp('cf-dist.json', conservarFotos(saved.DistributionConfig, cur.DistributionConfig)))]);
+  // un respaldo viejo no debe quitar nombres (store.cucoarts.com) ni volver a poner un certificado vencido
+  const restaurar = { ...conservarFotos(saved.DistributionConfig, cur.DistributionConfig), Aliases: cur.DistributionConfig.Aliases, ViewerCertificate: cur.DistributionConfig.ViewerCertificate };
+  const upd = aws(['cloudfront', 'update-distribution', '--id', DIST, '--if-match', cur.ETag, '--distribution-config', file(tmp('cf-dist.json', restaurar))]);
   console.log('Distribución restaurada. Estado:', upd.Distribution.Status);
   const inv = aws(['cloudfront', 'create-invalidation', '--distribution-id', DIST, '--paths', '/*']);
   console.log('Invalidación creada:', inv.Invalidation.Id);

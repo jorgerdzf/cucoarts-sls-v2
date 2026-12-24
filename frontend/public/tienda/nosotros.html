@@ -1,14 +1,19 @@
 <!doctype html>
 <!-- Generado por backend/lambda/tienda/build_paginas.js. No editar a mano. -->
-<html lang="es">
+<html lang="es" data-cuco-lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem("cucoarts-lang")==="en"&&/^\/tienda\//.test(location.pathname))location.replace("/en"+location.pathname+location.search+location.hash)}catch(e){}</script>
 <meta name="robots" content="noindex,nofollow">
+<link rel="alternate" hreflang="es" href="https://cucoarts.com/tienda/nosotros.html">
+<link rel="alternate" hreflang="en" href="https://cucoarts.com/en/tienda/nosotros.html">
+<link rel="alternate" hreflang="x-default" href="https://cucoarts.com/tienda/nosotros.html">
 <title>Sobre CUCO ARTS · Tienda CUCO ARTS</title>
 <meta name="description" content="CUCO ARTS es una plataforma para descubrir el arte y la cultura de Monterrey a través de sus artistas, espacios e historias.">
-<link rel="stylesheet" href="estilo.css">
-<link rel="stylesheet" href="paginas.css">
+<link rel="stylesheet" href="/tienda/estilo.css">
+<link rel="stylesheet" href="/tienda/paginas.css">
+<link rel="stylesheet" href="/artistas/sitio/sitemenu.css">
 <script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +22,7 @@
   <div class="w top-in">
     <a class="logo" href="index.html#/" aria-label="CUCO ARTS, ir a las obras"></a>
     <a class="etq" href="index.html#/">/tienda</a>
-    <button class="pill" type="button" id="tema"></button>
+    <div class="cu-flota" data-cuco-menu><button class="pill" type="button" id="tema"></button></div><button type="button" id="idioma" hidden></button>
   </div>
   <nav class="w nav" aria-label="Tienda">
     <a href="index.html#/">Obras</a>
@@ -25,6 +30,7 @@
     <a href="index.html#/exposiciones">Exposiciones</a>
   </nav>
 </header>
+<script src="/sitio/cabecera.js" data-caja="[data-cuco-menu]" data-tema="#tema" data-idioma="#idioma" data-tienda="index.html"></script>
 <main id="contenido" class="w texto-pag" tabindex="-1">
 <h1>Sobre CUCO ARTS</h1>
 <p><b>Del norte de México explorando la cultura a través del arte</b></p>
@@ -33,12 +39,9 @@
 <div lang="en"><details><summary>In English</summary><p>CUCO ARTS is a platform for artistic and cultural discovery.</p><p>It was created by art lovers—without formal art training, just a genuine passion for finding amazing works of art made by people with unique stories that reflect the true local culture around them.</p><p>We invite you to enjoy culture with us through original artworks created by local makers. Our diverse catalog is as vibrant as each artist's story, and we'll continue adding more artists over time. Let us be your connection to the art world.</p><p>Beyond our online catalog, we want to share our journey of discovering all kinds of artists, cultural events, and creatively inspiring places in Monterrey. Our goal is to help more people explore the creative world that surrounds us—and to find unique, one-of-a-kind pieces that add real stories to our lives.</p><h3>Our team</h3><p>The team behind this site is a group of art lovers passionate about connecting with creators around the world, learning about their history, culture, and traditions—the very things that shape the works we enjoy. We're excited to see this project grow, adding new artists to the catalog regularly so every visit feels fresh and different.</p><p>Do you have a suggestion, or would you simply like to share your story with us? Write to us—let's start connecting.</p></details></div>
 <p><a href="index.html#/">Ver las obras</a> · <a href="contacto.html">Escríbenos</a></p>
 </main>
-<footer class="pie">
-  <div class="w">
-    <p class="mono"><a href="envios.html">Envíos</a> · <a href="devoluciones.html">Devoluciones</a> · <a href="condiciones.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="preguntas.html">Preguntas</a> · <a href="nosotros.html" aria-current="page">Nosotros</a> · <a href="contacto.html">Contacto</a></p>
-    <p class="mono"><a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a></p>
-  </div>
-</footer>
-<script src="paginas.js"></script>
+<footer class="pie"></footer>
+<script src="/sitio/pie.js" data-en="footer.pie" data-origen="tienda"></script>
+<script src="/tienda/paginas.js"></script>
+<script src="/artistas/sitio/sitemenu.js" defer></script>
 </body>
 </html>

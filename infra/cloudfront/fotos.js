@@ -1,6 +1,7 @@
 /* Fotos propias de la tienda: bucket privado aparte y ruta /fotos/* en la distribución de cucoarts.com.
    En el mismo bucket quedan lo que sube el panel de catálogo: fotos/catalogo/datos.js (público), tienda/obra/*.html
-   (páginas por obra, ruta /tienda/obra/*) y catalogo/ (privado: sin ruta en CloudFront; lo lee el servidor).
+   y en/tienda/obra/*.html
+   (páginas por obra, rutas /tienda/obra/* y /en/tienda/obra/*) y catalogo/ (privado: sin ruta en CloudFront; lo lee el servidor).
    (No van en el bucket del sitio: cada publicación borra lo que no está en el build.)
    Uso:
      node infra/cloudfront/fotos.js crear               Bucket privado, control de acceso (OAC) y permiso solo para CloudFront.
@@ -26,7 +27,7 @@ const BUCKET = 'cucoarts-tienda-fotos';
 const OAC = 'cucoarts-tienda-fotos';
 const ORIGEN = 's3-cucoarts-tienda-fotos';
 const RUTA = '/fotos/*';
-const RUTAS = [RUTA, '/tienda/obra/*'];      // las dos salen del mismo bucket
+const RUTAS = [RUTA, '/tienda/obra/*', '/en/tienda/obra/*']; // todas salen del mismo bucket
 const POLITICA_CACHE = '658327ea-f89d-4fab-a63d-7e88639e58f6'; // administrada por AWS: CachingOptimized
 const CACHE = 'public, max-age=31536000, immutable';
 const CARPETAS = { w360: 'webp', w540: 'webp', w800: 'webp', web: 'webp', zoom: 'webp', correo: 'jpg' };
@@ -131,7 +132,7 @@ function crear() {
   aws(['s3api', 'put-bucket-policy', '--bucket', BUCKET, '--policy', tmp('cf-fotos-politica.json', {
     Version: '2012-10-17',
     Statement: [{ Sid: 'SoloCloudFront', Effect: 'Allow', Principal: { Service: 'cloudfront.amazonaws.com' }, Action: 's3:GetObject',
-      Resource: [`arn:aws:s3:::${BUCKET}/fotos/*`, `arn:aws:s3:::${BUCKET}/tienda/obra/*`], Condition: { StringEquals: { 'AWS:SourceArn': arn } } }],
+      Resource: [`arn:aws:s3:::${BUCKET}/fotos/*`, `arn:aws:s3:::${BUCKET}/tienda/obra/*`, `arn:aws:s3:::${BUCKET}/en/tienda/obra/*`], Condition: { StringEquals: { 'AWS:SourceArn': arn } } }],
   })]);
   console.log('Permiso de lectura: solo la distribución', DIST);
   console.log('LISTO crear. El sitio no cambió.');

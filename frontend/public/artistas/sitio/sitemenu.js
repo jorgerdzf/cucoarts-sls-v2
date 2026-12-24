@@ -2,7 +2,9 @@
 /* Recorrido curatorial en 5 pilares: Descubre MTY → Catálogo → Eventos y Expos → Proyectos → RIPPLE.
    Mismas secciones, orden y etiquetas que SiteMenu.tsx de la landing (si cambias una, cambia la otra). */
 (function(){
-  const LANG=(function(){try{return localStorage.getItem('cucoarts-lang')==='en'?'en':'es'}catch(e){return 'es'}})();
+  /* data-cuco-lang en <html> fija el idioma (la tienda aún no tiene inglés) */
+  const leeLang=()=>{const f=document.documentElement.dataset.cucoLang;if(f)return f;try{return localStorage.getItem('cucoarts-lang')==='en'?'en':'es'}catch(e){return 'es'}};
+  let LANG=leeLang();
   const TXT={
     es:{menu:'Menú',close:'Cerrar menú',here:'estás aquí',label:'Menú principal',city:'Ciudad',cityMore:'Más ciudades pronto',
       g1:'En Monterrey',g2:'Llévate o pide',sell:'¿Eres artista? Vende tu obra',ripple:'RIPPLE · juega y suma puntos',connect:'Escríbenos',copy:'Copiar enlace',copied:'¡Enlace copiado!',
@@ -73,7 +75,7 @@
   }
   const PIN='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
   const CHEV='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  const nav=document.querySelector('.sh-top .nav'); if(!nav)return;
+  const nav=document.querySelector('.sh-top .nav, [data-cuco-menu]'); if(!nav)return;
   const btn=document.createElement('button'); btn.type='button'; btn.className='cl-menubtn'; btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-controls','site-menu');
   btn.innerHTML='<span class="cl-menuicon" aria-hidden="true"><i></i><i></i><i></i></span><span class="cl-menutxt"></span>';
   nav.appendChild(btn);
@@ -131,6 +133,7 @@
   }
   if(WIDE.addEventListener)WIDE.addEventListener('change',()=>{if(open)load()});
   function render(){
+    LANG=leeLang();
     const t=TXT[LANG], its=items(), tab=open?0:-1;
     panel.setAttribute('aria-label',t.label);
     const list=its.map((it,i)=>(it.group?'<li class="cl-group" role="presentation">'+esc2(it.group)+'</li>':'')+'<li style="--i:'+i+'"><a class="cl-mi'+(it.current?' is-current':'')+'" data-id="'+it.id+'" href="'+esc2(it.href)+'"'+(it.ext?' rel="noopener"':'')+(it.current?' aria-current="page" title="'+esc2(t.here)+'"':'')+' tabindex="'+tab+'">'+
@@ -141,12 +144,14 @@
     const cards=its.map(it=>'<a class="cl-card" data-for="'+it.id+'" href="'+esc2(it.href)+'"'+(it.ext?' rel="noopener"':'')+' tabindex="-1" aria-hidden="true"><span class="cl-card-img"><img alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'is-empty\');this.style.display=\'none\'"><span class="cl-card-cr">'+esc2(it.prev.cr)+'</span></span>'+
       '<span class="cl-card-b"><span class="cl-card-k">'+esc2(it.prev.k)+'</span><span class="cl-card-t">'+esc2(it.prev.t)+'</span><span class="cl-card-d">'+esc2(it.prev.d)+'</span><span class="cl-card-c">'+esc2(it.prev.c)+' →</span></span></a>').join('');
     panel.innerHTML='<div class="cl-menu-in"><div class="cl-menu-top"><span class="cl-menu-logo" aria-hidden="true"></span>'+
-      '<span class="cl-city-w"><span class="cl-city is-static">'+PIN+'<span>MONTERREY</span></span></span>'+
+      '<span class="cl-city-w"><span class="cl-city is-static" role="img" aria-label="Monterrey">'+PIN+'<span aria-hidden="true">MTY</span></span></span>'+
       '<button type="button" class="cl-menu-x" aria-label="'+esc2(t.close)+'"><span aria-hidden="true">✕</span></button></div>'+
       '<div class="cl-menu-body"><ol class="cl-menu-list">'+list+'</ol><div class="cl-menu-side" aria-hidden="true">'+cards+'</div></div>'+
       '<div class="cl-menu-foot"><div class="cl-foot-main"><a href="'+esc2(lp(LANG==='en','/')+'#vende')+'" tabindex="'+tab+'">'+esc2(t.sell)+' →</a><a href="/ripple/mty" tabindex="'+tab+'">'+esc2(t.ripple)+' →</a></div>'+
       '<div class="cl-foot-sub"><a href="/nosotros" tabindex="'+tab+'">'+(LANG==='en'?'About us':'Nosotros')+'</a><span>'+esc2(t.connect)+'</span><a href="mailto:hello@cucoarts.com" tabindex="'+tab+'">hello@cucoarts.com</a><a href="https://www.instagram.com/cucoarts/" target="_blank" rel="noopener noreferrer" tabindex="'+tab+'">Instagram ↗</a><button type="button" class="cl-copy" aria-live="polite" tabindex="'+tab+'">'+esc2(t.copy)+'</button></div></div></div>';
     panel.querySelector('.cl-menu-x').onclick=close;
+    /* idioma y modo en celular (/sitio/cabecera.js) */
+    if(window.CUCOCAB)CUCOCAB.prefs(panel,{tab:tab,redibuja:()=>{render();label()}});
     /* vista previa en escritorio: al pasar o enfocar una entrada se muestra su tarjeta; al abrir, la de la página actual (o Hoy) */
     const side=panel.querySelector('.cl-menu-side');
     function show(id){const has=side.querySelector('[data-for="'+id+'"]');side.querySelectorAll('.cl-card').forEach(c=>c.classList.toggle('is-on',!!has&&c.dataset.for===id));side.classList.toggle('is-none',!has)}
@@ -167,7 +172,7 @@
   }
   function setOpen(o){
     open=o; btn.classList.toggle('is-open',o); btn.setAttribute('aria-expanded',String(o)); panel.classList.toggle('is-open',o); panel.setAttribute('aria-hidden',String(!o)); label();
-    panel.querySelectorAll('a.cl-mi,.cl-foot-main a,.cl-foot-sub a,.cl-foot-sub button,.cl-city,.cl-menu-x').forEach(el=>el.tabIndex=o?0:-1);
+    panel.querySelectorAll('a.cl-mi,.cl-foot-main a,.cl-foot-sub a,.cl-foot-sub button,.cl-city,.cl-menu-x,.cu-pref').forEach(el=>el.tabIndex=o?0:-1);
     document.body.style.overflow=o?'hidden':'';
     clearTimeout(rt); panel.classList.remove('is-ready');
     if(o){rt=setTimeout(()=>panel.classList.add('is-ready'),1000);setTimeout(()=>panel.focus({preventScroll:true}),120)}
@@ -185,5 +190,5 @@
   window.addEventListener('orientationchange',()=>{if(open)close()});
   label();
   /* el botón sigue el idioma: se actualiza cuando cambia (el menú se vuelve a dibujar al abrir) */
-  const langBtn=document.getElementById('langBtn'); if(langBtn)langBtn.addEventListener('click',()=>setTimeout(label,0));
+  new MutationObserver(()=>{LANG=leeLang();label()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

@@ -38,6 +38,24 @@ const ENVIOS = {
   },
 };
 
+/* Las mismas entregas en inglés (el comprador compró en /en/tienda). Los montos salen de tarifas.json. */
+const EN = {
+  domicilio: ['Home delivery, Monterrey area', '2 to 10 business days.'],
+  domicilio_350: ['Home delivery to Juárez, García or Santiago', '2 to 10 business days.'],
+  economico: ['Economy shipping within Mexico', `${p$(T.economico.monto)} MXN anywhere in Mexico, for unframed works on paper. 2 to 10 business days.`],
+  nacional: ['DHL shipping within Mexico', `${p$(T.nacional.monto)} MXN anywhere in Mexico by DHL. 2 to 10 business days.`],
+  recoger: ['Pick up from the artist', 'Free. The pickup place is confirmed by email.'],
+  punto: ['Agreed meeting point', 'Place and time are agreed by email.'],
+  internacional: ['Shipping to the United States, European Union or Japan', `Base rate of ${p$(T.internacional.monto)} MXN; the total is confirmed by email. 5 to 30 calendar days. Import duties are paid by the buyer.`],
+};
+for (const [id, [nombreEn, notaEn]] of Object.entries(EN)) Object.assign(ENVIOS[id], { nombreEn, notaEn });
+
+/* Idioma del pedido: lo manda el navegador y solo puede ser uno de estos dos. */
+const idioma = (v) => (v === 'en' ? 'en' : 'es');
+const envioTexto = (metodo, lang) => { const e = ENVIOS[metodo]; return lang === 'en' ? { nombre: e.nombreEn, nota: e.notaEn } : { nombre: e.nombre, nota: e.nota }; };
+/* la tienda en inglés vive en /en/tienda/ (mismo dominio) */
+const urlDe = (urlBase, lang) => (lang === 'en' ? urlBase.replace('/tienda/', '/en/tienda/') : urlBase);
+
 /* Pasos que ve el comprador. Los de entrega se marcan a mano en el panel: no hay rastreo automático de paquetería. */
 const PASOS = {
   pagado: 'Pago recibido', preparando: 'Preparando tu obra', empacada: 'Obra empacada', enviado: 'Envío realizado',
@@ -142,23 +160,23 @@ function cotizar(catalogo, items, envio) {
 
 /* Parámetros de POST /v1/checkout/sessions. https://docs.stripe.com/api/checkout/sessions/create */
 function parametrosSesion({ pedido, urlBase, expira }) {
-  const e = ENVIOS[pedido.envio.metodo];
+  const e = ENVIOS[pedido.envio.metodo], lang = idioma(pedido.lang), en = lang === 'en', t = envioTexto(pedido.envio.metodo, lang), url = urlDe(urlBase, lang);
   const linea = (nombre, monto, cantidad, extra = {}) => ({ quantity: cantidad, price_data: { currency: 'mxn', unit_amount: monto * 100, product_data: { name: nombre, ...extra } } });
   const p = {
     mode: 'payment',
     allowed_payment_method_types: ['card'],
-    locale: 'es-419',
-    line_items: pedido.items.map((l) => linea(`${l.titulo}, de ${l.artistaNombre}${l.enmarcar ? ' (enmarcado por cotizar)' : ''}`.slice(0, 250), l.precio, l.q, l.img ? { images: [l.img] } : {})),
+    locale: en ? 'en' : 'es-419',
+    line_items: pedido.items.map((l) => linea(`${l.titulo}, ${en ? 'by' : 'de'} ${l.artistaNombre}${l.enmarcar ? (en ? ' (framing to be quoted)' : ' (enmarcado por cotizar)') : ''}`.slice(0, 250), l.precio, l.q, l.img ? { images: [l.img] } : {})),
     client_reference_id: pedido.id,
     metadata: { pedido: pedido.id },
     payment_intent_data: { metadata: { pedido: pedido.id } },
     expires_at: expira,
-    success_url: `${urlBase}?session_id={CHECKOUT_SESSION_ID}#/gracias`,
-    cancel_url: `${urlBase}?cancelado=1#/carrito`,
-    custom_text: { submit: { message: e.nota + (pedido.items.some((l) => l.enmarcar) ? ' El enmarcado se cotiza aparte: hoy no se cobra.' : '') } },
+    success_url: `${url}?session_id={CHECKOUT_SESSION_ID}#/gracias`,
+    cancel_url: `${url}?cancelado=1#/carrito`,
+    custom_text: { submit: { message: t.nota + (pedido.items.some((l) => l.enmarcar) ? (en ? ' Framing is quoted separately: it is not charged today.' : ' El enmarcado se cotiza aparte: hoy no se cobra.') : '') } },
   };
   /* el domicilio y el teléfono ya se pidieron en la tienda: Stripe solo cobra */
-  if (e.monto) p.line_items.push(linea(e.nombre, e.monto, 1));
+  if (e.monto) p.line_items.push(linea(t.nombre, e.monto, 1));
   if (pedido.cliente && pedido.cliente.correo) p.customer_email = pedido.cliente.correo;
   return p;
 }
@@ -214,4 +232,4 @@ const exigirLlavePrueba = (llave) => exigirLlave(llave, 'prueba');     // la pru
 
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
-module.exports = { PAISES, LOCALES, esCorreo, zona, limpio, validarContacto, validarDireccion, opciones, PASOS, flujo, tituloPaso, RESERVA_MIN, MAX_LINEAS, ENVIOS, TRANSICIONES, ErrorTienda, repartoNormal, puedeCambiar, cotizar, parametrosSesion, formEncode, firmar, firmaValida, MODOS, exigirModo, exigirLlave, exigirLlavePrueba, sha256 };
+module.exports = { idioma, envioTexto, urlDe, PAISES, LOCALES, esCorreo, zona, limpio, validarContacto, validarDireccion, opciones, PASOS, flujo, tituloPaso, RESERVA_MIN, MAX_LINEAS, ENVIOS, TRANSICIONES, ErrorTienda, repartoNormal, puedeCambiar, cotizar, parametrosSesion, formEncode, firmar, firmaValida, MODOS, exigirModo, exigirLlave, exigirLlavePrueba, sha256 };

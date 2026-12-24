@@ -41,6 +41,11 @@ const cases = [
   ['/tienda', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
   ['/tienda/', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
   ['/tienda/app.js', 'cucoarts.com', {}, { pass: '/tienda/app.js' }],
+  ['/en/tienda', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/en/tienda/index.html' }],
+  ['/en/tienda/', 'cucoarts.com', { utm_source: { value: 'ig' } }, { redirect: 'https://cucoarts.com/en/tienda/index.html?utm_source=ig' }],
+  ['/EN/Tienda', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/en/tienda/index.html' }],
+  ['/en/tienda/envios.html', 'cucoarts.com', {}, { pass: '/en/tienda/envios.html' }],
+  ['/en/tienda/obra/florecer-mx-original-painting.html', 'cucoarts.com', {}, { pass: '/en/tienda/obra/florecer-mx-original-painting.html' }],
   ['/certificado/CA-2026-001', 'cucoarts.com', {}, { uri: '/certificado/index.html' }],
   ['/artistas', 'cucoarts.com', {}, { uri: '/artistas/directorio/index.html' }],
   ['/artistas/', 'cucoarts.com', {}, { redirect: 'https://cucoarts.com/artistas' }],
@@ -104,6 +109,34 @@ const cases = [
   ['/tienda/obra/florecer-mx-original-painting.html', 'cucoarts.com', {}, { pass: '/tienda/obra/florecer-mx-original-painting.html' }],
   ['/products/%F0%9F%9A%A6-alto-mx-original-painting', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/obra/%f0%9f%9a%a6-alto-mx-original-painting.html' }],
   ['/products/x', 'cucoarts.com', {}, { pass: '/products/x' }],
+  ['/pages/contact', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/contacto.html' }],
+  ['/pages/about-us', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/nosotros.html' }],
+  ['/pages/data-sharing-opt-out', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/privacidad.html' }],
+  ['/policies/refund-policy', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/devoluciones.html' }],
+  ['/policies/terms-of-service', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/condiciones.html' }],
+  ['/policies/privacy-policy', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/privacidad.html' }],
+  ['/policies/contact-information', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/contacto.html' }],
+  ['/collections/greometria', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html#/artista/greometria' }],
+  ['/collections/tankez77/', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html#/artista/tankez77' }],
+  ['/collections/merch', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/collections/jmr', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html#/artista/jhoseph-mata' }],
+  ['/collections/frontpage', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/blogs/noticias/querido-visitante', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/agents.md', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/sitemap.xml', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/obra/sitemap.xml' }],
+  ['/account/login', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/contacto.html' }],
+  ['/12345678/orders/abc123', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/contacto.html' }],
+  ['/cart', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html#/carrito' }],
+  ['/en/products/florecer-mx-original-painting', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/en/tienda/obra/florecer-mx-original-painting.html' }],
+  ['/en', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/en/tienda/index.html' }],
+  ['/en/policies/shipping-policy', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/en/tienda/envios.html' }],
+  ['/products/camisa-art-lover-cuco-arts', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/collections/merch/products/maripeces-wearable-art-t-shirt-size-s', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/products/cuco-arts-sketch-freak-graphic-tee-black-euro-cotton-shirt', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/index.html' }],
+  ['/products/mascaras-con-sandia-%F0%9F%8D%89-mx-original-painting', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/tienda/obra/mascaras-con-sandia-%f0%9f%8d%89-mx-original-painting.html' }],
+  ['/robots.txt', 'store.cucoarts.com', {}, { redirect: 'https://cucoarts.com/robots.txt' }],
+  ['/collections/lindara', 'store.cucoarts.com', { utm_source: { value: 'ads' }, gclid: { value: 'Cj0_abc-1' } }, { redirect: 'https://cucoarts.com/tienda/index.html?utm_source=ads&gclid=Cj0_abc-1#/artista/lindara' }],
+  ['/', 'STORE.cucoarts.com', { gclid: { value: 'x' } }, { redirect: 'https://cucoarts.com/tienda/index.html?gclid=x' }],
 ];
 let bad = 0;
 for (const [uri, host, qs, exp] of cases) {
@@ -115,4 +148,6 @@ for (const [uri, host, qs, exp] of cases) {
   console.log((ok ? 'OK   ' : 'FALLA') + '  ' + host.padEnd(17) + uri.padEnd(26) + got);
 }
 console.log(bad ? `\n${bad} caso(s) fallaron` : '\nTodos los casos pasan (' + cases.length + ')');
-process.exit(bad ? 1 : 0);
+const bytes = fs.statSync(path.join(__dirname, 'viewer-request.js')).size;
+console.log('Tamaño de la función: ' + bytes + ' de 10240 bytes');
+process.exit(bad || bytes > 10240 ? 1 : 0);

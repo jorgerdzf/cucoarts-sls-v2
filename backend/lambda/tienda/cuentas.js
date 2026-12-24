@@ -12,7 +12,7 @@ const azar = () => crypto.randomBytes(32).toString('base64url');
 function crearCuentas({ store, correo, urlBase, sal = '', mostrarEnlace = false, maxEnlacesDia = MAX_ENLACES_DIA, avisarA, ahora = () => new Date() }) {
   const seg = () => Math.floor(ahora().getTime() / 1000);
 
-  async function pedirEnlace(email, ip) {
+  async function pedirEnlace(email, ip, lang) {
     const c = L.limpio(email, 120).toLowerCase();
     if (!L.esCorreo(c)) throw new L.ErrorTienda('correo');
     for (const quien of [c, ip].filter(Boolean)) {
@@ -25,9 +25,11 @@ function crearCuentas({ store, correo, urlBase, sal = '', mostrarEnlace = false,
       if (hoy === maxEnlacesDia + 1 && avisarA) await correo.enviar({ para: avisarA, asunto: 'Tienda: se alcanzó el tope diario de correos de acceso', texto: `Hoy se pidieron más de ${maxEnlacesDia} enlaces para entrar. No se envían más hasta mañana (UTC). La compra sin cuenta sigue funcionando.` }).catch(() => {});
       throw new L.ErrorTienda('limite', 429);
     }
-    const t = azar(), enlace = urlBase + '#/entrar/' + t;
+    const t = azar(), enlace = L.urlDe(urlBase, L.idioma(lang)) + '#/entrar/' + t;
     await store.transact([{ put: { pk: 'LOGIN', sk: L.sha256(t), correo: c, vence: seg() + ENLACE_MIN * 60, expira: seg() + 3600 } }]);
-    await correo.enviar({ para: c, asunto: 'CUCO ARTS: tu enlace para entrar', texto: `Entra a tu cuenta con este enlace (sirve una vez, por ${ENLACE_MIN} minutos):\n${enlace}\n\nSi no lo pediste, ignora este correo.\nCUCO ARTS` });
+    await correo.enviar(lang === 'en'
+      ? { para: c, asunto: 'CUCO ARTS: your sign-in link', texto: `Sign in to your account with this link (it works once, for ${ENLACE_MIN} minutes):\n${enlace}\n\nIf you didn't ask for it, ignore this email.\nCUCO ARTS` }
+      : { para: c, asunto: 'CUCO ARTS: tu enlace para entrar', texto: `Entra a tu cuenta con este enlace (sirve una vez, por ${ENLACE_MIN} minutos):\n${enlace}\n\nSi no lo pediste, ignora este correo.\nCUCO ARTS` });
     return mostrarEnlace ? { enlaceLocal: enlace } : {};       // solo la prueba local; nunca en AWS
   }
 

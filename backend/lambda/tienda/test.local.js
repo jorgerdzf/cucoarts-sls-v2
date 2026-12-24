@@ -96,6 +96,32 @@ async function armar(nuevoStore, modo = 'prueba') {
 }
 
 const casos = {
+  async 'inglés: el pedido guarda el idioma; Stripe, regreso y correos al comprador salen en inglés'(x) {
+    const r = await x.comprar('unica', { lang: 'en' });
+    const p = await x.pedido(r.pedido), s = x.stripe.ver(p.sesion).params;
+    assert.strictEqual(p.lang, 'en');
+    assert.strictEqual(s.locale, 'en');
+    assert.match(s.line_items[0].price_data.product_data.name, / by /);
+    assert.strictEqual(s.line_items[1].price_data.product_data.name, 'Home delivery, Monterrey area');
+    assert.match(s.custom_text.submit.message, /business days/);
+    await x.aviso('checkout.session.completed', x.stripe.pagar(p.sesion, { correo: QUIEN.correo }));
+    const m = x.correos.find((c) => c.para === QUIEN.correo);
+    assert.match(m.asunto, /is confirmed/); assert.match(m.html, /<html lang="en">[\s\S]*Track my artwork/); assert(!/Gracias|Pedido|Entrega/.test(m.texto + m.html));
+    assert(x.correos.some((c) => c.para === 'interno@example.com' && /^Venta /.test(c.asunto)));   // lo interno sigue en español
+    await x.g.avanzar(r.pedido); await x.g.avanzar(r.pedido); await x.g.avanzar(r.pedido, { guia: { paqueteria: 'DHL', numero: '1' } });
+    assert.match(x.correos.at(-1).asunto, /your artwork is on its way/);
+    const es = await x.comprar('otra', { lang: 'fr' });                       // solo «en» o «es»
+    assert.strictEqual((await x.pedido(es.pedido)).lang, 'es');
+    assert.strictEqual(x.stripe.ver((await x.pedido(es.pedido)).sesion).params.locale, 'es-419');
+    await x.post('cuentaEnlace', { correo: QUIEN.correo, lang: 'en' });
+    assert.match(x.correos.at(-1).asunto, /sign-in link/);
+    assert.strictEqual(L.urlDe('https://cucoarts.com/tienda/index.html', 'en'), 'https://cucoarts.com/en/tienda/index.html');
+    assert((await x.post('estado', {})).envios.every((e) => e.nombreEn && e.notaEn));
+    const tb = await x.comprar('grabado', { lang: 'en', pago: 'transferencia' });
+    assert(tb.transferencia);
+    const mt = x.correos.find((c) => /how to pay your order/.test(c.asunto));
+    assert.match(mt.texto, /Total to transfer[\s\S]*Reference: PED-/); assert.match(mt.html, /View my order/);
+  },
   async 'transferencia: aparta, manda datos y se confirma a mano'(x) {
     const r = await x.comprar('unica', { pago: 'transferencia' });
     assert(r.transferencia && r.seguimiento && !r.url);

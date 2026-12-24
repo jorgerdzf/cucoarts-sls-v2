@@ -33,12 +33,15 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     return out.paqueteria || out.numero || out.url ? out : null;
   };
 
-  async function avisar(p, asunto, cuerpo) {
+  /* es y en = [asunto, cuerpo]; sale en el idioma en que se hizo el pedido */
+  async function avisar(p, es, en) {
     const c = p.cliente || {};
     if (!c.correo) return false;
-    const t = await dominio.asegurarSeguimiento(p);
-    await correo.enviar({ para: c.correo, asunto: `CUCO ARTS: ${asunto} (${p.id})`, texto: `${cuerpo}\n\nSigue tu obra aquí (enlace privado):\n${dominio.enlace(t)}\n\nDudas: hello@cucoarts.com\nCUCO ARTS`,
-      html: plantilla({ urlBase: dominio.enlace('').replace(/#.*$/, ''), titulo: asunto.charAt(0).toUpperCase() + asunto.slice(1), parrafos: String(cuerpo).split('\n').filter(Boolean), boton: { texto: 'Ver mi pedido', url: dominio.enlace(t) }, nota: 'Pedido ' + p.id }) });
+    const ing = p.lang === 'en', [asunto, cuerpo] = ing ? en : es;
+    const url = dominio.enlace(await dominio.asegurarSeguimiento(p), p.lang);
+    await correo.enviar({ para: c.correo, asunto: `CUCO ARTS: ${asunto} (${p.id})`,
+      texto: `${cuerpo}\n\n${ing ? 'Track your artwork here (private link)' : 'Sigue tu obra aquí (enlace privado)'}:\n${url}\n\n${ing ? 'Questions' : 'Dudas'}: hello@cucoarts.com\nCUCO ARTS`,
+      html: plantilla({ urlBase: dominio.enlace('').replace(/#.*$/, ''), lang: p.lang, titulo: asunto.charAt(0).toUpperCase() + asunto.slice(1), parrafos: String(cuerpo).split('\n').filter(Boolean), boton: { texto: ing ? 'View my order' : 'Ver mi pedido', url }, nota: (ing ? 'Order ' : 'Pedido ') + p.id }) });
     return true;
   }
 
@@ -51,8 +54,9 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     await cambiar(p, { ...conEstado(p, a), ...(g ? { guia: g } : {}) });
     const nuevo = await leer(id);
     let avisado = false;
-    if (aviso && a === 'enviado') avisado = await avisar(nuevo, 'tu obra va en camino', 'Ya enviamos tu obra.' + (g ? `\nPaquetería: ${g.paqueteria || 'por confirmar'}\nGuía: ${g.numero || 'por confirmar'}${g.url ? '\nRastreo: ' + g.url : ''}` : ''));
-    if (aviso && a === 'listo_recoger') avisado = await avisar(nuevo, 'tu obra está lista', 'Tu obra está lista. Te escribimos para acordar el lugar y la hora.');
+    if (aviso && a === 'enviado') avisado = await avisar(nuevo, ['tu obra va en camino', 'Ya enviamos tu obra.' + (g ? `\nPaquetería: ${g.paqueteria || 'por confirmar'}\nGuía: ${g.numero || 'por confirmar'}${g.url ? '\nRastreo: ' + g.url : ''}` : '')],
+      ['your artwork is on its way', 'We have shipped your artwork.' + (g ? `\nCarrier: ${g.paqueteria || 'to be confirmed'}\nTracking number: ${g.numero || 'to be confirmed'}${g.url ? '\nTracking link: ' + g.url : ''}` : '')]);
+    if (aviso && a === 'listo_recoger') avisado = await avisar(nuevo, ['tu obra está lista', 'Tu obra está lista. Te escribimos para acordar el lugar y la hora.'], ['your artwork is ready', "Your artwork is ready. We'll email you to agree on a place and time."]);
     return { estado: a, avisado };
   }
 
@@ -78,7 +82,8 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
       { del: { pk: 'PEND', sk: p.id } },
       ...p.items.map((l) => ({ update: { pk: 'PIEZA', sk: l.pieza }, add: { libres: l.q, reservadas: -l.q }, si: [['reservadas', '>=', l.q]] })),
     ]);
-    return { estado: 'cancelado', avisado: await avisar(await leer(id), 'liberamos tu apartado', 'No registramos tu transferencia, así que la obra volvió a la venta. Si ya pagaste, responde este correo con tu comprobante.') };
+    return { estado: 'cancelado', avisado: await avisar(await leer(id), ['liberamos tu apartado', 'No registramos tu transferencia, así que la obra volvió a la venta. Si ya pagaste, responde este correo con tu comprobante.'],
+      ['your hold was released', "We didn't receive your transfer, so the artwork is back on sale. If you already paid, reply to this email with your receipt."]) };
   }
 
   /* Para corregir un clic equivocado: borra la fecha del paso que se deshace. */
@@ -100,7 +105,9 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     const p = await leer(id);
     if (!CERRADOS.includes(estado) || p.estado === 'pendiente_pago' || p.estado === 'pendiente_transferencia' || !L.puedeCambiar(p.estado, estado)) throw new L.ErrorTienda('cambio', 409);
     await cambiar(p, conEstado(p, estado));
-    const avisado = aviso ? await avisar(await leer(id), estado === 'cancelado' ? 'tu pedido se canceló' : 'registramos tu reembolso', estado === 'cancelado' ? 'Cancelamos tu pedido. Te escribimos sobre tu pago.' : 'Registramos el reembolso de tu pedido.') : false;
+    const avisado = aviso ? await avisar(await leer(id), ...(estado === 'cancelado'
+      ? [['tu pedido se canceló', 'Cancelamos tu pedido. Te escribimos sobre tu pago.'], ['your order was cancelled', "We cancelled your order. We'll write to you about your payment."]]
+      : [['registramos tu reembolso', 'Registramos el reembolso de tu pedido.'], ['your refund is recorded', 'We recorded the refund for your order.']])) : false;
     return { estado, avisado };
   }
 
@@ -133,8 +140,9 @@ function crearGestion({ store, catalogo, correo, dominio, ahora = () => new Date
     const nuevoPrecio = !p.marco || p.marco.precio !== n;
     await cambiar(p, { marco: { precio: n, cobrado: !!yaCobrado } });
     const obras = p.items.filter((l) => l.enmarcar).map((l) => l.titulo).join(', ');
-    const avisado = nuevoPrecio && !yaCobrado ? await avisar(await leer(id), 'precio de tu enmarcado',
-      `El enmarcado de ${obras} cuesta ${pesos(n)}. Todavía no se te ha cobrado: responde a hello@cucoarts.com para confirmarlo y te mandamos los datos para transferencia o una liga de pago. También puedes dejar la obra sin marco.`) : false;
+    const avisado = nuevoPrecio && !yaCobrado ? await avisar(await leer(id), ['precio de tu enmarcado',
+      `El enmarcado de ${obras} cuesta ${pesos(n)}. Todavía no se te ha cobrado: responde a hello@cucoarts.com para confirmarlo y te mandamos los datos para transferencia o una liga de pago. También puedes dejar la obra sin marco.`],
+    ['your framing price', `Framing for ${obras} costs ${pesos(n)}. You have not been charged yet: reply to hello@cucoarts.com to confirm it and we will send you bank transfer details or a payment link. You can also keep the work unframed.`]) : false;
     return { avisado };
   }
 

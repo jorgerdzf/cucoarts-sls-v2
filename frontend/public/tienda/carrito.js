@@ -4,8 +4,11 @@ window.Carrito=(function(){
 "use strict";
 const API=window.TIENDA_API;
 const C={activo:false};
+const {tr,dato}=I18N;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mxn=n=>"$"+n.toLocaleString("es-MX")+" MXN";
+const mxn=n=>"$"+n.toLocaleString("en-US")+" MXN";
+/* nombre y nota de cada entrega: el servidor manda los dos idiomas */
+const envioDe=(id,def)=>{const e=((estado&&estado.envios)||[]).find(x=>x.id===id);return e?{nombre:I18N.en?e.nombreEn||e.nombre:e.nombre,nota:I18N.en?e.notaEn||e.nota:e.nota}:{nombre:def,nota:""}};
 const lee=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
 const pon=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let items=lee("cucoarts-carrito",[]), pend=lee("cucoarts-pago",null), envio=lee("cucoarts-envio","domicilio");
@@ -40,22 +43,14 @@ C.iniciar=async function(lista){
   items=items.filter(i=>obras.has(i.h)&&!obras.get(i.h).ubic);
   try{await refresca()}catch(e){return}
   C.activo=true;
-  /* carrito y cuenta: iconos fijos arriba a la derecha, a la vista aunque se baje */
-  const ico=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  document.querySelector(".top").insertAdjacentHTML("beforeend",`<div class="iconos-top"><a href="#/cuenta" data-nav="cuenta" aria-label="Mi cuenta">${ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</a><a href="#/carrito" data-nav="carrito" id="irCarrito">${ico('<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>')}<span class="globo" id="globo"></span></a></div>`);
-  document.body.classList.add("con-iconos");
   const pie=document.getElementById("corte");
-  if(pie&&!real())pie.textContent="Tienda de prueba · "+avisoModo();
+  if(pie&&!real())pie.textContent=tr("Tienda de prueba · {a}",{a:avisoModo()});
   insignia();
 };
-function insignia(){
-  const g=document.getElementById("globo");if(!g)return;
-  const n=items.reduce((s,i)=>s+i.q,0);
-  g.textContent=n;g.hidden=!n;
-  document.getElementById("irCarrito").setAttribute("aria-label",n?`Carrito, ${n} ${n===1?"pieza":"piezas"}`:"Carrito, vacío");
-}
+/* los botones de cuenta y carrito los pone /sitio/cabecera.js */
+function insignia(){window.CUCOCAB&&CUCOCAB.pinta(items.reduce((s,i)=>s+i.q,0))}
 const real=()=>!!estado&&estado.modo==="real";   /* cobros de verdad: sin avisos de prueba */
-const avisoModo=()=>estado&&estado.modo==="simulado"?"Pago simulado local: no es Stripe y no se cobra nada.":"Stripe en modo de prueba: no se hacen cobros reales.";
+const avisoModo=()=>tr(estado&&estado.modo==="simulado"?"Pago simulado local: no es Stripe y no se cobra nada.":"Stripe en modo de prueba: no se hacen cobros reales.");
 
 /* lada entre paréntesis: 2 dígitos en Monterrey, CDMX y Guadalajara; 3 en el resto de México. Otros países se dejan como se escriben. */
 const telBonito=v=>{let d=v.replace(/\D/g,"");const mas=v.trim().startsWith("+");
@@ -66,10 +61,10 @@ const telBonito=v=>{let d=v.replace(/\D/g,"");const mas=v.trim().startsWith("+")
   return `(${d.slice(0,n)}) ${d.slice(n,6)}-${d.slice(6)}`};
 
 /* ---------- botones de la ficha ---------- */
-const botonAgregar=h=>enCarrito(h)?`<a class="pill ancho" href="#/carrito">En tu carrito · ver</a>`:`<button type="button" class="pill ancho" data-agregar="${esc(h)}">Agregar al carrito</button>`;
-C.botones=o=>`<div class="vendido"><button type="button" class="comprar" id="bComprar" data-comprar="${esc(o.h)}">Comprar</button>${botonAgregar(o.h)}</div>
-  <p class="nota mono mut">Pago con tarjeta en la página del cobrador</p>`;
-C.botonFijo=o=>`<button type="button" class="comprar" data-comprar="${esc(o.h)}">Comprar</button>`;
+const botonAgregar=h=>enCarrito(h)?`<a class="pill ancho" href="#/carrito">${tr("En tu carrito · ver")}</a>`:`<button type="button" class="pill ancho" data-agregar="${esc(h)}">${tr("Agregar al carrito")}</button>`;
+C.botones=o=>`<div class="vendido"><button type="button" class="comprar" id="bComprar" data-comprar="${esc(o.h)}">${tr("Comprar")}</button>${botonAgregar(o.h)}</div>
+  <p class="nota mono mut">${tr("Pago con tarjeta en la página del cobrador")}</p>`;
+C.botonFijo=o=>`<button type="button" class="comprar" data-comprar="${esc(o.h)}">${tr("Comprar")}</button>`;
 C.miPago=h=>C.activo&&mio(h);
 
 function agrega(h){
@@ -82,7 +77,7 @@ document.addEventListener("click",e=>{
     agrega(a.dataset.agregar);
     a.outerHTML=botonAgregar(a.dataset.agregar);
     document.querySelector("#contenido .info a.pill.ancho")?.focus({preventScroll:true});
-    anuncia("Agregada a tu carrito");
+    anuncia(tr("Agregada a tu carrito"));
   }else if(b){agrega(b.dataset.comprar);location.hash="#/carrito"}
 });
 function anuncia(t){
@@ -93,21 +88,21 @@ function anuncia(t){
 
 /* ---------- vista de carrito ---------- */
 const ERRORES={no_disponible:"Alguien más está pagando o ya compró una de tus piezas. Quítala para continuar.",limite:"Hubo demasiados intentos seguidos. Espera un rato y vuelve a probar.",cobrador:"El cobrador no respondió. No se hizo ningún cargo; inténtalo de nuevo.",cantidad:"No hay tantas unidades disponibles.",cotizar_envio:"Una de tus piezas necesita cotizar su envío antes de cobrarse. Quítala para continuar."};
-const texto=e=>ERRORES[e.message]||"No se pudo completar. No se hizo ningún cargo; inténtalo de nuevo.";
-const vacio=()=>`<p class="vacio">Tu carrito está vacío.</p><div class="mas"><a class="pill" href="#/">Ver las obras</a></div>`;
+const texto=e=>tr(ERRORES[e.message]||"No se pudo completar. No se hizo ningún cargo; inténtalo de nuevo.");
+const vacio=()=>`<p class="vacio">${tr("Tu carrito está vacío.")}</p><div class="mas"><a class="pill" href="#/">${tr("Ver las obras")}</a></div>`;
 const linea=l=>{
   const o=obras.get(l.h),falta=l.libres<l.q,max=Math.min(l.libres,20);
   return `<li class="linea${falta?" falta":""}"><a class="marco-img" href="#/obra/${esc(l.h)}" tabindex="-1" aria-hidden="true">${o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,200))}" alt="">`:""}</a>
-   <div><h2><a href="#/obra/${esc(l.h)}">${esc(l.titulo)}</a></h2><span class="autor mut">${esc(l.artistaNombre)}</span>
+   <div><h2><a href="#/obra/${esc(l.h)}">${esc(l.titulo)}</a></h2><span class="autor mut">${esc(dato(l.artistaNombre))}</span>
     <span class="precio-l mono">${mxn(l.precio*l.q)}</span>
-    ${falta?`<p class="aviso">${l.estado==="reservada"?"Apartada en este momento":l.libres>0?"Solo quedan "+l.libres:"Ya encontró casa"}</p>`:""}
-    <div class="linea-acc">${max>1?`<label>Cantidad <select data-q="${esc(l.h)}">${Array.from({length:max},(_,i)=>`<option${i+1===l.q?" selected":""}>${i+1}</option>`).join("")}</select></label>`:""}
-    <button type="button" class="liga" data-quitar="${esc(l.h)}" aria-label="Quitar ${esc(l.titulo)}">Quitar</button></div>
-    ${enmarcable(o)?`<label class="enmarcar"><input type="checkbox" data-marco="${esc(l.h)}"${enCarrito(l.h)?.marco?" checked":""}><span>Quiero enmarcarla<small class="mono mut">Te cotizamos y se cobra aparte, solo si la apruebas.${(estado.economicas||[]).includes(l.h)?" Fuera del área de Monterrey, el envío pasa de $250 a $650.":""}</small></span></label>`:""}</div></li>`;
+    ${falta?`<p class="aviso">${l.estado==="reservada"?tr("Apartada en este momento"):l.libres>0?tr("Solo quedan {n}",{n:l.libres}):tr("Ya encontró casa")}</p>`:""}
+    <div class="linea-acc">${max>1?`<label>${tr("Cantidad")} <select data-q="${esc(l.h)}">${Array.from({length:max},(_,i)=>`<option${i+1===l.q?" selected":""}>${i+1}</option>`).join("")}</select></label>`:""}
+    <button type="button" class="liga" data-quitar="${esc(l.h)}" aria-label="${esc(tr("Quitar {t}",{t:l.titulo}))}">${tr("Quitar")}</button></div>
+    ${enmarcable(o)?`<label class="enmarcar"><input type="checkbox" data-marco="${esc(l.h)}"${enCarrito(l.h)?.marco?" checked":""}><span>${tr("Quiero enmarcarla")}<small class="mono mut">${tr("Te cotizamos y se cobra aparte, solo si la apruebas.")}${(estado.economicas||[]).includes(l.h)?tr(" Fuera del área de Monterrey, el envío pasa de $250 a $650."):""}</small></span></label>`:""}</div></li>`;
 };
 /* sin marco incluido y que se pueda enmarcar (no escultura, relieve ni objeto) */
 const enmarcable=o=>o.marco!=="incluido"&&!/escultura|relieve|objeto|acero/i.test(o.tecnica||"");
-const horaDe=s=>new Date(s*1000).toLocaleTimeString("es-MX",{hour:"numeric",minute:"2-digit"});
+const horaDe=s=>new Date(s*1000).toLocaleTimeString(I18N.local,{hour:"numeric",minute:"2-digit"});
 
 /* cotiza en el servidor; con destino, además dice qué entregas existen para ese lugar */
 async function cotiza(destino){
@@ -127,17 +122,17 @@ async function cargaCarrito(main,yo,cab,destino){
   }catch(e){
     if(yo!==turno)return null;
     if(e.message==="cotizar_envio"){const fuera=(e.datos&&e.datos.items)||[];items=items.filter(i=>!fuera.includes(i.h));guarda();if(fuera.length)return cargaCarrito(main,yo,cab,destino)}
-    if(e.message==="obra_desconocida"||e.message==="cantidad"){items=[];guarda();return{vacio:true,aviso:"El catálogo cambió y vaciamos tu carrito."}}
-    main.innerHTML=cab+`<p class="vacio" role="alert">No pudimos consultar el carrito. Recarga para intentar de nuevo.</p>`;return null;
+    if(e.message==="obra_desconocida"||e.message==="cantidad"){items=[];guarda();return{vacio:true,aviso:tr("El catálogo cambió y vaciamos tu carrito.")}}
+    main.innerHTML=cab+`<p class="vacio" role="alert">${tr("No pudimos consultar el carrito. Recarga para intentar de nuevo.")}</p>`;return null;
   }
 }
-const pendienteHtml=()=>pend?`<div class="pendiente"><p><b>Tienes un pago sin terminar.</b> Tus piezas siguen apartadas hasta las ${horaDe(pend.expira).replace(/\.$/,"")}.</p><button type="button" class="pill" id="bLiberar">Liberar las piezas</button></div>`:"";
-const devoluciones=`<div class="plegables"><details><summary>Devoluciones</summary><p>Tienes 30 días desde que recibes la obra para pedir una devolución; el envío de regreso corre por tu cuenta. Si llega dañada, avisa dentro de las 48 horas.</p><p><a href="devoluciones.html" target="_blank" rel="noopener">Condiciones completas</a></p></details></div>`;
+const pendienteHtml=()=>pend?`<div class="pendiente"><p><b>${tr("Tienes un pago sin terminar.")}</b> ${tr("Tus piezas siguen apartadas hasta las {h}.",{h:horaDe(pend.expira).replace(/\.$/,"")})}</p><button type="button" class="pill" id="bLiberar">${tr("Liberar las piezas")}</button></div>`:"";
+const devoluciones=`<div class="plegables"><details><summary>${tr("Devoluciones")}</summary><p>${tr("Tienes 30 días desde que recibes la obra para pedir una devolución; el envío de regreso corre por tu cuenta. Si llega dañada, avisa dentro de las 48 horas.")}</p><p><a href="devoluciones.html" target="_blank" rel="noopener">${tr("Condiciones completas")}</a></p></details></div>`;
 
 C.vista=async function(main,aviso){
   const yo=++turno;
-  const cab=`<div class="cabeza"><h1>Tu carrito</h1></div>`;
-  if(!main.querySelector(".carro"))main.innerHTML=cab+`<p class="vacio" role="status">Cargando…</p>`;
+  const cab=`<div class="cabeza"><h1>${tr("Tu carrito")}</h1></div>`;
+  if(!main.querySelector(".carro"))main.innerHTML=cab+`<p class="vacio" role="status">${tr("Cargando…")}</p>`;
   const c=await cargaCarrito(main,yo,cab);if(!c)return;
   aviso=aviso||c.aviso;
   const nota=aviso?`<p class="pendiente" role="alert">${esc(aviso)}</p>`:"";
@@ -147,16 +142,16 @@ C.vista=async function(main,aviso){
     main.innerHTML=cab+nota+pendienteHtml()+`<div class="carro">
      <ul class="lineas">${c.lineas.map(linea).join("")}</ul>
      <div class="resumen">
-      <dl class="totales"><div class="total"><dt>Subtotal</dt><dd>${mxn(c.subtotal)}</dd></div></dl>
-      <p class="mono mut">La entrega se calcula con tu domicilio en el siguiente paso.</p>
-      ${hayFalta?`<p class="aviso" role="status">Quita las piezas que ya no están para continuar.</p><button type="button" class="comprar" disabled>Continuar compra</button>`:`<a class="comprar" href="#/comprar">Continuar compra</a>`}
+      <dl class="totales"><div class="total"><dt>${tr("Subtotal")}</dt><dd>${mxn(c.subtotal)}</dd></div></dl>
+      <p class="mono mut">${tr("La entrega se calcula con tu domicilio en el siguiente paso.")}</p>
+      ${hayFalta?`<p class="aviso" role="status">${tr("Quita las piezas que ya no están para continuar.")}</p><button type="button" class="comprar" disabled>${tr("Continuar compra")}</button>`:`<a class="comprar" href="#/comprar">${tr("Continuar compra")}</a>`}
       ${devoluciones}
      </div></div>`;
   }
   enlaza(main);
 };
 function enlaza(main){
-  main.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=async()=>{items=items.filter(i=>i.h!==b.dataset.quitar);guarda();await C.vista(main);(main.querySelector("[data-quitar]")||main).focus({preventScroll:true});anuncia("Pieza quitada del carrito")});
+  main.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=async()=>{items=items.filter(i=>i.h!==b.dataset.quitar);guarda();await C.vista(main);(main.querySelector("[data-quitar]")||main).focus({preventScroll:true});anuncia(tr("Pieza quitada del carrito"))});
   main.querySelectorAll("[data-q]").forEach(s=>s.onchange=async()=>{const h=s.dataset.q;enCarrito(h).q=+s.value;guarda();await C.vista(main);main.querySelector(`[data-q="${h}"]`)?.focus({preventScroll:true})});
   main.querySelectorAll("[data-marco]").forEach(c=>c.onchange=()=>{const i=enCarrito(c.dataset.marco);if(i){i.marco=c.checked;guarda()}});
   const lib=main.querySelector("#bLiberar");if(lib)lib.onclick=async()=>{lib.disabled=true;await libera();await C.vista(main)};
@@ -189,9 +184,9 @@ function calienta(){
   calentado=Date.now();
   api("/direcciones",{q:""}).catch(()=>{});api("/direcciones/elegir",{id:""}).catch(()=>{});
 }
-const nombrePais=p=>{try{return new Intl.DisplayNames(["es"],{type:"region"}).of(p)}catch(e){return p}};
+const nombrePais=p=>{try{return new Intl.DisplayNames([I18N.lang],{type:"region"}).of(p)}catch(e){return p}};
 const CAMPOS={correo:"Revisa tu correo.",nombre:"Escribe tu nombre.",telefono:"El teléfono necesita al menos 10 dígitos.",codigo_postal:"Revisa el código postal (en México son 5 dígitos).",direccion:"Completa calle, número y ciudad.",colonia:"Escribe tu colonia.",pais:"Todavía no enviamos a ese país.",sin_transferencia:"Por ahora no recibimos transferencias. Paga con tarjeta.",transferencias_abiertas:"Ya tienes dos apartados sin pagar con ese correo. Paga uno o espera a que se libere.",envio:"Esa entrega ya no aplica a tu domicilio. Elige otra.",limite:"Hubo demasiados intentos seguidos. Espera un rato y vuelve a probar."};
-const avisoPrivacidad=`<p class="mono mut centro">Usamos tus datos para tu pedido y tu cuenta. <a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></p>`;
+const avisoPrivacidad=`<p class="mono mut centro">${tr("Usamos tus datos para tu pedido y tu cuenta.")} <a href="privacidad.html" target="_blank" rel="noopener">${tr("Aviso de privacidad")}</a></p>`;
 const campo=(id,etiqueta,valor,extra="")=>`<label class="campo">${etiqueta}<input name="${id}" value="${esc(valor)}" ${extra}></label>`;
 const contactoOk=()=>!!compra.contacto;
 const entregaOk=()=>!!compra.entregaLista;
@@ -201,8 +196,8 @@ const dirTexto=d=>[d.line1,d.interior&&"Int. "+d.interior,d.colonia,d.line2,d.po
 const o1=c=>{const o=obras.get(c.lineas[0].h);return o&&o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,160))}" alt="">`:""};
 C.comprar=async function(main,foco){
   const yo=++turno;
-  const cab=`<div class="cabeza"><h1>Finalizar compra</h1></div>`;
-  if(!main.querySelector(".pasos"))main.innerHTML=cab+`<p class="vacio" role="status">Cargando…</p>`;
+  const cab=`<div class="cabeza"><h1>${tr("Finalizar compra")}</h1></div>`;
+  if(!main.querySelector(".pasos"))main.innerHTML=cab+`<p class="vacio" role="status">${tr("Cargando…")}</p>`;
   if(sesion()&&!cuenta){
     await traeCuenta();if(yo!==turno)return;
     if(cuenta&&!compra.contacto){const p=cuenta.perfil||{};compra.previo={correo:cuenta.correo,nombre:p.nombre,telefono:p.telefono};compra.direccion=compra.direccion||p.direccion||undefined}
@@ -214,67 +209,67 @@ C.comprar=async function(main,foco){
   if(entregaOk()&&!c.opciones.length){compra.entregaLista=false;guardaS()}
   const actual=!contactoOk()?1:!entregaOk()?2:3;
   const q=compra.contacto||compra.previo||(cuenta?{correo:cuenta.correo}:{}), d=compra.direccion||{}, pais=d.country||"MX";
-  const cab_=(n,t,hecho)=>`<div class="paso-cab"><h2 tabindex="-1" id="p${n}">${n}. ${t}</h2>${hecho?`<button type="button" class="liga" data-editar="${n}">Editar</button>`:""}</div>`;
+  const cab_=(n,t,hecho)=>`<div class="paso-cab"><h2 tabindex="-1" id="p${n}">${n}. ${t}</h2>${hecho?`<button type="button" class="liga" data-editar="${n}">${tr("Editar")}</button>`:""}</div>`;
 
-  const paso1=actual===1?`${cab_(1,"Tus datos")}
-    <p class="mono mut">${cuenta?"Entraste como "+esc(cuenta.correo)+". Puedes usar otro correo para este pedido.":`¿Ya tienes cuenta? <a href="#/cuenta">Entrar</a>. También puedes comprar sin ella.`}</p>
+  const paso1=actual===1?`${cab_(1,tr("Tus datos"))}
+    <p class="mono mut">${cuenta?tr("Entraste como {c}. Puedes usar otro correo para este pedido.",{c:esc(cuenta.correo)}):`${tr("¿Ya tienes cuenta?")} <a href="#/cuenta">${tr("Entrar")}</a>. ${tr("También puedes comprar sin ella.")}`}</p>
     <form id="f1" class="forma">
-     ${campo("correo","Correo",q.correo||"",'type="email" autocomplete="email" required maxlength="120"')}
-     ${campo("nombre","Nombre y apellido",q.nombre||"",'autocomplete="name" required minlength="2" maxlength="80"')}
-     ${campo("telefono","Teléfono (WhatsApp)",q.telefono||"",'type="tel" autocomplete="tel" required minlength="10" maxlength="25"')}
-     <button class="comprar">Continuar a la entrega</button></form>${avisoPrivacidad}`
-   :`${cab_(1,"Tus datos",true)}<p>${esc(compra.contacto.nombre)}<br><span class="mut">${esc(compra.contacto.correo)} · ${esc(telBonito(compra.contacto.telefono))}</span></p>`;
+     ${campo("correo",tr("Correo"),q.correo||"",'type="email" autocomplete="email" required maxlength="120"')}
+     ${campo("nombre",tr("Nombre y apellido"),q.nombre||"",'autocomplete="name" required minlength="2" maxlength="80"')}
+     ${campo("telefono",tr("Teléfono (WhatsApp)"),q.telefono||"",'type="tel" autocomplete="tel" required minlength="10" maxlength="25"')}
+     <button class="comprar">${tr("Continuar a la entrega")}</button></form>${avisoPrivacidad}`
+   :`${cab_(1,tr("Tus datos"),true)}<p>${esc(compra.contacto.nombre)}<br><span class="mut">${esc(compra.contacto.correo)} · ${esc(telBonito(compra.contacto.telefono))}</span></p>`;
 
-  let paso2=cab_(2,"Entrega",actual===3);
+  let paso2=cab_(2,tr("Entrega"),actual===3);
   if(actual===2){
     const sel=c.opciones.includes(c.envio.metodo)?c.envio.metodo:null;
-    paso2+=`<fieldset class="modo"><legend class="sr">¿Cómo la quieres recibir?</legend>
-      <label class="opcion"><input type="radio" name="modo" value="envio"${compra.recoger?"":" checked"}><span>Enviármela a un domicilio</span></label>
-      <label class="opcion"><input type="radio" name="modo" value="recoger"${compra.recoger?" checked":""}><span>La recojo en Monterrey</span></label></fieldset>
+    paso2+=`<fieldset class="modo"><legend class="sr">${tr("¿Cómo la quieres recibir?")}</legend>
+      <label class="opcion"><input type="radio" name="modo" value="envio"${compra.recoger?"":" checked"}><span>${tr("Enviármela a un domicilio")}</span></label>
+      <label class="opcion"><input type="radio" name="modo" value="recoger"${compra.recoger?" checked":""}><span>${tr("La recojo en Monterrey")}</span></label></fieldset>
      ${compra.recoger||sel||!estado.direcciones?"":`<div class="forma buscador">
-      <div class="combo"><label class="campo">Calle y número<input id="buscaDir" type="text" autocomplete="off" maxlength="100" placeholder="Ej. Padre Mier 1000, Monterrey" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugerencias"></label>
+      <div class="combo"><label class="campo">${tr("Calle y número")}<input id="buscaDir" type="text" autocomplete="off" maxlength="100" placeholder="${tr("Ej. Padre Mier 1000, Monterrey")}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugerencias"></label>
       <ul id="sugerencias" class="sugerencias" role="listbox" hidden></ul></div>
-      <p class="mono mut" id="avisoDir" role="status">Elige una sugerencia y confirma tus datos. La búsqueda usa Amazon Location.</p></div>
-      <p class="mono mut o-cp">o empieza por tu código postal</p>`}
+      <p class="mono mut" id="avisoDir" role="status">${tr("Elige una sugerencia y confirma tus datos. La búsqueda usa Amazon Location.")}</p></div>
+      <p class="mono mut o-cp">${tr("o empieza por tu código postal")}</p>`}
      ${compra.recoger?"":`<form id="f2" class="forma corta">
-      <label class="campo">País<select name="country" autocomplete="country">${estado.paises.map(p=>`<option value="${p}"${p===pais?" selected":""}>${esc(nombrePais(p))}</option>`).join("")}</select></label>
-      ${campo("postal_code","Código postal",d.postal_code||"",'autocomplete="postal-code" inputmode="numeric" required minlength="3" maxlength="12"')}
-      <button class="${sel?"pill ancho":"comprar"}">${sel?"Cambiar código postal":"Ver entregas y precios"}</button></form>`}
-     ${sel?`<div id="resto"><fieldset class="metodos"><legend>Entrega</legend>${estado.envios.filter(e=>c.opciones.includes(e.id)).map(e=>`<label class="opcion"><input type="radio" name="envio" value="${esc(e.id)}"${e.id===sel?" checked":""}><span>${esc(e.nombre)}<small class="mono mut">${esc(e.nota)}</small></span><b class="mono">${e.monto?mxn(e.monto):"Gratis"}</b></label>`).join("")}</fieldset>
+      <label class="campo">${tr("País")}<select name="country" autocomplete="country">${estado.paises.map(p=>`<option value="${p}"${p===pais?" selected":""}>${esc(nombrePais(p))}</option>`).join("")}</select></label>
+      ${campo("postal_code",tr("Código postal"),d.postal_code||"",'autocomplete="postal-code" inputmode="numeric" required minlength="3" maxlength="12"')}
+      <button class="${sel?"pill ancho":"comprar"}">${tr(sel?"Cambiar código postal":"Ver entregas y precios")}</button></form>`}
+     ${sel?`<div id="resto"><fieldset class="metodos"><legend>${tr("Entrega")}</legend>${estado.envios.filter(e=>c.opciones.includes(e.id)).map(e=>`<label class="opcion"><input type="radio" name="envio" value="${esc(e.id)}"${e.id===sel?" checked":""}><span>${esc(envioDe(e.id).nombre)}<small class="mono mut">${esc(envioDe(e.id).nota)}</small></span><b class="mono">${e.monto?mxn(e.monto):tr("Gratis")}</b></label>`).join("")}</fieldset>
       <form id="f3" class="forma">${compra.recoger?"":`
-       <div class="combo">${campo("line1","Calle y número",d.line1||"",`autocomplete="${estado.direcciones&&pais==="MX"?"off":"address-line1"}" required minlength="3" maxlength="120"${estado.direcciones&&pais==="MX"?' role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugerencias3"':""}`)}
+       <div class="combo">${campo("line1",tr("Calle y número"),d.line1||"",`autocomplete="${estado.direcciones&&pais==="MX"?"off":"address-line1"}" required minlength="3" maxlength="120"${estado.direcciones&&pais==="MX"?' role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugerencias3"':""}`)}
        ${estado.direcciones&&pais==="MX"?'<ul id="sugerencias3" class="sugerencias" role="listbox" hidden></ul>':""}</div>
-       ${estado.direcciones&&pais==="MX"?'<p class="mono mut" id="avisoDir3" role="status">Al escribir calle y número te sugerimos el resto.</p>':""}
-       ${campo("interior","Número interior o depto. (opcional)",d.interior||"",'autocomplete="off" maxlength="20"')}
-       ${campo("colonia","Colonia",d.colonia||"",`autocomplete="address-level3" maxlength="80"${pais==="MX"?' required minlength="2"':""}`)}
-       ${campo("line2","Referencias (opcional)",d.line2||"",'autocomplete="address-line2" maxlength="120"')}
-       ${campo("city","Ciudad o municipio",d.city||"",'autocomplete="address-level2" required minlength="2" maxlength="60"')}
-       ${campo("state","Estado",d.state||"",'autocomplete="address-level1" maxlength="60"')}`}
-       ${cuenta&&compra.contacto.correo.toLowerCase()===cuenta.correo?`<label class="enmarcar"><input type="checkbox" id="recordar" checked><span>Guardar estos datos en mi cuenta</span></label>`:""}
-       <button class="comprar">Continuar al pago</button></form></div>`:""}`;
-  }else if(actual===3)paso2+=`<p>${esc(c.envio.nombre)} · <b>${c.envio.monto?mxn(c.envio.monto):"Gratis"}</b>${compra.recoger?"":`<br><span class="mut">${esc(dirTexto(compra.direccion))}</span>`}</p>`;
+       ${estado.direcciones&&pais==="MX"?'<p class="mono mut" id="avisoDir3" role="status">${tr("Al escribir calle y número te sugerimos el resto.")}</p>':""}
+       ${campo("interior",tr("Número interior o depto. (opcional)"),d.interior||"",'autocomplete="off" maxlength="20"')}
+       ${campo("colonia",tr("Colonia"),d.colonia||"",`autocomplete="address-level3" maxlength="80"${pais==="MX"?' required minlength="2"':""}`)}
+       ${campo("line2",tr("Referencias (opcional)"),d.line2||"",'autocomplete="address-line2" maxlength="120"')}
+       ${campo("city",tr("Ciudad o municipio"),d.city||"",'autocomplete="address-level2" required minlength="2" maxlength="60"')}
+       ${campo("state",tr("Estado"),d.state||"",'autocomplete="address-level1" maxlength="60"')}`}
+       ${cuenta&&compra.contacto.correo.toLowerCase()===cuenta.correo?`<label class="enmarcar"><input type="checkbox" id="recordar" checked><span>${tr("Guardar estos datos en mi cuenta")}</span></label>`:""}
+       <button class="comprar">${tr("Continuar al pago")}</button></form></div>`:""}`;
+  }else if(actual===3)paso2+=`<p>${esc(envioDe(c.envio.metodo,c.envio.nombre).nombre)} · <b>${c.envio.monto?mxn(c.envio.monto):tr("Gratis")}</b>${compra.recoger?"":`<br><span class="mut">${esc(dirTexto(compra.direccion))}</span>`}</p>`;
 
   const transf=!!estado.transferencia&&compra.pago==="transferencia";
-  const paso3=cab_(3,"Pago")+(actual===3?`${estado.transferencia?`<fieldset class="metodos"><legend>¿Cómo quieres pagar?</legend>
-      <label class="opcion"><input type="radio" name="pago" value="tarjeta"${transf?"":" checked"}><span>Tarjeta<small class="mono mut">En la página segura del cobrador</small></span></label>
-      <label class="opcion"><input type="radio" name="pago" value="transferencia"${transf?" checked":""}><span>Transferencia bancaria<small class="mono mut">Te mandamos los datos a tu correo</small></span></label></fieldset>`:""}
-    ${transf&&!real()?`<p class="pendiente" role="note"><b>Tienda en prueba: todavía no transfieras dinero.</b></p>`:""}
-    <p>${transf?"Apartamos tu obra y queda pendiente hasta que confirmemos tu pago. Tienes 48 horas para transferir y responder el correo con tu comprobante.":"Pagas con tarjeta en la página segura del cobrador. No guardamos datos de tu tarjeta."}</p>
-    <button type="button" class="comprar" id="bPagar">${transf?"Apartar y recibir los datos":"Pagar "+mxn(c.total)}</button>
-    <p class="mono mut centro" id="estadoPago" role="status">${transf?"Total a transferir: "+mxn(c.total):`Al continuar se apartan tus piezas por ${estado.reservaMin} minutos.`}</p>
-    ${real()?"":`<p class="mono mut centro">${esc(avisoModo())}</p>`}${real()||transf||estado.modo==="simulado"?"":`<p class="mono centro">Tarjeta de prueba: <b>4242 4242 4242 4242</b><br>Vence 12/30 · CVC 123 · cualquier nombre</p>`}`:"");
+  const paso3=cab_(3,tr("Pago"))+(actual===3?`${estado.transferencia?`<fieldset class="metodos"><legend>${tr("¿Cómo quieres pagar?")}</legend>
+      <label class="opcion"><input type="radio" name="pago" value="tarjeta"${transf?"":" checked"}><span>${tr("Tarjeta")}<small class="mono mut">${tr("En la página segura del cobrador")}</small></span></label>
+      <label class="opcion"><input type="radio" name="pago" value="transferencia"${transf?" checked":""}><span>${tr("Transferencia bancaria")}<small class="mono mut">${tr("Te mandamos los datos a tu correo")}</small></span></label></fieldset>`:""}
+    ${transf&&!real()?`<p class="pendiente" role="note"><b>${tr("Tienda en prueba: todavía no transfieras dinero.")}</b></p>`:""}
+    <p>${tr(transf?"Apartamos tu obra y queda pendiente hasta que confirmemos tu pago. Tienes 48 horas para transferir y responder el correo con tu comprobante.":"Pagas con tarjeta en la página segura del cobrador. No guardamos datos de tu tarjeta.")}</p>
+    <button type="button" class="comprar" id="bPagar">${transf?tr("Apartar y recibir los datos"):tr("Pagar {m}",{m:mxn(c.total)})}</button>
+    <p class="mono mut centro" id="estadoPago" role="status">${transf?tr("Total a transferir: {m}",{m:mxn(c.total)}):tr("Al continuar se apartan tus piezas por {n} minutos.",{n:estado.reservaMin})}</p>
+    ${real()?"":`<p class="mono mut centro">${esc(avisoModo())}</p>`}${real()||transf||estado.modo==="simulado"?"":`<p class="mono centro">${tr("Tarjeta de prueba:")} <b>4242 4242 4242 4242</b><br>${tr("Vence 12/30 · CVC 123 · cualquier nombre")}</p>`}`:"");
 
   const conEntrega=actual>1&&!!c.envio.metodo, intl=conEntrega&&c.envio.metodo==="internacional";
-  const total=mxn(conEntrega?c.total:c.subtotal), etiqueta=conEntrega&&!intl?"Total":intl?"Total hoy":"Subtotal";
-  const pedido=`<ul class="recibo">${c.lineas.map(l=>{const o=obras.get(l.h);return `<li>${o&&o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,160))}" alt="">`:""}<span><b>${esc(l.titulo)}</b>, de ${esc(l.artistaNombre)}${l.q>1?" x"+l.q:""}${l.enmarcar?`<small class="mono mut">Enmarcado por cotizar</small>`:""}</span><span class="mono">${mxn(l.precio*l.q)}</span></li>`}).join("")}</ul>
-    <dl class="totales"><div><dt>Obra</dt><dd>${mxn(c.subtotal)}</dd></div><div><dt>${intl?"Envío base":"Entrega"}</dt><dd>${conEntrega?(c.envio.monto?mxn(c.envio.monto):"Gratis"):"Por calcular"}</dd></div><div class="total"><dt>${etiqueta}</dt><dd>${total}</dd></div></dl>
-    ${intl?`<p class="mono mut">El envío internacional se confirma por correo según tu dirección.</p>`:""}`;
+  const total=mxn(conEntrega?c.total:c.subtotal), etiqueta=tr(conEntrega&&!intl?"Total":intl?"Total hoy":"Subtotal");
+  const pedido=`<ul class="recibo">${c.lineas.map(l=>{const o=obras.get(l.h);return `<li>${o&&o.imgs[0]?`<img src="${esc(Foto.url(o.imgs[0].u,160))}" alt="">`:""}<span><b>${esc(l.titulo)}</b>, ${tr("de ")}${esc(dato(l.artistaNombre))}${l.q>1?" x"+l.q:""}${l.enmarcar?`<small class="mono mut">${tr("Enmarcado por cotizar")}</small>`:""}</span><span class="mono">${mxn(l.precio*l.q)}</span></li>`}).join("")}</ul>
+    <dl class="totales"><div><dt>${tr("Obra")}</dt><dd>${mxn(c.subtotal)}</dd></div><div><dt>${tr(intl?"Envío base":"Entrega")}</dt><dd>${conEntrega?(c.envio.monto?mxn(c.envio.monto):tr("Gratis")):tr("Por calcular")}</dd></div><div class="total"><dt>${etiqueta}</dt><dd>${total}</dd></div></dl>
+    ${intl?`<p class="mono mut">${tr("El envío internacional se confirma por correo según tu dirección.")}</p>`:""}`;
   const nPiezas=c.lineas.reduce((s,l)=>s+l.q,0);
 
-  main.innerHTML=cab+pendienteHtml()+`<details class="ver-pedido"><summary>${o1(c)}<span>Tu pedido (${nPiezas})</span><b class="mono">${total}</b></summary>${pedido}<p><a href="#/carrito">Editar carrito</a></p></details>
+  main.innerHTML=cab+pendienteHtml()+`<details class="ver-pedido"><summary>${o1(c)}<span>${tr("Tu pedido ({n})",{n:nPiezas})}</span><b class="mono">${total}</b></summary>${pedido}<p><a href="#/carrito">${tr("Editar carrito")}</a></p></details>
    <div class="carro">
    <ol class="pasos">${[paso1,paso2,paso3].map((h,i)=>`<li class="${i+1===actual?"abierto":i+1<actual?"listo":"cerrado"}"${i+1===actual?' aria-current="step"':""}>${h}</li>`).join("")}</ol>
-   <aside class="resumen"><div class="paso-cab"><h2>Tu pedido</h2><a class="liga" href="#/carrito">Editar</a></div>
+   <aside class="resumen"><div class="paso-cab"><h2>${tr("Tu pedido")}</h2><a class="liga" href="#/carrito">${tr("Editar")}</a></div>
     ${pedido}
     ${devoluciones}</aside></div>`;
   enlazaCompra(main);
@@ -307,28 +302,28 @@ function enlazaCompra(main){
     busca.addEventListener("input",()=>{
       clearTimeout(espera);const q=busca.value.trim(),mio=++pedido;sel=-1;
       if(q.length<6||!/\d/.test(q)){lista.innerHTML="";abre(false);return}     /* se busca cuando ya hay calle y número */
-      fila("Buscando…");
+      fila(tr("Buscando…"));
       espera=setTimeout(async()=>{
         try{
           /* una búsqueda a la vez: las funciones atienden pocas en paralelo y las de texto ya viejo no se mandan */
           const turnoDir=vuelo.then(()=>mio===pedido&&busca.isConnected?api("/direcciones",{q}):null);vuelo=turnoDir.catch(()=>{});
           const r=await turnoDir;if(!r||mio!==pedido||!busca.isConnected)return;
           const {sugerencias}=r;
-          aviso.textContent=sugerencias.length?"Elige la tuya en la lista. Si no está, captúrala a mano.":"No la encontramos. Captúrala a mano.";
-          if(!sugerencias.length){fila("Sin resultados: captúrala a mano");return}
+          aviso.textContent=tr(sugerencias.length?"Elige la tuya en la lista. Si no está, captúrala a mano.":"No la encontramos. Captúrala a mano.");
+          if(!sugerencias.length){fila(tr("Sin resultados: captúrala a mano"));return}
           lista.innerHTML="";abre(true);
           sugerencias.forEach((s,k)=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.id=lista.id+"-"+k;b.setAttribute("role","option");li.setAttribute("role","presentation");
             b.innerHTML=`<b>${esc(s.line1)}</b><small class="mono mut">${esc([s.colonia,s.postal_code+" "+s.city,s.state].filter(Boolean).join(", "))}</small>`;
             b.onmousedown=e=>e.preventDefault();          /* que no se cierre antes del clic */
             b.onclick=async()=>{
-              opc().forEach(x=>x.disabled=true);busca.value=s.line1;fila("Calculando tu entrega…");let d;
+              opc().forEach(x=>x.disabled=true);busca.value=s.line1;fila(tr("Calculando tu entrega…"));let d;
               try{({direccion:d}=await api("/direcciones/elegir",{id:s.id,q}))}
-              catch(e){abre(false);aviso.textContent="No pudimos tomar esa dirección. Captúrala a mano.";return}
+              catch(e){abre(false);aviso.textContent=tr("No pudimos tomar esa dirección. Captúrala a mano.");return}
               compra.direccion={...compra.direccion,...d,interior:"",line2:"",country:"MX"};guardaS();await otra();
               const f=main.querySelector("#f3");(f?.querySelector("[name=interior]")||f?.querySelector("button.comprar"))?.focus({preventScroll:true});
               main.querySelector("#resto")?.scrollIntoView({block:"start"})};
             li.appendChild(b);lista.appendChild(li)});
-        }catch(e){if(mio===pedido){abre(false);aviso.textContent=e.message==="limite"?"La búsqueda llegó a su tope por ahora. Captúrala a mano.":"No pudimos buscar. Captúrala a mano."}}
+        }catch(e){if(mio===pedido){abre(false);aviso.textContent=tr(e.message==="limite"?"La búsqueda llegó a su tope por ahora. Captúrala a mano.":"No pudimos buscar. Captúrala a mano.")}}
       },450);
     });
   };
@@ -351,9 +346,9 @@ function enlazaCompra(main){
   const pagar=main.querySelector("#bPagar");
   if(pagar)pagar.onclick=async()=>{
     pagar.disabled=true;const transf=!!estado.transferencia&&compra.pago==="transferencia";
-    main.querySelector("#estadoPago").textContent=transf?"Apartando tu obra…":"Abriendo la página de pago…";
+    main.querySelector("#estadoPago").textContent=tr(transf?"Apartando tu obra…":"Abriendo la página de pago…");
     try{
-      const r=await api("/checkout",{items,envio,ref:lee("cucoarts-ref",null),contacto:compra.contacto,direccion:compra.recoger?null:compra.direccion,anterior:pend&&{pedido:pend.pedido,token:pend.token},pago:transf?"transferencia":"tarjeta"});
+      const r=await api("/checkout",{lang:I18N.lang,items,envio,ref:lee("cucoarts-ref",null),contacto:compra.contacto,direccion:compra.recoger?null:compra.direccion,anterior:pend&&{pedido:pend.pedido,token:pend.token},pago:transf?"transferencia":"tarjeta"});
       if(r.transferencia){
         items=[];pend=null;pon("cucoarts-pago",null);guarda();
         compra.entregaLista=false;guardaS();await refresca().catch(()=>{});location.hash="#/pedido/"+r.seguimiento;return;
@@ -363,7 +358,7 @@ function enlazaCompra(main){
     }catch(e){
       if(CAMPOS[e.message]){compra.entregaLista=false;if(["correo","nombre","telefono"].includes(e.message)){compra.previo=compra.contacto;delete compra.contacto}guardaS()}
       await refresca().catch(()=>{});await otra();
-      const n=document.createElement("p");n.className="pendiente error";n.setAttribute("role","alert");n.textContent=CAMPOS[e.message]||texto(e);main.querySelector(".cabeza").after(n);n.scrollIntoView({block:"nearest"});
+      const n=document.createElement("p");n.className="pendiente error";n.setAttribute("role","alert");n.textContent=CAMPOS[e.message]?tr(CAMPOS[e.message]):texto(e);main.querySelector(".cabeza").after(n);n.scrollIntoView({block:"nearest"});
     }
   };
 }
@@ -372,27 +367,27 @@ function enlazaCompra(main){
 const ESTADOS={pagado:"Pago recibido",preparando:"Preparando",empacada:"Empacada",enviado:"Enviada",en_camino:"En camino",listo_recoger:"Lista para recoger",entregado:"Entregada",cancelado:"Cancelado",reembolsado:"Reembolsado",revisar:"En revisión"};
 C.cuenta=async function(main){
   const yo=++turno, cab=t=>`<div class="cabeza"><h1>${t}</h1></div>`;
-  main.innerHTML=cab("Mi cuenta")+`<p class="vacio" role="status">Cargando…</p>`;
+  main.innerHTML=cab(tr("Mi cuenta"))+`<p class="vacio" role="status">${tr("Cargando…")}</p>`;
   await traeCuenta();if(yo!==turno)return;
   if(!cuenta){
-    main.innerHTML=cab("Mi cuenta")+`<div class="gracias"><p class="centro">Te mandamos un enlace a tu correo. Sin contraseñas.</p>
-     <form id="fc" class="forma">${campo("correo","Correo","",'type="email" autocomplete="email" required maxlength="120"')}<button class="comprar">Enviarme el enlace</button></form>${avisoPrivacidad}
+    main.innerHTML=cab(tr("Mi cuenta"))+`<div class="gracias"><p class="centro">${tr("Te mandamos un enlace a tu correo. Sin contraseñas.")}</p>
+     <form id="fc" class="forma">${campo("correo",tr("Correo"),"",'type="email" autocomplete="email" required maxlength="120"')}<button class="comprar">${tr("Enviarme el enlace")}</button></form>${avisoPrivacidad}
      <p class="centro" id="estadoCuenta" role="status"></p></div>`;
     main.querySelector("#fc").onsubmit=async e=>{
       e.preventDefault();const est=main.querySelector("#estadoCuenta"),b=e.target.querySelector("button");b.disabled=true;
-      try{const r=await api("/cuenta/enlace",{correo:e.target.correo.value});est.innerHTML="Listo: revisa tu correo. El enlace sirve por 15 minutos."+(r.enlaceLocal?`<br><br><b>Prueba local:</b> no se envían correos. <a href="${esc(r.enlaceLocal)}">Abrir el enlace</a>`:"")}
-      catch(x){est.textContent=CAMPOS[x.message]||"No pudimos enviar el enlace. Inténtalo de nuevo.";b.disabled=false}
+      try{const r=await api("/cuenta/enlace",{correo:e.target.correo.value,lang:I18N.lang});est.innerHTML=tr("Listo: revisa tu correo. El enlace sirve por 15 minutos.")+(r.enlaceLocal?`<br><br><b>${tr("Prueba local:")}</b> ${tr("no se envían correos.")} <a href="${esc(r.enlaceLocal)}">${tr("Abrir el enlace")}</a>`:"")}
+      catch(x){est.textContent=tr(CAMPOS[x.message]||"No pudimos enviar el enlace. Inténtalo de nuevo.");b.disabled=false}
     };
     return;
   }
   const p=cuenta.perfil;
-  main.innerHTML=cab("Mi cuenta")+`<div class="gracias"><p class="centro">${esc(cuenta.correo)}</p>
-   <h2>Mis obras</h2>${cuenta.pedidos.length?`<ul class="recibo">${cuenta.pedidos.map(x=>`<li><span><b>${esc(x.obras.join(", "))}</b><small class="mono mut">${esc(x.id)} · ${ESTADOS[x.estado]||x.estado} · ${mxn(x.total)}</small></span><a class="pill" href="#/pedido/${esc(x.seguimiento)}">Seguir</a></li>`).join("")}</ul>`:`<p class="mut">Aquí aparecerán tus compras.</p>`}
-   <h2 class="sep">Mis datos</h2>${p?`<p>${esc(p.nombre)}<br>${esc(telBonito(p.telefono||""))}${p.direccion?"<br>"+esc(dirTexto(p.direccion)):""}</p>`:`<p class="mut">Se guardan cuando haces tu primera compra, si así lo eliges.</p>`}
-   <div class="mas"><a class="pill" href="#/">Ver las obras</a> <button type="button" class="pill" id="bSalir">Salir</button></div>
-   <p class="centro"><button type="button" class="liga" id="bBorrar" aria-expanded="false" aria-controls="confirmaBorrar">Borrar mi cuenta</button></p>
-   <div id="confirmaBorrar" class="pendiente" hidden><p><b>¿Borrar tu cuenta?</b> Se borran tus datos guardados, tus sesiones y la lista de tus obras. Los pedidos pagados se conservan para la entrega, devoluciones y obligaciones fiscales; su enlace de seguimiento sigue sirviendo. No se puede deshacer.</p>
-    <button type="button" class="pill" id="bSiBorrar">Sí, borrar mi cuenta</button> <button type="button" class="pill" id="bNoBorrar">No, conservarla</button><p id="estadoBorrar" role="status"></p></div></div>`;
+  main.innerHTML=cab(tr("Mi cuenta"))+`<div class="gracias"><p class="centro">${esc(cuenta.correo)}</p>
+   <h2>${tr("Mis obras")}</h2>${cuenta.pedidos.length?`<ul class="recibo">${cuenta.pedidos.map(x=>`<li><span><b>${esc(x.obras.join(", "))}</b><small class="mono mut">${esc(x.id)} · ${tr(ESTADOS[x.estado]||x.estado)} · ${mxn(x.total)}</small></span><a class="pill" href="#/pedido/${esc(x.seguimiento)}">${tr("Seguir")}</a></li>`).join("")}</ul>`:`<p class="mut">${tr("Aquí aparecerán tus compras.")}</p>`}
+   <h2 class="sep">${tr("Mis datos")}</h2>${p?`<p>${esc(p.nombre)}<br>${esc(telBonito(p.telefono||""))}${p.direccion?"<br>"+esc(dirTexto(p.direccion)):""}</p>`:`<p class="mut">${tr("Se guardan cuando haces tu primera compra, si así lo eliges.")}</p>`}
+   <div class="mas"><a class="pill" href="#/">${tr("Ver las obras")}</a> <button type="button" class="pill" id="bSalir">${tr("Salir")}</button></div>
+   <p class="centro"><button type="button" class="liga" id="bBorrar" aria-expanded="false" aria-controls="confirmaBorrar">${tr("Borrar mi cuenta")}</button></p>
+   <div id="confirmaBorrar" class="pendiente" hidden><p><b>${tr("¿Borrar tu cuenta?")}</b> ${tr("Se borran tus datos guardados, tus sesiones y la lista de tus obras. Los pedidos pagados se conservan para la entrega, devoluciones y obligaciones fiscales; su enlace de seguimiento sigue sirviendo. No se puede deshacer.")}</p>
+    <button type="button" class="pill" id="bSiBorrar">${tr("Sí, borrar mi cuenta")}</button> <button type="button" class="pill" id="bNoBorrar">${tr("No, conservarla")}</button><p id="estadoBorrar" role="status"></p></div></div>`;
   const borra=main.querySelector("#bBorrar"),caja=main.querySelector("#confirmaBorrar");
   const abre=v=>{caja.hidden=!v;borra.setAttribute("aria-expanded",v);(v?main.querySelector("#bNoBorrar"):borra).focus()};
   borra.onclick=()=>abre(caja.hidden);
@@ -400,19 +395,19 @@ C.cuenta=async function(main){
   main.querySelector("#bSiBorrar").onclick=async e=>{
     e.target.disabled=true;
     try{await api("/cuenta/borrar",{sesion:sesion(),confirmar:true})}
-    catch(x){if(x.message!=="sesion"){e.target.disabled=false;main.querySelector("#estadoBorrar").textContent="No se pudo borrar. Inténtalo de nuevo.";return}}
+    catch(x){if(x.message!=="sesion"){e.target.disabled=false;main.querySelector("#estadoBorrar").textContent=tr("No se pudo borrar. Inténtalo de nuevo.");return}}
     pon("cucoarts-sesion",null);cuenta=null;compra={};guardaS();
-    main.innerHTML=cab("Cuenta borrada")+`<div class="gracias"><p class="centro" role="status">Listo. Tus datos guardados ya no están.</p><div class="mas"><a class="pill" href="#/">Ver las obras</a></div></div>`;
+    main.innerHTML=cab(tr("Cuenta borrada"))+`<div class="gracias"><p class="centro" role="status">${tr("Listo. Tus datos guardados ya no están.")}</p><div class="mas"><a class="pill" href="#/">${tr("Ver las obras")}</a></div></div>`;
   };
   main.querySelector("#bSalir").onclick=async()=>{await api("/cuenta/salir",{sesion:sesion()}).catch(()=>{});pon("cucoarts-sesion",null);cuenta=null;compra={};guardaS();C.cuenta(main)};
 };
 C.entrar=async function(main,token){
   const yo=++turno;history.replaceState(null,"",location.pathname+"#/entrar");   /* el enlace no se queda en el historial */
-  const falla=()=>{main.innerHTML=`<div class="cabeza"><h1>El enlace ya no sirve</h1><p>Vence a los 15 minutos y solo se usa una vez.</p><p><a class="pill" href="#/cuenta">Pedir otro</a></p></div>`};
-  main.innerHTML=`<p class="vacio" role="status">Un momento…</p>`;
+  const falla=()=>{main.innerHTML=`<div class="cabeza"><h1>${tr("El enlace ya no sirve")}</h1><p>${tr("Vence a los 15 minutos y solo se usa una vez.")}</p><p><a class="pill" href="#/cuenta">${tr("Pedir otro")}</a></p></div>`};
+  main.innerHTML=`<p class="vacio" role="status">${tr("Un momento…")}</p>`;
   try{
     const m=await api("/cuenta/entrar",{token});if(yo!==turno)return;
-    main.innerHTML=`<div class="cabeza"><h1>Entrar a tu cuenta</h1><p>${esc(m.correo)}</p></div><div class="gracias"><button type="button" class="comprar" id="bEntrar">Entrar</button><p class="centro mut">¿No es tu correo? Cierra esta página.</p></div>`;
+    main.innerHTML=`<div class="cabeza"><h1>${tr("Entrar a tu cuenta")}</h1><p>${esc(m.correo)}</p></div><div class="gracias"><button type="button" class="comprar" id="bEntrar">${tr("Entrar")}</button><p class="centro mut">${tr("¿No es tu correo? Cierra esta página.")}</p></div>`;
     main.querySelector("#bEntrar").onclick=async e=>{
       e.target.disabled=true;
       try{
@@ -431,13 +426,13 @@ function medirCompra(r){
     sessionStorage.setItem("cucoarts-medir",JSON.stringify({transaction_id:r.pedido,value:r.total,shipping:r.envio.monto,currency:"MXN",
       items:r.items.map(x=>({item_id:x.h,item_name:x.titulo,item_brand:x.artistaNombre,price:x.precio,quantity:x.q}))}));
   }catch(e){return}
-  const f=document.createElement("iframe");f.src="medicion.html";f.hidden=true;f.referrerPolicy="no-referrer";f.title="Medición";document.body.append(f);
+  const f=document.createElement("iframe");f.src="/tienda/medicion.html";f.hidden=true;f.referrerPolicy="no-referrer";f.title="Medición";document.body.append(f);
 }
 C.gracias=async function(main){
   const yo=++turno,id=new URLSearchParams(location.search).get("session_id");
-  const pinta=(t,cuerpo)=>{main.innerHTML=`<div class="cabeza"><h1>${t}</h1></div><div class="gracias">${cuerpo}</div><div class="mas"><a class="pill" href="#/">Seguir viendo obra</a></div>`};
-  if(!id){pinta("No hay un pago que mostrar","");return}
-  pinta("Confirmando tu pago…",`<p class="mono mut centro" role="status">Un momento</p>`);
+  const pinta=(t,cuerpo)=>{main.innerHTML=`<div class="cabeza"><h1>${t}</h1></div><div class="gracias">${cuerpo}</div><div class="mas"><a class="pill" href="#/">${tr("Seguir viendo obra")}</a></div>`};
+  if(!id){pinta(tr("No hay un pago que mostrar"),"");return}
+  pinta(tr("Confirmando tu pago…"),`<p class="mono mut centro" role="status">${tr("Un momento")}</p>`);
   let r=null;
   for(let i=0;i<4&&yo===turno;i++){
     try{r=await api("/sesion?session_id="+encodeURIComponent(id))}catch(e){r=null}
@@ -446,19 +441,19 @@ C.gracias=async function(main){
   }
   if(yo!==turno)return;
   if(r&&r.estado==="pagado"&&real())medirCompra(r);
-  if(!r||r.estado==="pendiente_pago")return pinta("Aún no se confirma",`<p class="centro">Si el cargo se hizo, te avisamos por correo. No vuelvas a pagar.</p>`);
-  if(r.estado==="expirado"||r.estado==="cancelado")return pinta("El pago no se completó",`<p class="centro">No se hizo ningún cargo. Tu carrito sigue aquí.</p><div class="mas"><a class="pill" href="#/carrito">Volver al carrito</a></div>`);
+  if(!r||r.estado==="pendiente_pago")return pinta(tr("Aún no se confirma"),`<p class="centro">${tr("Si el cargo se hizo, te avisamos por correo. No vuelvas a pagar.")}</p>`);
+  if(r.estado==="expirado"||r.estado==="cancelado")return pinta(tr("El pago no se completó"),`<p class="centro">${tr("No se hizo ningún cargo. Tu carrito sigue aquí.")}</p><div class="mas"><a class="pill" href="#/carrito">${tr("Volver al carrito")}</a></div>`);
   if(pend&&pend.pedido===r.pedido){
     r.items.forEach(x=>{const it=enCarrito(x.h);if(it){it.q-=x.q}});
     items=items.filter(i=>i.q>0);pend=null;pon("cucoarts-pago",null);guarda();
     await refresca().catch(()=>{});
   }
-  pinta(r.estado==="revisar"?"Recibimos tu pago":"Gracias, ya es tuya",`<p class="mono centro">Pedido ${esc(r.pedido)}</p>
-   <ul class="recibo">${r.items.map(x=>`<li><span><b>${esc(x.titulo)}</b>, de ${esc(x.artistaNombre)}${x.q>1?" x"+x.q:""}${x.enmarcar?" · enmarcado por cotizar":""}</span><span class="mono">${mxn(x.precio*x.q)}</span></li>`).join("")}
-   <li><span>${esc(r.envio.nombre)}</span><span class="mono">${r.envio.monto?mxn(r.envio.monto):"Gratis"}</span></li><li class="total"><span>Total</span><span class="mono">${mxn(r.total)}</span></li></ul>
-   <p class="centro"><a href="#/cuenta">Entra a tu cuenta</a> con el correo de tu compra para verla cuando quieras.</p>
-   <p class="centro">${r.estado==="revisar"?"Estamos revisando tu pedido y te escribimos por correo.":"Te escribimos por correo para coordinar la entrega."}</p>
-   ${r.seguimiento?`<div class="mas seguir"><a class="comprar" href="#/pedido/${esc(r.seguimiento)}">Seguir tu obra</a></div><p class="mono mut centro">Es un enlace privado: también va en tu correo.</p>`:""}`);
+  pinta(tr(r.estado==="revisar"?"Recibimos tu pago":"Gracias, ya es tuya"),`<p class="mono centro">${tr("Pedido {id}",{id:esc(r.pedido)})}</p>
+   <ul class="recibo">${r.items.map(x=>`<li><span><b>${esc(x.titulo)}</b>, ${tr("de ")}${esc(dato(x.artistaNombre))}${x.q>1?" x"+x.q:""}${x.enmarcar?" · "+tr("enmarcado por cotizar"):""}</span><span class="mono">${mxn(x.precio*x.q)}</span></li>`).join("")}
+   <li><span>${esc(envioDe(r.envio.metodo,r.envio.nombre).nombre)}</span><span class="mono">${r.envio.monto?mxn(r.envio.monto):tr("Gratis")}</span></li><li class="total"><span>${tr("Total")}</span><span class="mono">${mxn(r.total)}</span></li></ul>
+   <p class="centro"><a href="#/cuenta">${tr("Entra a tu cuenta")}</a> ${tr("con el correo de tu compra para verla cuando quieras.")}</p>
+   <p class="centro">${tr(r.estado==="revisar"?"Estamos revisando tu pedido y te escribimos por correo.":"Te escribimos por correo para coordinar la entrega.")}</p>
+   ${r.seguimiento?`<div class="mas seguir"><a class="comprar" href="#/pedido/${esc(r.seguimiento)}">${tr("Seguir tu obra")}</a></div><p class="mono mut centro">${tr("Es un enlace privado: también va en tu correo.")}</p>`:""}`);
 };
 
 /* al cambiar de vista: procesa el regreso cancelado, limpia la dirección y guarda la referencia (?ref=) */

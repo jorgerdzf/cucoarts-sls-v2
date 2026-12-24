@@ -4,10 +4,11 @@ import ObraWizard from './ObraWizard';
 import { Cycler } from './Cycler';
 import HeroPols, { dealFour } from './HeroPols';
 import { OBRAS } from './obraData';
-import { Icon, STORE, useTheme } from './Landing';
+import { STORE, useTheme } from './Landing';
 import { useLang, lp } from './lang';
 import { applySeo } from './seo';
-import SiteMenu, { buildMenu, buildFoot } from './SiteMenu';
+import { buildMenu, buildFoot } from './SiteMenu';
+import SiteTools from './SiteTools';
 import './assets/styles/landing2.css';
 import './assets/styles/murales.css';
 import './assets/styles/obra.css';
@@ -105,7 +106,6 @@ export default function ArtePorEncargo() {
   const [theme, toggleTheme] = useTheme();
   const c = COPY[lang];
   const t = TXT[lang];
-  const dark = theme === 'dark';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-page', 'landing');
@@ -136,15 +136,8 @@ export default function ArtePorEncargo() {
     <div className="cl mp ap">
       <header className="cl-top cl-in">
         <a className="cl-logo" href={lp(lang, '/')}><span className="cl-sr">CUCO ARTS</span></a>
-        <div className="cl-tools">
-          <button type="button" className="cl-pill" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={c.langBtn.label} title={c.langBtn.label}>
-            {Icon.globe}<span>{c.langBtn.short}</span>
-          </button>
-          <button type="button" className="cl-pill" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? c.theme.toLight : c.theme.toDark}>
-            {dark ? Icon.sun : Icon.moon}<span className="cl-hide-s">{dark ? c.theme.toLight : c.theme.toDark}</span>
-          </button>
-          <SiteMenu lang={lang} items={buildMenu(lang, c, 'arte')} foot={buildFoot(lang)} />
-        </div>
+        <SiteTools c={c} lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme}
+          items={buildMenu(lang, c, 'arte')} foot={buildFoot(lang)} />
       </header>
 
       <section className="cl-band mp-intro ap-intro">

@@ -210,6 +210,7 @@ footer a{color:var(--fg)}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .totop:hover{transform:translateY(-3px) rotate(-6deg)}
 </style>
+<link rel="stylesheet" href="/artistas/sitio/sitemenu.css">
 </head>
 <body>
 
@@ -226,12 +227,13 @@ footer a{color:var(--fg)}
       <a href="#artistas"><span lang="es">Artistas</span><span lang="en">Artists</span></a>
       <a href="#video">Video</a>
     </nav>
-    <div class="tools">
+    <div class="tools" data-cuco-menu>
       <button class="btn-s" id="langBtn" type="button" aria-label="Cambiar idioma / Change language">EN</button>
       <button class="btn-s" id="themeBtn" type="button"><span lang="es" id="tES">Modo día</span><span lang="en" id="tEN">Day mode</span></button>
     </div>
   </div>
 </header>
+<script src="/sitio/cabecera.js" data-caja="[data-cuco-menu]" data-tema="#themeBtn" data-idioma="#langBtn"></script>
 
 <main>
 <!-- HERO -->
@@ -381,13 +383,10 @@ footer a{color:var(--fg)}
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div><span lang="es">CUCO ARTS · Explorando la cultura local a través del arte</span><span lang="en">CUCO ARTS · Exploring local culture through art</span></div>
-    <div class="hash"><span>#LaCasaDeEnfrente</span><span>#CUCOARTS</span></div>
-    <div><span lang="es">Ilustración: <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">Erickstein</a> · Fotos y video: CUCO ARTS</span><span lang="en">Illustration: <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">Erickstein</a> · Photos &amp; video: CUCO ARTS</span></div>
-  </div>
+<footer class="creditos">
+  <div id="creditos"><div class="hash"><span>#LaCasaDeEnfrente</span><span>#CUCOARTS</span></div><p><span lang="es">Ilustración: <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">Erickstein</a> · Fotos y video: CUCO ARTS</span><span lang="en">Illustration: <a href="https://www.instagram.com/erick_alejandro86/" target="_blank" rel="noopener">Erickstein</a> · Photos &amp; video: CUCO ARTS</span></p></div>
 </footer>
+<script src="/sitio/pie.js" data-en="footer.creditos" data-conserva="#creditos" data-origen="expo-halloween"></script>
 
 <button class="totop" id="totop" type="button" aria-label="Volver arriba / Back to top">↑</button>
 
@@ -488,5 +487,6 @@ footer a{color:var(--fg)}
   };
 })();
 </script>
+<script src="/artistas/sitio/sitemenu.js" defer></script>
 </body>
 </html>

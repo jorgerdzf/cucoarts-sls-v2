@@ -6,7 +6,8 @@ import { FilePicker, Honeypot, Fallback, Sent, useSender, Vals } from './shared'
 import MuralWizard from './MuralWizard';
 import ObraWizard from './ObraWizard';
 import { applySeo } from './seo';
-import SiteMenu, { buildMenu, buildFoot } from './SiteMenu';
+import { buildMenu, buildFoot } from './SiteMenu';
+import SiteTools from './SiteTools';
 import { Cycler } from './Cycler';
 import { InkStamp } from './home/InkStamp';
 import { useLang, lp } from './lang';
@@ -384,7 +385,6 @@ export default function Landing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [artistas, lang]);
 
-  const dark = theme === 'dark';
   const alt = (p: PoolItem) => (lang === 'en' ? p.en : p.es);
   const columns = [[0, 2], [1, 3]];
 
@@ -392,15 +392,8 @@ export default function Landing() {
     <div className="cl">
       <header className="cl-top cl-in">
         <a className="cl-logo" href={lp(lang, '/')}><span className="cl-sr">CUCO ARTS</span></a>
-        <div className="cl-tools">
-          <button type="button" className="cl-pill" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={c.langBtn.label} title={c.langBtn.label}>
-            {Icon.globe}<span>{c.langBtn.short}</span>
-          </button>
-          <button type="button" className="cl-pill" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? c.theme.toLight : c.theme.toDark}>
-            {dark ? Icon.sun : Icon.moon}<span className="cl-hide-s">{dark ? c.theme.toLight : c.theme.toDark}</span>
-          </button>
-          <SiteMenu lang={lang} items={buildMenu(lang, c, 'home')} foot={buildFoot(lang, { onQuote: () => setQuoteOpen(true), onSell: () => { setSellOpen(true); scrollToSell(); } })} />
-        </div>
+        <SiteTools c={c} lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme}
+          items={buildMenu(lang, c, 'home')} foot={buildFoot(lang, { onQuote: () => setQuoteOpen(true), onSell: () => { setSellOpen(true); scrollToSell(); } })} />
       </header>
 
       <section className="cl-band cl-heroband pt-hero">

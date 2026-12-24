@@ -20,6 +20,8 @@ const { crearPanel } = require('./panel');
 const { crearCatalogo, rutasCatalogo } = require('./catalogo');
 const { crearNube } = require('./nube');
 const { crearPublicacion } = require('./publicar_nube');
+const { generar } = require('../paginas_obra');
+const { leerDatos } = require('../catalogo_panel');
 
 const PUERTO = Number(process.env.PORT) || 4391;
 const BASE = `http://localhost:${PUERTO}`;
@@ -68,7 +70,7 @@ const catPanel = CAT && crearCatalogo({ carpeta: path.resolve(CAT), datosBase: p
 const catalogo = catPanel ? catPanel.catalogo : require('../catalogo.json');
 const h = crearHandlers({
   store, stripe, correo, webhookSecret,
-  catalogo, urlBase: BASE + '/', avisarA: 'aviso-interno@example.com', origen: BASE, mostrarEnlace: true, proveedorDirecciones,
+  catalogo, urlBase: (process.env.TIENDA_PUBLICA || BASE) + '/tienda/index.html', avisarA: 'aviso-interno@example.com', origen: BASE, mostrarEnlace: true, proveedorDirecciones,
   datosTransferencia: 'Banco: BANCO DE PRUEBA|CLABE: 000000000000000000|A nombre de: DATOS FICTICIOS',
 });
 
@@ -138,16 +140,25 @@ const servidor = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Cache-Control': 'no-store' }); return res.end(paginaPago(sim[1]));
     }
     let ruta = decodeURIComponent(url.pathname);
-    const pag = catPanel && ruta.match(/^\/tienda\/obra\/([^\/\\]+\.html|sitemap\.xml)$/);
-    if (pag) { res.writeHead(200, { 'Content-Type': pag[1].endsWith('.xml') ? 'application/xml' : TIPOS['.html'], 'Cache-Control': 'no-store' }); return res.end(fs.readFileSync(path.join(path.resolve(CAT), 'paginas', pag[1]))); }
+    const pag = ruta.match(/^(\/en)?\/tienda\/obra\/([^\/\\]+\.html|sitemap\.xml)$/);
+    if (pag) {
+      const texto = catPanel ? fs.readFileSync(path.join(path.resolve(CAT), pag[1] ? 'paginas-en' : 'paginas', pag[2]))     // las que dejó la última subida
+        : generar(leerDatos(fs.readFileSync(path.join(WEB, 'datos.js'), 'utf8')), { lang: pag[1] ? 'en' : 'es' })[pag[2]];   // sin panel: al vuelo
+      if (!texto) { res.writeHead(404); return res.end('404'); }
+      res.writeHead(200, { 'Content-Type': pag[2].endsWith('.xml') ? 'application/xml' : TIPOS['.html'], 'Cache-Control': 'no-store' }); return res.end(texto);
+    }
+    const ingles = /^\/en\/tienda(\/|$)/.test(ruta);                       // vive junto a la carpeta de la tienda
+    if (ingles && /^\/en\/tienda\/?$/.test(ruta)) ruta = '/en/tienda/index.html';
     if (ruta.startsWith('/tienda/')) ruta = ruta.slice(7);
     const foto = ruta.match(/^\/fotos\/v1\/(web|zoom|w360|w540|w800|correo)\/([\w.-]+\.(?:webp|jpg))$/);
     const propia = foto && catPanel && path.join(catPanel.carpetaFotos, foto[1], foto[2]);     // subidas en el panel
     if (propia && fs.existsSync(propia)) { res.writeHead(200, { 'Content-Type': TIPOS[path.extname(foto[2])], 'Cache-Control': 'max-age=3600' }); return res.end(fs.readFileSync(propia)); }
     if (foto && !FOTOS) { res.writeHead(302, { Location: 'https://cucoarts.com' + ruta }); return res.end(); }
     if (foto) { res.writeHead(200, { 'Content-Type': TIPOS[path.extname(foto[2])], 'Cache-Control': 'max-age=3600' }); return res.end(fs.readFileSync(path.join(FOTOS, foto[1], foto[2]))); }
-    const f = path.join(WEB, ruta === '/' ? 'index.html' : ruta);
-    if (!f.startsWith(WEB + path.sep) || !TIPOS[path.extname(f)]) { res.writeHead(404); return res.end('404'); }
+    /* la cabecera del sitio (botones y menú) vive junto a la carpeta de la tienda */
+    const raiz = ingles || /^\/(sitio|artistas\/sitio|menu|mty\/(img|fonts))\//.test(ruta) ? path.dirname(WEB) : WEB;
+    const f = path.join(raiz, ruta === '/' ? 'index.html' : ruta);
+    if (!f.startsWith(raiz + path.sep) || !TIPOS[path.extname(f)]) { res.writeHead(404); return res.end('404'); }
     let b = fs.readFileSync(catPanel && f === path.join(WEB, 'datos.js') ? catPanel.archivoDatos : f);
     /* así la web sabe que aquí hay carrito; sin esta línea se comporta como el prototipo de diseño */
     if (path.basename(f) === 'index.html') b = b.toString('utf8').replace('<head>', '<head>\n<script>window.TIENDA_API="/api/tienda"</script>\n<link rel="icon" href="data:,">');

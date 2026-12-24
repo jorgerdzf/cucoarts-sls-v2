@@ -85,9 +85,3 @@ a.comprar{text-align:center}
 .o-cp{margin:12px 0 4px;text-align:center}
 .otra-dir summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
 /* iconos de cuenta y carrito */
-.iconos-top{position:fixed;top:12px;margin:0!important;right:max(8px,calc((100% - 1180px)/2 + 12px));z-index:20;display:flex;gap:2px;padding:0 2px;border-radius:999px;background:var(--bg)}
-.iconos-top a{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;color:var(--ink)}
-.iconos-top a[aria-current=page]{background:var(--gris)}
-.iconos-top .globo{position:absolute;top:2px;right:0;margin:0;min-width:18px;padding:0 4px;font:700 11px/18px "Courier Prime",monospace}
-.con-iconos .top-in{padding-right:120px}
-@media(max-width:480px){.con-iconos #tema{display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;padding:0;font-size:0}.con-iconos #tema::before{content:"◐";font-size:20px;line-height:1}}

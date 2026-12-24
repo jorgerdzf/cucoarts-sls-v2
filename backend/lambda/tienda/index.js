@@ -55,7 +55,7 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, .
     dominio: d,
     estado: atender(async () => ({
       modo: deps.stripe.modo, direcciones: dirs.activo, transferencia: !!deps.datosTransferencia, paises: L.PAISES, maxLineas: L.MAX_LINEAS, reservaMin: L.RESERVA_MIN,
-      economicas: Object.values(deps.catalogo.obras).filter((o) => o.economico).map((o) => o.h), envios: Object.entries(L.ENVIOS).map(([id, e]) => ({ id, nombre: e.nombre, monto: e.monto, nota: e.nota })),
+      economicas: Object.values(deps.catalogo.obras).filter((o) => o.economico).map((o) => o.h), envios: Object.entries(L.ENVIOS).map(([id, e]) => ({ id, nombre: e.nombre, monto: e.monto, nota: e.nota, nombreEn: e.nombreEn, notaEn: e.notaEn })),
       disponibilidad: await d.disponibilidad(),
     })),
     ...rutasDirecciones(dirs, { ipDe, cuerpo, atender }),
@@ -72,10 +72,10 @@ function crearHandlers({ origen = 'https://cucoarts.com', webhookSecret, modo, .
     checkout: atender(async (ev) => {
       const b = cuerpo(ev);
       const ip = ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp;
-      return d.crearCheckout({ items: b.items, envio: b.envio, ref: b.ref, anterior: b.anterior, contacto: b.contacto, direccion: b.direccion, pago: b.pago, ip });
+      return d.crearCheckout({ items: b.items, envio: b.envio, ref: b.ref, anterior: b.anterior, contacto: b.contacto, direccion: b.direccion, pago: b.pago, lang: b.lang, ip });
     }),
     /* cuenta: todo por POST para que ni el enlace ni la sesión queden en registros de acceso */
-    cuentaEnlace: atender(async (ev) => cuentas.pedirEnlace(cuerpo(ev).correo, ipDe(ev))),
+    cuentaEnlace: atender(async (ev) => cuentas.pedirEnlace(cuerpo(ev).correo, ipDe(ev), cuerpo(ev).lang)),
     cuentaEntrar: atender(async (ev) => cuentas.entrar(cuerpo(ev).token, cuerpo(ev).confirmar)),
     cuenta: atender(async (ev) => cuentas.ver(cuerpo(ev).sesion)),
     cuentaGuardar: atender(async (ev) => { const b = cuerpo(ev); return cuentas.guardar(b.sesion, b); }),

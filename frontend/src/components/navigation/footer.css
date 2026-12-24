@@ -2,22 +2,74 @@
 @font-face{font-family:"Neue Montreal";font-weight:400;font-display:swap;src:url(../landing/assets/fonts/neue-montreal-400.otf) format("opentype")}
 @font-face{font-family:"Neue Montreal";font-weight:500;font-display:swap;src:url(../landing/assets/fonts/neue-montreal-500.otf) format("opentype")}
 @font-face{font-family:"Neue Montreal";font-weight:700;font-display:swap;src:url(../landing/assets/fonts/neue-montreal-700.otf) format("opentype")}
-
 .cf{background:#232322;color:#F5F1F1;text-align:left;font:400 16px/1.5 "Neue Montreal","Helvetica Neue",Arial,sans-serif;padding:clamp(40px,6vw,72px) 0 28px;margin-top:0}
 .cf *{box-sizing:border-box}
 .cf-in{max-width:1180px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
-.cf-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);padding-bottom:clamp(28px,4vw,44px);border-bottom:2px solid rgb(245 241 241 / .85)}
-.cf-brand{display:grid;gap:14px;align-content:start}
 .cf-logo{display:block;width:92px;aspect-ratio:480/248;background:#F5F1F1;-webkit-mask:url(../landing/assets/logo-cuco-mask.png) center/contain no-repeat;mask:url(../landing/assets/logo-cuco-mask.png) center/contain no-repeat}
 .cf-logo:hover{background:#EA663D}
 .cf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cf-tag{margin:0;font:700 clamp(22px,3vw,32px)/1 "Neue Montreal","Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
 .cf-about{margin:0;max-width:34ch;font-size:15px;color:#E2E0E0}
-.cf-col{display:grid;gap:10px;align-content:start;min-width:0}
 .cf-h{margin:0 0 4px;font:700 12px/1.2 "Courier New",Courier,monospace;letter-spacing:.14em;text-transform:uppercase;color:#F7D649}
-.cf-col a,.cf-col span{font:500 16px/1.35 "Neue Montreal","Helvetica Neue",Arial,sans-serif;color:#F5F1F1;text-decoration:none;overflow-wrap:anywhere}
-.cf-col a:hover{color:#EA663D;text-decoration:underline;text-underline-offset:4px}
 .cf a:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
 .cf-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-top:20px;font:12px/1.4 "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase;color:#C1C68F}
-@media (max-width:760px){.cf-grid{grid-template-columns:1fr 1fr}.cf-brand{grid-column:1/-1}}
-@media (max-width:480px){.cf-grid{grid-template-columns:1fr}}
+/* Pie aprobado (maqueta_footer.html, «Mejorado» + firma C). */
+.cf2{border-top:6px solid #F7D649;padding:clamp(28px,4vw,52px) 0 24px}
+.cf2 .cc{margin-bottom:28px}
+.cf2 .top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr);gap:28px clamp(24px,5vw,64px);align-items:start}
+.cf2 .id{display:grid;gap:14px;align-content:start}
+.cf2 .firma{display:flex;align-items:center;gap:16px}
+.cf2 .firma .cf-logo{width:84px;flex:none}
+.cf2 .hablar{display:flex;gap:10px;flex-wrap:wrap}
+.cf2 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:2px solid #F5F1F1;border-radius:999px;color:#F5F1F1;text-decoration:none;font:700 14px/1 "Courier New",Courier,monospace;letter-spacing:.06em;text-transform:uppercase}
+.cf2 .btn.wa{background:#C8F34A;border-color:#C8F34A;color:#232322}
+.cf2 .btn:hover{background:#EA663D;border-color:#EA663D;color:#232322}
+.cf2 ul{list-style:none;margin:0;padding:0}
+.cf2 .explora ul{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.cf2 li a,.cf2 .redes a,.cf2 .cf-legal a{display:inline-flex;align-items:center;min-height:44px;color:#F5F1F1;text-decoration:none}
+.cf2 li a{font:500 17px/1.25 "Neue Montreal",Arial,sans-serif}
+.cf2 a:not(.btn):not(.cf-logo):hover{color:#EA663D;text-decoration:underline;text-underline-offset:4px}
+.cf2 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:default}
+.cf2 summary::-webkit-details-marker{display:none}
+.cf2 summary .cf-h{margin:0}
+.cf2 summary i{display:none;font:400 26px/1 "Courier New",monospace;font-style:normal;color:#F7D649}
+.cf2 .redes{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:24px;padding:6px 0;border-block:2px solid rgb(245 241 241 / .35);font:700 13px/1 "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase}
+.cf2 .cf-legal{align-items:center;padding-top:8px;text-transform:none;letter-spacing:.02em}
+.cf2 :focus-visible{outline:3px solid #067DFF;outline-offset:3px}
+.cf2 .redes a{justify-content:center;width:48px;height:48px}
+.cf2 .redes{gap:0}
+.cf2 .redes svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){
+ .cf2 .top{grid-template-columns:1fr;gap:10px}
+ .cf2 {padding-top:20px}.cf2 .cc{margin-bottom:20px}.cf2 .cf-about{display:none}.cf2 .id{gap:12px}
+ .cf2 .hablar .btn{flex:1}
+ .cf2 .explora ul{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+ .cf2 details{border-top:2px solid rgb(245 241 241 / .35)}
+ .cf2 summary{cursor:pointer;min-height:48px}
+ .cf2 summary i{display:block}
+ .cf2 details[open] summary i{transform:rotate(45deg)}
+ .cf2 .redes{justify-content:space-between;gap:0 12px;margin-top:0;padding:0}
+ .cf2 .cf-legal{gap:0}
+ .cf2{padding:14px 0 8px}
+ .cf2 .cc{margin-bottom:14px}.cf2 .cc-toggle{min-height:48px;padding:6px 14px}.cf2 .cc-toggle small{display:none}.cf2 .cc-toggle strong{font-size:16px}
+ .cf2 .top{gap:0}.cf2 .id{gap:10px;padding-bottom:10px}
+ .cf2 .btn{min-height:44px}
+ .cf2 summary,.cf2 details.explora summary{min-height:48px}
+ .cf2 .explora ul,.cf2 details:not(.explora) ul{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+ .cf2 li a{font-size:15px}
+ .cf2 .redes{justify-content:space-between;gap:0}
+ .cf2 li a{min-width:44px}.cf2 .firma .cf-logo{min-height:44px}
+ .cf2 .cf-legal{padding-top:2px;font-size:11px;text-align:center;justify-content:center}
+}
+
+.cf2 .lema{margin:0;font:700 22px/.98 "Neue Montreal",Arial,sans-serif;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
+.cf2 .lema em{font-style:normal;color:#F7D649}
+.cf2 .firma.fc{justify-content:center;gap:18px}
+.cf2 .fc .cf-logo{width:96px}
+.cf2 .fc>div{border-left:2px solid rgb(245 241 241 / .6);padding:2px 0 2px 18px}
+.cf2 .fc .lema{font:400 15px/1.3 "Courier New",Courier,monospace;letter-spacing:.14em;color:#FFE7CF;text-shadow:0 0 .7px rgb(255 231 207 / .55)}
+.cf2 .fc .lema em{color:inherit}
+.cf2 .puntos{display:flex;gap:8px;margin-top:8px}.cf2 .puntos i{width:7px;height:7px;border-radius:50%;background:#FA2713}
+.cf2 .puntos i:nth-child(2){background:#EA663D}.cf2 .puntos i:nth-child(3){background:#F7D649}.cf2 .puntos i:nth-child(4){background:#C8F34A}.cf2 .puntos i:nth-child(5){background:#067DFF}.cf2 .puntos i:nth-child(6){background:#A552DE}
+@media (max-width:760px){.cf2 .fc .cf-logo{width:88px}}
+/* columnas angostas de tableta: la firma puede partirse en dos renglones */
+@media (min-width:761px) and (max-width:1023px){.cf2 .firma.fc{flex-wrap:wrap;justify-content:flex-start;gap:12px}.cf2 .fc>div{border-left:0;padding-left:0}}

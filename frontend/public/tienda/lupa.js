@@ -1,7 +1,7 @@
 /* Visor de fotos con zoom sobre el archivo original. Toque o clic acerca; rueda, pellizco y arrastre. */
 (()=>{
-  const d=document.createElement("dialog");d.id="lupa";d.setAttribute("aria-label","Foto ampliada");
-  d.innerHTML='<div class="area"><img alt=""></div><button type="button" class="cierra" aria-label="Cerrar">×</button><button type="button" class="ant" aria-label="Foto anterior">←</button><button type="button" class="sig" aria-label="Foto siguiente">→</button><p class="dice" role="status"></p>';
+  const tr=I18N.tr, d=document.createElement("dialog");d.id="lupa";d.setAttribute("aria-label",tr("Foto ampliada"));
+  d.innerHTML='<div class="area"><img alt=""></div><button type="button" class="cierra" aria-label="'+tr("Cerrar")+'">×</button><button type="button" class="ant" aria-label="'+tr("Foto anterior")+'">←</button><button type="button" class="sig" aria-label="'+tr("Foto siguiente")+'">→</button><p class="dice" role="status"></p>';
   document.body.appendChild(d);
   const area=d.querySelector(".area"),img=d.querySelector("img"),dice=d.querySelector(".dice");
   let fotos=[],n=0,s=1,x=0,y=0,dedos=new Map(),movio=false,separa=0;
@@ -20,11 +20,11 @@
   }
   function ve(i){
     n=(i+fotos.length)%fotos.length;s=1;x=y=0;img.style.transform="";
-    img.alt=fotos[n].alt;dice.textContent="Cargando en máxima calidad…";
+    img.alt=fotos[n].alt;dice.textContent=tr("Cargando en máxima calidad…");
     img.src=original(fotos[n].src);
   }
   img.onload=()=>{dice.textContent=`${fotos.length>1?n+1+" / "+fotos.length+" · ":""}${img.naturalWidth} × ${img.naturalHeight} px`};
-  img.onerror=()=>{dice.textContent="No pudimos cargar la foto."};
+  img.onerror=()=>{dice.textContent=tr("No pudimos cargar la foto.")};
   function abre(el){
     fotos=[...document.querySelectorAll(".galeria .foto img")];
     d.querySelectorAll(".ant,.sig").forEach(b=>b.hidden=fotos.length<2);

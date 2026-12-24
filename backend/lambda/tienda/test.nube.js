@@ -74,14 +74,14 @@ caso('catálogo vivo: empaquetado, publicado, caché de 30 s y fallos', async ()
 function nubeFalsa(store, modo = 'prueba') {
   const o = new Map(), orden = [];
   return {
-    o, orden, paginas: {},
+    o, orden, paginas: {}, paginasEn: {},
     async configuracion() { return { modo, tabla: 't', bucket: 'b' }; },
     store: () => store,
     async leer(k) { return o.has(k) ? o.get(k) : null; },
     async escribir(k, t) { o.set(k, t); orden.push(k); },
     async subir(k) { if (!o.has(k)) { o.set(k, 'foto'); orden.push(k); } },
     async listar(p) { return [...o.keys()].filter((k) => k.startsWith(p)); },
-    async sincronizarPaginas(dir) { this.paginas = Object.fromEntries(fs.readdirSync(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')])); },
+    async sincronizarPaginas(dir, prefijo) { this[prefijo === K.paginasEn ? 'paginasEn' : 'paginas'] = Object.fromEntries(fs.readdirSync(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')])); },
   };
 }
 
@@ -125,6 +125,9 @@ caso('subir: plan, respaldo, catálogo, piezas y versión anterior', async () =>
   assert.deepStrictEqual(prev.vendidas, Object.values(base.obras).filter((o) => o.unidades === 0 && !o.oculta).map((o) => o.h));
   assert.strictEqual((await store.get('PIEZA', 'p-' + UNA)).libres, 1);
   assert.match(nube.paginas[UNA + '.html'], /"price":9999/);
+  assert.match(nube.paginasEn[UNA + '.html'], /<html lang="en">[\s\S]*"price":9999[\s\S]*>by [\s\S]*View and buy/);
+  assert.match(nube.paginasEn[UNA + '.html'], /hreflang="es" href="https:\/\/cucoarts\.com\/tienda\/obra\//);
+  assert.match(nube.paginasEn['sitemap.xml'], /cucoarts\.com\/en\/tienda\/obra\//);
 });
 
 caso('subir no revive una obra vendida en internet y se detiene si la están pagando', async () => {

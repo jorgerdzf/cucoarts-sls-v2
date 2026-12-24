@@ -1,14 +1,19 @@
 <!doctype html>
 <!-- Generado por backend/lambda/tienda/build_paginas.js. No editar a mano. -->
-<html lang="es">
+<html lang="es" data-cuco-lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem("cucoarts-lang")==="en"&&/^\/tienda\//.test(location.pathname))location.replace("/en"+location.pathname+location.search+location.hash)}catch(e){}</script>
 <meta name="robots" content="noindex,nofollow">
+<link rel="alternate" hreflang="es" href="https://cucoarts.com/tienda/condiciones.html">
+<link rel="alternate" hreflang="en" href="https://cucoarts.com/en/tienda/condiciones.html">
+<link rel="alternate" hreflang="x-default" href="https://cucoarts.com/tienda/condiciones.html">
 <title>Términos del servicio · Tienda CUCO ARTS</title>
 <meta name="description" content="Términos del servicio de la tienda CUCO ARTS: pedidos, precios, envíos, propiedad intelectual y legislación.">
-<link rel="stylesheet" href="estilo.css">
-<link rel="stylesheet" href="paginas.css">
+<link rel="stylesheet" href="/tienda/estilo.css">
+<link rel="stylesheet" href="/tienda/paginas.css">
+<link rel="stylesheet" href="/artistas/sitio/sitemenu.css">
 <script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +22,7 @@
   <div class="w top-in">
     <a class="logo" href="index.html#/" aria-label="CUCO ARTS, ir a las obras"></a>
     <a class="etq" href="index.html#/">/tienda</a>
-    <button class="pill" type="button" id="tema"></button>
+    <div class="cu-flota" data-cuco-menu><button class="pill" type="button" id="tema"></button></div><button type="button" id="idioma" hidden></button>
   </div>
   <nav class="w nav" aria-label="Tienda">
     <a href="index.html#/">Obras</a>
@@ -25,6 +30,7 @@
     <a href="index.html#/exposiciones">Exposiciones</a>
   </nav>
 </header>
+<script src="/sitio/cabecera.js" data-caja="[data-cuco-menu]" data-tema="#tema" data-idioma="#idioma" data-tienda="index.html"></script>
 <main id="contenido" class="w texto-pag" tabindex="-1">
 <h1>Términos del servicio</h1>
 <p>Ver también <a href="devoluciones.html">devoluciones y reembolsos</a>, <a href="envios.html">envíos y entregas</a> y el <a href="privacidad.html">aviso de privacidad</a>.</p>
@@ -107,12 +113,9 @@
 <h2>23. INFORMACIÓN DE CONTACTO</h2>
 <p>Debe enviarnos cualquier pregunta acerca de los Términos del servicio a hello@cucoarts.com.</p>
 </main>
-<footer class="pie">
-  <div class="w">
-    <p class="mono"><a href="envios.html">Envíos</a> · <a href="devoluciones.html">Devoluciones</a> · <a href="condiciones.html" aria-current="page">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="preguntas.html">Preguntas</a> · <a href="nosotros.html">Nosotros</a> · <a href="contacto.html">Contacto</a></p>
-    <p class="mono"><a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a></p>
-  </div>
-</footer>
-<script src="paginas.js"></script>
+<footer class="pie"></footer>
+<script src="/sitio/pie.js" data-en="footer.pie" data-origen="tienda"></script>
+<script src="/tienda/paginas.js"></script>
+<script src="/artistas/sitio/sitemenu.js" defer></script>
 </body>
 </html>

@@ -79,21 +79,48 @@ function toQuery(q) {
   return parts.length ? '?' + parts.join('&') : '';
 }
 
-// store.cucoarts.com (la tienda de Shopify) → la tienda propia. Solo actúa si algún día ese nombre apunta a esta
-// distribución; los nombres de obra (handle) son los mismos en las dos tiendas.
+// --- store:inicio
+// store.cucoarts.com (Shopify) → tienda propia. Solo actúa si ese nombre apunta a esta distribución; los handles de
+// obra son los mismos en las dos tiendas. La consulta (utm, gclid) va antes del #.
 var STORE_PAGES = {
   '/policies/shipping-policy': '/tienda/envios.html',
   '/policies/refund-policy': '/tienda/devoluciones.html',
   '/policies/terms-of-service': '/tienda/condiciones.html',
-  '/policies/privacy-policy': '/privacidad',
-  '/pages/contact': '/tienda/contacto.html'
+  '/policies/privacy-policy': '/tienda/privacidad.html',
+  '/policies/contact-information': '/tienda/contacto.html',
+  '/pages/data-sharing-opt-out': '/tienda/privacidad.html',
+  '/pages/contact': '/tienda/contacto.html',
+  '/pages/about-us': '/tienda/nosotros.html',
+  '/sitemap.xml': '/tienda/obra/sitemap.xml',
+  '/robots.txt': '/robots.txt'
 };
+// colecciones que son de un artista (frontpage, all, merch y las demás van a la portada de la tienda)
+var STORE_ARTISTS = /^\/collections\/(ana-ahedo|chema-chapa|correoppola|dario-diario|eliezer-blanco|frida-balderas|greometria|lindara|mina-martins|mizael-valero|porras-visual|romualdo-castaneda|salvador-lopez|tankez77|jmr)$/;
+// ropa (merch): no existe en la tienda nueva, así que no tiene página de obra
+var STORE_MERCH = /^(camisa-de-artista-cuco-arts|camisa-art-lover-cuco-arts|cuco-arts-(for-art-lovers|sketch-freak)-graphic-tee-black-euro-cotton-shirt|(maripeces|mujer-cactus)-wearable-art-t-shirt-size-s)$/;
 
-function storeTarget(key) {
+function storeRedirect(uri, query) {
+  var key = uri.replace(/\/+$/, '').toLowerCase().replace(/^\/(en|es)(-[a-z]{2})?(?=\/|$)/, '');
+  var path = '/tienda/index.html';
+  var hash = '';
+  var en = /^\/en(-[a-z]{2})?(\/|$)/i.test(uri) ? '/en' : ''; // tienda en inglés
   var p = key.match(/^(?:\/collections\/[^/]+)?\/products\/([^\/.]+)$/);
-  if (p) { return '/tienda/obra/' + p[1] + '.html'; }
-  return Object.prototype.hasOwnProperty.call(STORE_PAGES, key) ? STORE_PAGES[key] : '/tienda/index.html';
+  var a = key.match(STORE_ARTISTS);
+  if (p) {
+    if (!STORE_MERCH.test(p[1])) { path = '/tienda/obra/' + p[1] + '.html'; }
+  } else if (a) {
+    hash = '#/artista/' + (a[1] === 'jmr' ? 'jhoseph-mata' : a[1]); // jmr = Jhoseph Mata
+  } else if (Object.prototype.hasOwnProperty.call(STORE_PAGES, key)) {
+    path = STORE_PAGES[key];
+  } else if (/^(\/\d+)?\/(account|orders|checkouts)(\/|$)/.test(key)) {
+    path = '/tienda/contacto.html'; // enlaces de pedidos en correos viejos de Shopify
+  } else if (key === '/cart') {
+    hash = '#/carrito';
+  }
+  return redirect(APEX + (path.indexOf('/tienda/') === 0 && path.slice(-4) !== '.xml' ? en : '') + path + query + hash);
 }
+
+// --- store:fin
 
 function handler(event) {
   var request = event.request;
@@ -101,9 +128,11 @@ function handler(event) {
   var host = request.headers.host ? request.headers.host.value.toLowerCase() : '';
   var query = toQuery(request.querystring);
 
+  // --- store:inicio
   if (host === 'store.cucoarts.com') {
-    return redirect(APEX + storeTarget(uri.replace(/\/+$/, '').toLowerCase()) + query);
+    return storeRedirect(uri, query);
   }
+  // --- store:fin
 
   // 1. www → dominio principal
   if (host.indexOf('www.') === 0) {
@@ -127,8 +156,8 @@ function handler(event) {
   }
 
   // tienda propia: la web usa rutas relativas, así que /tienda se manda a su archivo
-  if (key === '/tienda') {
-    return redirect(APEX + '/tienda/index.html' + query);
+  if (key === '/tienda' || key === '/en/tienda') {
+    return redirect(APEX + key + '/index.html' + query);
   }
 
   // archivos con extensión (assets, imágenes, sitemap, robots, 404.html…): sin cambios

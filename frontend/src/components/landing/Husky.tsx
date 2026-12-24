@@ -3,10 +3,11 @@ import { COPY } from './copy';
 import { HK, BIOS, WORKS, ARTISTS, PEOPLE, PW_PHOTOS, PwPhoto, HArtist } from './huskyCopy';
 import { POOL } from './pool';
 import { Cycler } from './Cycler';
-import { Icon, STORE, useTheme } from './Landing';
+import { STORE, useTheme } from './Landing';
 import { useLang, lp } from './lang';
 import { applySeo } from './seo';
-import SiteMenu, { buildMenu, buildFoot } from './SiteMenu';
+import { buildMenu, buildFoot } from './SiteMenu';
+import SiteTools from './SiteTools';
 import './assets/styles/landing2.css';
 import './assets/styles/husky.css';
 
@@ -50,7 +51,6 @@ export default function Husky() {
   const [pwL] = useState<PwPhoto[][]>(() => pwLists(pw));
   const c = COPY[lang];
   const h = HK[lang];
-  const dark = theme === 'dark';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-page', 'landing');
@@ -67,15 +67,8 @@ export default function Husky() {
     <div className="cl hk">
       <header className="cl-top cl-in">
         <a className="cl-logo" href={lp(lang, '/')}><span className="cl-sr">CUCO ARTS</span></a>
-        <div className="cl-tools">
-          <button type="button" className="cl-pill" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={c.langBtn.label} title={c.langBtn.label}>
-            {Icon.globe}<span>{c.langBtn.short}</span>
-          </button>
-          <button type="button" className="cl-pill" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? c.theme.toLight : c.theme.toDark}>
-            {dark ? Icon.sun : Icon.moon}<span className="cl-hide-s">{dark ? c.theme.toLight : c.theme.toDark}</span>
-          </button>
-          <SiteMenu lang={lang} items={buildMenu(lang, c, 'husky')} foot={buildFoot(lang)} />
-        </div>
+        <SiteTools c={c} lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme}
+          items={buildMenu(lang, c, 'husky')} foot={buildFoot(lang)} />
       </header>
 
       <section className="cl-band cl-heroband hk-hero">

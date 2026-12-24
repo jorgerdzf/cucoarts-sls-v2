@@ -6,12 +6,13 @@ import { PHOTOS, COVER } from './muralesPhotos';
 import { Lightbox, LbItem, MuralMosaic, thumbSrc, midSrc, fullSrc } from './MuralGallery';
 import { Cycler } from './Cycler';
 import HeroPols, { dealFour } from './HeroPols';
-import { Icon, useTheme } from './Landing';
+import { useTheme } from './Landing';
 import { MAIL } from './shared';
 import { useLang, lp } from './lang';
 import type { Lang } from './copy';
 import { applySeo } from './seo';
-import SiteMenu, { buildMenu, buildFoot } from './SiteMenu';
+import { buildMenu, buildFoot } from './SiteMenu';
+import SiteTools from './SiteTools';
 import './assets/styles/landing2.css';
 import './assets/styles/murales.css';
 
@@ -146,7 +147,6 @@ export default function Murales() {
   const c = COPY[lang];
   const t = TXT[lang];
   const m = MURALES[lang];
-  const dark = theme === 'dark';
   const names = useMemo(() => Object.fromEntries(PROJECTS.map(p => [p.id, shortName(p)])), []);
   const open = useCallback<OnOpen>((items, start) => setLb({ items, start }), []);
   const close = useCallback(() => setLb(null), []);
@@ -177,15 +177,8 @@ export default function Murales() {
     <div className="cl mp">
       <header className="cl-top cl-in">
         <a className="cl-logo" href={lp(lang, '/')}><span className="cl-sr">CUCO ARTS</span></a>
-        <div className="cl-tools">
-          <button type="button" className="cl-pill" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={c.langBtn.label} title={c.langBtn.label}>
-            {Icon.globe}<span>{c.langBtn.short}</span>
-          </button>
-          <button type="button" className="cl-pill" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? c.theme.toLight : c.theme.toDark}>
-            {dark ? Icon.sun : Icon.moon}<span className="cl-hide-s">{dark ? c.theme.toLight : c.theme.toDark}</span>
-          </button>
-          <SiteMenu lang={lang} items={buildMenu(lang, c, 'murales')} foot={buildFoot(lang)} />
-        </div>
+        <SiteTools c={c} lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme}
+          items={buildMenu(lang, c, 'murales')} foot={buildFoot(lang)} />
       </header>
 
       <section className="cl-band mp-intro">

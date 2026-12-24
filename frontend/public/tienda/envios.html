@@ -1,14 +1,19 @@
 <!doctype html>
 <!-- Generado por backend/lambda/tienda/build_paginas.js. No editar a mano. -->
-<html lang="es">
+<html lang="es" data-cuco-lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem("cucoarts-lang")==="en"&&/^\/tienda\//.test(location.pathname))location.replace("/en"+location.pathname+location.search+location.hash)}catch(e){}</script>
 <meta name="robots" content="noindex,nofollow">
+<link rel="alternate" hreflang="es" href="https://cucoarts.com/tienda/envios.html">
+<link rel="alternate" hreflang="en" href="https://cucoarts.com/en/tienda/envios.html">
+<link rel="alternate" hreflang="x-default" href="https://cucoarts.com/tienda/envios.html">
 <title>Envíos y entregas · Tienda CUCO ARTS</title>
 <meta name="description" content="Entregas en el área de Monterrey, envíos a todo México y al extranjero: costos y plazos de la tienda CUCO ARTS.">
-<link rel="stylesheet" href="estilo.css">
-<link rel="stylesheet" href="paginas.css">
+<link rel="stylesheet" href="/tienda/estilo.css">
+<link rel="stylesheet" href="/tienda/paginas.css">
+<link rel="stylesheet" href="/artistas/sitio/sitemenu.css">
 <script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +22,7 @@
   <div class="w top-in">
     <a class="logo" href="index.html#/" aria-label="CUCO ARTS, ir a las obras"></a>
     <a class="etq" href="index.html#/">/tienda</a>
-    <button class="pill" type="button" id="tema"></button>
+    <div class="cu-flota" data-cuco-menu><button class="pill" type="button" id="tema"></button></div><button type="button" id="idioma" hidden></button>
   </div>
   <nav class="w nav" aria-label="Tienda">
     <a href="index.html#/">Obras</a>
@@ -25,6 +30,7 @@
     <a href="index.html#/exposiciones">Exposiciones</a>
   </nav>
 </header>
+<script src="/sitio/cabecera.js" data-caja="[data-cuco-menu]" data-tema="#tema" data-idioma="#idioma" data-tienda="index.html"></script>
 <main id="contenido" class="w texto-pag" tabindex="-1">
 <h1>Envíos y entregas</h1>
 <section><h2>En el área de Monterrey</h2><ul><li>A domicilio en Monterrey, San Pedro, San Nicolás, Guadalupe, Apodaca, Escobedo y Santa Catarina: <b>$200 MXN</b>. De 2 a 10 días hábiles.</li><li>A domicilio en Juárez, García y Santiago: <b>$350 MXN</b>. De 2 a 10 días hábiles.</li><li>Recoger con el artista: <b>gratis</b>. Cada artista guarda sus obras en el área metropolitana de Monterrey; el lugar se confirma por correo.</li><li>Punto de entrega acordado en el área metropolitana: <b>$50 MXN</b>. El punto y la hora se acuerdan por correo.</li></ul></section>
@@ -35,12 +41,9 @@
 <details><summary>Empaque y seguro</summary><p>La protección depende de la obra: plástico burbuja, cartón y madera cuando hace falta. Algunas telas pueden viajar sin bastidor, enrolladas en un tubo. Los envíos van con el seguro de la paquetería.</p></details>
 <details><summary>Si llega dañada</summary><p>Avisa a <a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a> dentro de las 48 horas siguientes a la entrega, con fotografías del empaque y de la obra. Ver <a href="devoluciones.html">devoluciones y reembolsos</a>.</p></details>
 </main>
-<footer class="pie">
-  <div class="w">
-    <p class="mono"><a href="envios.html" aria-current="page">Envíos</a> · <a href="devoluciones.html">Devoluciones</a> · <a href="condiciones.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="preguntas.html">Preguntas</a> · <a href="nosotros.html">Nosotros</a> · <a href="contacto.html">Contacto</a></p>
-    <p class="mono"><a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a></p>
-  </div>
-</footer>
-<script src="paginas.js"></script>
+<footer class="pie"></footer>
+<script src="/sitio/pie.js" data-en="footer.pie" data-origen="tienda"></script>
+<script src="/tienda/paginas.js"></script>
+<script src="/artistas/sitio/sitemenu.js" defer></script>
 </body>
 </html>

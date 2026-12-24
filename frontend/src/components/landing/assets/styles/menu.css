@@ -176,3 +176,24 @@ a.cl-mi.is-current:hover .cl-mi-here{color:#232322}
 
 /* vista previa rotativa: mientras se elige la de esta apertura, la tarjeta no se ve (evita que cambie a la vista) */
 .cl-menu.is-wait .cl-menu-side{opacity:0;pointer-events:none}
+
+/* 23-dic-2026: cuenta y carrito. Botones solo con icono; en celular, idioma y modo viven dentro del menú (SiteTools.tsx; en páginas estáticas, /sitio/cabecera.js). */
+a.cl-pill{text-decoration:none}
+.cl-pill.cl-ico{position:relative;box-sizing:border-box;width:42px;min-width:42px;padding:0;justify-content:center}
+.cl-pill.cl-ico::after{content:"";position:absolute;inset:-3px}
+.cl-pill.cl-ico svg{width:19px;height:19px;stroke-linejoin:round}
+.cl-cnt{position:absolute;top:-7px;right:-5px;box-sizing:border-box;min-width:20px;height:20px;padding:0 4px;border-radius:99px;background:var(--orange);color:#232322;border:2px solid var(--paper);font:700 11px/16px var(--mono);letter-spacing:0;text-align:center}
+.cl-menu-prefs{display:none}
+@media (max-width:760px){
+  .cl-tools>[data-k]{display:none}
+  /* una sola fila: logo · ciudad · idioma · modo · cerrar */
+  .cl-menu-top{display:flex;align-items:center;gap:6px}
+  .cl-menu-top .cl-menu-logo{width:60px;margin-right:auto;flex:none}
+  .cl-menu-top .cl-city{height:44px;padding:0 10px;gap:5px}
+  .cl-menu-top .cl-menu-x{width:44px;height:44px;flex:none}
+  .cl-menu-prefs{display:flex;gap:6px}
+  .cl-menu-prefs .cl-pill{color:#FFE7CF;border-color:#FFE7CF;height:44px;padding:0 10px;gap:5px}
+  .cl-menu-prefs .cl-ico{width:44px;min-width:44px;padding:0}
+  .cl-menu-prefs .cl-pill:hover{background:#FFE7CF;color:#232322}
+}
+@media (max-width:359px){.cl-menu-top .cl-city svg{display:none}}

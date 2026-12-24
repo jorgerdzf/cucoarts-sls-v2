@@ -20,14 +20,23 @@ function conectar(html, env) {
   const out = html.replace('<head>', () => `<head>\n<script>window.TIENDA_API=${js(`${base.replace(/\/+$/, '')}/tienda`)};window.TIENDA_KEY=${js(llave)}</script>`);
   /* con REACT_APP_TIENDA_CATALOGO=panel la tienda lee el catálogo que sube el panel; si aún no existe, el del sitio */
   if (env.REACT_APP_TIENDA_CATALOGO !== 'panel') return out;
-  return out.replace('<script src="datos.js"></script>', () => `<script src="/fotos/catalogo/datos.js"></script>\n<script>window.CUCO||document.write('<script src="datos.js"><\\/script>')</script>`);
+  return out.replace(/<script src="(\/tienda\/)?datos\.js"><\/script>/, (m, base = '') => `<script src="/fotos/catalogo/datos.js"></script>\n<script>window.CUCO||document.write('<script src="${base}datos.js"><\\/script>')</script>`);
 }
 
 if (require.main === module) {
-  const index = path.join(FRONT, 'build', 'tienda', 'index.html');
   const env = { ...leerEnv(path.join(FRONT, '.env')), ...leerEnv(path.join(FRONT, '.env.production')), ...process.env };
-  const nuevo = fs.existsSync(index) ? conectar(fs.readFileSync(index, 'utf8'), env) : null;
-  if (nuevo) fs.writeFileSync(index, nuevo);
+  let nuevo = null;
+  for (const carpeta of ['tienda', 'en/tienda']) {
+    const index = path.join(FRONT, 'build', carpeta, 'index.html');
+    nuevo = fs.existsSync(index) ? conectar(fs.readFileSync(index, 'utf8'), env) : null;
+    if (nuevo) fs.writeFileSync(index, nuevo);
+  }
+  /* formulario de novedades del pie en páginas estáticas: mismo servidor y llave pública que usa React */
+  const pie = path.join(FRONT, 'build', 'sitio', 'pie.js');
+  if (env.REACT_APP_API_ENDPOINT && env.REACT_APP_API_KEY && fs.existsSync(pie)) {
+    const api = JSON.stringify({ base: env.REACT_APP_API_ENDPOINT, key: env.REACT_APP_API_KEY });
+    fs.writeFileSync(pie, fs.readFileSync(pie, 'utf8').replace('const API=null/*__API__*/;', () => `const API=${api};`));
+  }
   console.log(nuevo ? 'Tienda conectada a su API.' : 'Tienda sin conectar (falta REACT_APP_TIENDA_API_KEY o la carpeta).');
 }
 

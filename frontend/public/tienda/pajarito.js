@@ -22,6 +22,6 @@ function reacciona(b){
   }
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pajarito-toca");if(b)reacciona(b)});
-const html=({tam,src="img/correoppola-x-cuco.svg"}={})=>`<span class="pajarito"${tam?` style="--tam:${Number(tam)}px"`:""}><button type="button" class="pajarito-toca" data-f="pajaro" aria-label="Saludar al pajarito"><img class="pajaro" src="${src}" alt=""></button></span>`;
+const html=({tam,src="/tienda/img/correoppola-x-cuco.svg"}={})=>`<span class="pajarito"${tam?` style="--tam:${Number(tam)}px"`:""}><button type="button" class="pajarito-toca" data-f="pajaro" aria-label="${window.I18N?I18N.tr("Saludar al pajarito"):"Saludar al pajarito"}"><img class="pajaro" src="${src}" alt=""></button></span>`;
 return{html,reacciona};
 })();

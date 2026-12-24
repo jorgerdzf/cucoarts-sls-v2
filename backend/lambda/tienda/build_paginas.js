@@ -6,10 +6,11 @@
 const fs = require('fs'), path = require('path');
 const T = require('./tarifas.json');
 const { FAQ } = require('../../../frontend/src/components/landing/faqData.js');
+const EN = require('./paginas_en');
 
 /* En prueba quedan fuera de Google. Al lanzar: true, volver a generar y agregar las direcciones al sitemap. */
 const INDEXAR = false;
-const BASE = 'https://cucoarts.com/tienda/';
+const SITIO = 'https://cucoarts.com';
 const DESTINO = path.join(__dirname, '../../../frontend/public/tienda');
 const CORREO = 'hello@cucoarts.com';
 const PRIVACIDAD = 'privacidad.html';
@@ -133,49 +134,85 @@ const PAGINAS = [
   },
 ];
 
-const menu = (actual) => PAGINAS.map((x) => `<a href="${x.archivo}"${x.archivo === actual ? ' aria-current="page"' : ''}>${x.menu}</a>`).join(' · ');
+/* Las dos versiones: español en /tienda/ e inglés en /en/tienda/. Los archivos (css, js, datos) son los mismos y viven en /tienda/. */
+const IDIOMAS = {
+  es: { carpeta: '/tienda/', destino: DESTINO, sufijo: 'Tienda CUCO ARTS', salto: 'Saltar al contenido', logo: 'CUCO ARTS, ir a las obras', tienda: 'Tienda', nav: ['Obras', 'Artistas', 'Exposiciones'] },
+  en: { carpeta: '/en/tienda/', destino: path.join(DESTINO, '../en/tienda'), sufijo: 'CUCO ARTS Store', salto: 'Skip to content', logo: 'CUCO ARTS, go to the works', tienda: 'Store', nav: ['Works', 'Artists', 'Exhibitions'] },
+};
+const alternas = (archivo) => ['es', 'en', 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" href="${SITIO}${IDIOMAS[l === 'en' ? 'en' : 'es'].carpeta}${archivo}">`).join('\n');
+/* quien ya eligió inglés en el sitio y llega a la dirección en español pasa a la inglesa (mismo archivo, consulta y ancla) */
+const A_INGLES = '<script>try{if(localStorage.getItem("cucoarts-lang")==="en"&&/^\\/tienda\\//.test(location.pathname))location.replace("/en"+location.pathname+location.search+location.hash)}catch(e){}</script>';
+const RECUERDA_INGLES = '<script>try{localStorage.setItem("cucoarts-lang","en")}catch(e){}</script>';
+const guion = (lang) => (lang === 'en' ? RECUERDA_INGLES : A_INGLES);
+const BOTON_IDIOMA = '<button type="button" id="idioma" hidden></button>';
 
-const html = (x) => `<!doctype html>
+const html = (x, lang, paginas) => { const I = IDIOMAS[lang]; return `<!doctype html>
 <!-- Generado por backend/lambda/tienda/build_paginas.js. No editar a mano. -->
-<html lang="es">
+<html lang="${lang}" data-cuco-lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-${INDEXAR ? `<link rel="canonical" href="${BASE}${x.archivo}">` : '<meta name="robots" content="noindex,nofollow">'}
-<title>${x.titulo} · Tienda CUCO ARTS</title>
+${guion(lang)}
+${INDEXAR ? `<link rel="canonical" href="${SITIO}${I.carpeta}${x.archivo}">` : '<meta name="robots" content="noindex,nofollow">'}
+${alternas(x.archivo)}
+<title>${x.titulo} · ${I.sufijo}</title>
 <meta name="description" content="${x.descripcion}">
-<link rel="stylesheet" href="estilo.css">
-<link rel="stylesheet" href="paginas.css">
+<link rel="stylesheet" href="/tienda/estilo.css">
+<link rel="stylesheet" href="/tienda/paginas.css">
+<link rel="stylesheet" href="/artistas/sitio/sitemenu.css">
 <script>try{var t=localStorage.getItem("cucoarts-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<a class="salto" href="#contenido">Saltar al contenido</a>
+<a class="salto" href="#contenido">${I.salto}</a>
 <header class="top">
   <div class="w top-in">
-    <a class="logo" href="index.html#/" aria-label="CUCO ARTS, ir a las obras"></a>
+    <a class="logo" href="index.html#/" aria-label="${I.logo}"></a>
     <a class="etq" href="index.html#/">/tienda</a>
-    <button class="pill" type="button" id="tema"></button>
+    <div class="cu-flota" data-cuco-menu><button class="pill" type="button" id="tema"></button></div>${BOTON_IDIOMA}
   </div>
-  <nav class="w nav" aria-label="Tienda">
-    <a href="index.html#/">Obras</a>
-    <a href="index.html#/artistas">Artistas</a>
-    <a href="index.html#/exposiciones">Exposiciones</a>
+  <nav class="w nav" aria-label="${I.tienda}">
+    <a href="index.html#/">${I.nav[0]}</a>
+    <a href="index.html#/artistas">${I.nav[1]}</a>
+    <a href="index.html#/exposiciones">${I.nav[2]}</a>
   </nav>
 </header>
+<script src="/sitio/cabecera.js" data-caja="[data-cuco-menu]" data-tema="#tema" data-idioma="#idioma" data-tienda="index.html"></script>
 <main id="contenido" class="w texto-pag" tabindex="-1">
 <h1>${x.titulo}</h1>
 ${x.cuerpo.join('\n')}
 </main>
-<footer class="pie">
-  <div class="w">
-    <p class="mono">${menu(x.archivo)}</p>
-    <p class="mono"><a href="mailto:${CORREO}">${CORREO}</a></p>
-  </div>
-</footer>
-<script src="paginas.js"></script>
+<footer class="pie"></footer>
+<script src="/sitio/pie.js" data-en="footer.pie" data-origen="tienda"></script>
+<script src="/tienda/paginas.js"></script>
+<script src="/artistas/sitio/sitemenu.js" defer></script>
 </body>
 </html>
-`;
+`; };
 
-for (const x of PAGINAS) fs.writeFileSync(path.join(DESTINO, x.archivo), html(x));
-console.log(`Páginas generadas: ${PAGINAS.map((x) => x.archivo).join(', ')} (indexables: ${INDEXAR ? 'sí' : 'no'})`);
+/* La app en inglés es el mismo index.html de la tienda, con rutas absolutas, el diccionario y el idioma marcado. */
+function appEnIngles() {
+  const I = IDIOMAS.en;
+  let s = fs.readFileSync(path.join(DESTINO, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const cambia = (a, b) => { if (!s.includes(a)) throw new Error('tienda/index.html cambió y no encuentro: ' + a); s = s.split(a).join(b); };
+  cambia('<html lang="es" data-cuco-lang="es">', '<html lang="en" data-cuco-lang="en">');
+  cambia(A_INGLES, RECUERDA_INGLES);
+  cambia('<title>Tienda CUCO ARTS</title>', `<title>${I.sufijo}</title>`);
+  cambia('<a class="salto" href="#contenido">Saltar al contenido</a>', `<a class="salto" href="#contenido">${I.salto}</a>`);
+  cambia('aria-label="CUCO ARTS, ir a las obras"', `aria-label="${I.logo}"`);
+  cambia('<nav class="w nav" aria-label="Tienda">', `<nav class="w nav" aria-label="${I.tienda}">`);
+  cambia('data-nav="obras">Obras<', `data-nav="obras">${I.nav[0]}<`);
+  cambia('data-nav="artistas">Artistas<', `data-nav="artistas">${I.nav[1]}<`);
+  cambia('data-nav="expos">Exposiciones<', `data-nav="expos">${I.nav[2]}<`);
+  cambia('aria-label="Cédula de sala"', 'aria-label="Wall label"');
+  cambia('<script src="datos.js"></script>', '<script src="/tienda/datos.js"></script>');
+  cambia('<script src="/tienda/i18n.js"></script>', '<script src="/tienda/en.js"></script>\n<script src="/tienda/i18n.js"></script>');
+  s = s.replace(/(<link rel="stylesheet" href=|<script src=)"(?!\/)([\w.-]+\.(?:css|js))"/g, '$1"/tienda/$2"');
+  return s;
+}
+
+fs.mkdirSync(IDIOMAS.en.destino, { recursive: true });
+const ingles = EN.armar({ T, PAGINAS, terminos, aviso, CORREO, p$, correo, a, h2, p, ul, plegable, enTienda });
+for (const [lang, paginas] of [['es', PAGINAS], ['en', ingles]])
+  for (const x of paginas) fs.writeFileSync(path.join(IDIOMAS[lang].destino, x.archivo), html(x, lang, paginas));
+fs.writeFileSync(path.join(IDIOMAS.en.destino, 'index.html'), appEnIngles());
+console.log(`Páginas generadas en /tienda y /en/tienda: ${PAGINAS.map((x) => x.archivo).join(', ')} (indexables: ${INDEXAR ? 'sí' : 'no'})`);
