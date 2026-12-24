@@ -553,7 +553,8 @@
       {
         "id": "ahedo-49",
         "img": "/landing-pool/ahedo-49.jpg",
-        "href": "https://store.cucoarts.com/collections/ana-ahedo",
+        "href": "/artistas/ana-ahedo#obra",
+        "hrefEn": "/en/artistas/ana-ahedo#obra",
         "es": {
           "k": "Tienda",
           "t": "Llévate arte de aquí",
@@ -572,7 +573,8 @@
       {
         "id": "salvador-15",
         "img": "/landing-pool/salvador-15.jpg",
-        "href": "https://store.cucoarts.com/collections/salvador-lopez",
+        "href": "/artistas/salvador-lopez#obra",
+        "hrefEn": "/en/artistas/salvador-lopez#obra",
         "es": {
           "k": "Tienda",
           "t": "Color para tu pared",
@@ -591,7 +593,8 @@
       {
         "id": "dario-60",
         "img": "/landing-pool/dario-60.jpg",
-        "href": "https://store.cucoarts.com/collections/dario-diario",
+        "href": "/artistas/dario-diario#obra",
+        "hrefEn": "/en/artistas/dario-diario#obra",
         "es": {
           "k": "Tienda",
           "t": "Gráfica hecha aquí",
@@ -610,7 +613,8 @@
       {
         "id": "correoppola-09",
         "img": "/landing-pool/correoppola-09.jpg",
-        "href": "https://store.cucoarts.com/collections/correoppola",
+        "href": "/artistas/correoppola#obra",
+        "hrefEn": "/en/artistas/correoppola#obra",
         "es": {
           "k": "Tienda",
           "t": "Ilustración con humor",
@@ -629,7 +633,8 @@
       {
         "id": "porras-26",
         "img": "/landing-pool/porras-26.jpg",
-        "href": "https://store.cucoarts.com/collections/porras-visual",
+        "href": "/artistas/porras-visual#obra",
+        "hrefEn": "/en/artistas/porras-visual#obra",
         "es": {
           "k": "Tienda",
           "t": "Mundos en tinta y color",
@@ -648,7 +653,8 @@
       {
         "id": "chema-09",
         "img": "/landing-pool/chema-09.jpg",
-        "href": "https://store.cucoarts.com/collections/chema-chapa",
+        "href": "/artistas/chema-chapa#obra",
+        "hrefEn": "/en/artistas/chema-chapa#obra",
         "es": {
           "k": "Tienda",
           "t": "Un paisaje en casa",

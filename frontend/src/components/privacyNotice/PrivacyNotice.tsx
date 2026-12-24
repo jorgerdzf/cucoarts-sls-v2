@@ -146,6 +146,7 @@ const SECCIONES: Seccion[] = [
     parrafos: [
       'Usamos Google Analytics para medir de forma estadística cómo se usa el sitio. Puedes borrar o bloquear las cookies desde la configuración de tu navegador.',
       'La página de RIPPLE guarda en tu navegador el usuario que reclamaste y su código de verificación, para que no tengas que escribirlo otra vez. Puedes borrarlos desde la configuración de tu navegador.',
+      'En la agenda /mty y en RIPPLE no medimos tu visita si tu navegador envía «no rastrear» o Global Privacy Control.',
     ],
   },
   {
@@ -164,7 +165,7 @@ const SECCIONES: Seccion[] = [
 ]
 
 const FECHA_ALTA = '31 de marzo de 2023'
-const FECHA_ACT = '22 de diciembre de 2026'
+const FECHA_ACT = '24 de diciembre de 2026'
 
 // El modo día / noche comparte la llave "cucoarts-theme" con la landing y /rob.
 function usePageTheme() {

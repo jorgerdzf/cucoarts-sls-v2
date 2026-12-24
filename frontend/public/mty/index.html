@@ -1723,22 +1723,6 @@ body:has(#mapa:not([hidden])){overflow:hidden}
 @media(max-width:360px){.hero.compact .mvsa-bar{font-size:13px;gap:8px}}
 
 /* ===== pie general de cucoarts.com (igual al de la app) ===== */
-footer.cf{border:0;margin-top:40px;padding:clamp(36px,6vw,64px) 0 28px;background:#232322;color:#F5F1F1;font:400 16px/1.5 var(--sans)}
-.cf-in{max-width:1180px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
-.cf-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,60px);padding-bottom:clamp(24px,4vw,40px);border-bottom:2px solid rgb(245 241 241/.85)}
-.cf-brand{display:grid;gap:12px;align-content:start}
-.cf-logo{display:block;width:92px;aspect-ratio:480/248;background:#F5F1F1;-webkit-mask:url(/mty/img/logo-cuco-mask.png) center/contain no-repeat;mask:url(/mty/img/logo-cuco-mask.png) center/contain no-repeat}
-.cf-logo:hover{background:#EA663D}
-.cf-tag{margin:0;font:700 clamp(22px,3vw,30px)/1 var(--sans);letter-spacing:-.035em;text-transform:uppercase;color:#F5F1F1}
-.cf-about{margin:0;max-width:34ch;font-size:15px;color:#E2E0E0}
-.cf-col{display:grid;gap:10px;align-content:start;min-width:0}
-.cf-h{margin:0 0 4px;font:700 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#F7D649}
-.cf-col a,.cf-col span{font:500 16px/1.35 var(--sans);color:#F5F1F1;text-decoration:none;overflow-wrap:anywhere}
-.cf-col a:hover{color:#EA663D;text-decoration:underline;text-underline-offset:4px}
-.cf a:focus-visible{outline:3px solid #067DFF;outline-offset:3px}
-.cf-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-top:18px;font:12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#C1C68F}
-@media(max-width:760px){.cf-grid{grid-template-columns:1fr 1fr}.cf-brand{grid-column:1/-1}}
-@media(max-width:480px){.cf-grid{grid-template-columns:1fr}}
 .aboutfoot{margin-top:40px}.aboutfoot .wrap{padding-bottom:6px}
 
 /* RIPPLE: color propio (naranja de marca del juego) en la barra de la portada */
@@ -2358,6 +2342,8 @@ html:has(#app>.hero.compact+#ctrl) #cursosec{scroll-snap-align:start}
 .rpt b{font-weight:800;font-variant-numeric:tabular-nums}
 .rpt.corner{position:absolute;right:8px;top:8px;z-index:2;max-width:calc(100% - 16px)}
 .ferb~.rpt.corner{top:36px}
+@media(max-width:700px){.card .thumb:has(>.badge)>.rpt.corner{top:40px}}
+@media(min-width:760px) and (max-width:1100px){html body footer.cf.cf2{padding-bottom:88px}}
 .erow{position:relative}
 /* en la fila de lista el sello se pega al borde superior derecho (misma esquina que en la tarjeta) */
 .erow>.rpt.corner{top:-9px;right:10px;padding:1px 8px 1px 5px;font-size:11px;box-shadow:1.5px 1.5px 0 #232322}
@@ -2931,8 +2917,6 @@ a.cl-mi.is-current:hover .cl-mi-n,a.cl-mi.is-current:focus-visible .cl-mi-n,a.cl
 
 <section class="aboutfoot">
   <div class="wrap">
-    <p><span class="mono">CUCO ARTS / MTY</span> · <span id="foot1"></span></p>
-    <p class="note" id="foot3"></p>
     <p class="note"><span data-i18n="foot_2"></span> <a href="mailto:hello@cucoarts.com?subject=Evento%20para%20CUCO%20ARTS%20%2Fmty">hello@cucoarts.com</a></p>
   </div>
 </section>
@@ -2941,7 +2925,7 @@ a.cl-mi.is-current:hover .cl-mi-n,a.cl-mi.is-current:focus-visible .cl-mi-n,a.cl
     <div class="cf-grid">
       <div class="cf-brand"><a class="cf-logo" href="/" aria-label="CUCO ARTS"></a><p class="cf-tag" data-i18n="cf_tag">Del norte con amor</p><p class="cf-about" data-i18n="cf_about"></p></div>
       <div class="cf-col"><h2 class="cf-h" data-i18n="cf_contact">Contacto</h2><a href="mailto:hello@cucoarts.com">hello@cucoarts.com</a><span>Monterrey, N.L., México</span></div>
-      <div class="cf-col"><h2 class="cf-h" data-i18n="cf_links">Enlaces</h2><a href="/" data-i18n="cf_home">Inicio</a><a href="https://store.cucoarts.com" data-i18n="cf_store">Tienda</a><a href="/privacidad" data-i18n="cf_priv">Aviso de privacidad</a></div>
+      <div class="cf-col"><h2 class="cf-h" data-i18n="cf_links">Enlaces</h2><a href="/" data-i18n="cf_home">Inicio</a><a href="/tienda/index.html" data-i18n="cf_store">Tienda</a><a href="/privacidad" data-i18n="cf_priv">Aviso de privacidad</a></div>
     </div>
     <div class="cf-legal"><span>© 2026 CUCO Cultural Collective México, S. de R.L. de C.V.</span><span data-i18n="cf_rights">Todos los derechos reservados.</span></div>
   </div>
@@ -3010,7 +2994,7 @@ a.cl-mi.is-current:hover .cl-mi-n,a.cl-mi.is-current:focus-visible .cl-mi-n,a.cl
       <p class="mono" style="margin:0 0 6px" data-i18n="share_thanks"></p>
       <div class="sharebar" id="thanksShare" style="justify-content:center"></div>
       <p class="lead" data-i18n="ci_thanks_p"></p>
-      <a class="btn" href="https://store.cucoarts.com" target="_blank" rel="noopener" data-i18n="see_store"></a>
+      <a class="btn" href="/tienda/index.html" data-i18n="see_store"></a>
       <button class="btn alt" type="button" id="thanksClose" style="margin-left:6px" data-i18n="close"></button>
     </div>
     <div class="confetti" id="confetti"></div>
@@ -8962,14 +8946,14 @@ function mxRenderZPop(){
   const pn=$('#zonePanel'), D=pn&&pn._zd, mb=$('#mapa .mapbox'); if(!D||!mb||!mxDoorOpen)return; let p=$('#zPop');
   if(!p){mb.insertAdjacentHTML('beforeend','<div class="zpop" id="zPop" role="dialog"></div>');p=$('#zPop')}
   const z=D.z, d=mxDoorOpen; let title='', body='';
-  if(d==='art'){title=t('zone_art_h');body='<div class="zart">'+D.artistas.map(n=>{const a=ZART[n],pf=(typeof PERFIL_COL!=='undefined'&&PERFIL_COL[a.c])||'';return '<a class="zartc" href="'+(pf?'/artistas/'+esc(pf)+'?ref=mty-zona':'https://store.cucoarts.com/collections/'+esc(a.c))+'"'+(pf?'':' target="_blank" rel="noopener"')+' title="'+esc(t('view_work'))+'"><img src="'+esc(a.i)+'" alt="'+esc(t('zart_alt',n))+'" loading="lazy" width="64" height="64"><span><b>'+esc(n)+'</b><small>'+esc(a.t||'')+'</small></span></a>'}).join('')+'</div>'}
+  if(d==='art'){title=t('zone_art_h');body='<div class="zart">'+D.artistas.map(n=>{const a=ZART[n],pf=(typeof PERFIL_COL!=='undefined'&&PERFIL_COL[a.c])||'';return '<a class="zartc" href="'+(pf?'/artistas/'+esc(pf)+'?ref=mty-zona':'/tienda/index.html')+'"'+(pf?'':' target="_blank" rel="noopener"')+' title="'+esc(t('view_work'))+'"><img src="'+esc(a.i)+'" alt="'+esc(t('zart_alt',n))+'" loading="lazy" width="64" height="64"><span><b>'+esc(n)+'</b><small>'+esc(a.t||'')+'</small></span></a>'}).join('')+'</div>'}
   if(d==='lug'){title=t('zone_spaces_h',D.places.length);const gs=['galeria','cultural','publico','escena','otros'].filter(g=>D.places.some(([,q])=>mxGrupo(q.tipo)===g));
     const pl=D.places.filter(([,q])=>!mxGFilter.size||mxGFilter.has(mxGrupo(q.tipo)));
     body=(gs.length>1?'<div class="zchips" role="group" aria-label="'+esc(t('mx_g_h'))+'">'+gs.map(g=>'<button type="button" class="zchip" data-g="'+g+'" aria-pressed="'+mxGFilter.has(g)+'">'+esc(t('mx_g_'+g))+'</button>').join('')+'</div>':'')
       +'<ul class="zrows">'+pl.map(([id,q])=>'<li><button type="button" class="zrow" data-p="'+id+'"><b>'+esc(pN(q))+(q.santiago?' <span class="ast">*</span>':'')+'</b><small>'+esc(L(q,'tipo'))+'</small>'+(evCount(id)?'<span class="tag">'+evCount(id)+' '+esc(evCount(id)===1?t('event_one'):t('event_many'))+'</span>':'')+'</button></li>').join('')+'</ul>'}
   if(d==='ev'){title=t('mx_d_ev');body=pcEvsHTML(D.evsZ)}
   if(d==='more'){title=zC(z);body='<div class="zmore">'+(D.s1?'<p>'+esc(D.s1)+'</p>':'')+(D.rest0?'<p>'+esc(D.rest0)+'</p>':'')+D.paras.slice(1).map(x=>'<p>'+esc(x)+'</p>').join('')
-    +'<div class="abarca"><span class="mono">'+esc(t('what_covers'))+'</span><p style="margin:4px 0 0">'+esc(L(z,'abarca'))+'</p>'+(z.nota?'<p class="note" style="margin:6px 0 0"><span class="ast">*</span> '+esc(L(z,'nota').replace(/^\*\s*/,''))+'</p>':'')+'</div>'+(z.iconos?'<p class="note"><b>'+esc(t('icons'))+':</b> '+esc(L(z,'iconos'))+'</p>':'')+'</div><div class="actions"><a class="btn alt" href="https://store.cucoarts.com" target="_blank" rel="noopener">'+esc(t('support'))+'</a><a class="btn alt" href="#evsec">'+esc(t('see_events'))+'</a></div>'}
+    +'<div class="abarca"><span class="mono">'+esc(t('what_covers'))+'</span><p style="margin:4px 0 0">'+esc(L(z,'abarca'))+'</p>'+(z.nota?'<p class="note" style="margin:6px 0 0"><span class="ast">*</span> '+esc(L(z,'nota').replace(/^\*\s*/,''))+'</p>':'')+'</div>'+(z.iconos?'<p class="note"><b>'+esc(t('icons'))+':</b> '+esc(L(z,'iconos'))+'</p>':'')+'</div><div class="actions"><a class="btn alt" href="/tienda/index.html">'+esc(t('support'))+'</a><a class="btn alt" href="#evsec">'+esc(t('see_events'))+'</a></div>'}
   p.setAttribute('aria-label',title);
   p.innerHTML='<div class="zp-h"><b>'+esc(title)+'</b><button type="button" class="zp-x" aria-label="'+esc(t('close'))+'">✕</button></div><div class="zp-b">'+body+'</div>';
   p.classList.add('on'); $$('.zdoor').forEach(b=>b.setAttribute('aria-expanded',b.dataset.d===d?'true':'false'));
@@ -10472,8 +10456,6 @@ function refreshStatic(){
   $$('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
   $('#langBtn').innerHTML=ICON_GLOBE+'<span>'+esc(t('lang_btn'))+'</span>';
   {const lg=document.querySelector('.cl-logo'); if(lg)lg.href=LANG==='en'?'https://cucoarts.com/en':'https://cucoarts.com/'}
-  {const f3=$('#foot3'); if(f3)f3.textContent=t('foot_an')}
-  $('#foot1').innerHTML=t('foot_1','<a href="https://store.cucoarts.com" target="_blank" rel="noopener">store.cucoarts.com</a>');
   applyTheme(theme());
 }
 $('#langBtn').onclick=()=>{
@@ -12969,7 +12951,7 @@ document.addEventListener('click',e=>{
       {id:'artists',label:t.i3,sub:t.s3,href:'/artistas'},
       {id:'street',label:t.i4,sub:t.s4,href:lp(en,'/mty/arte-urbano')},
       {id:'guide',label:t.i5,sub:t.s5,href:lp(en,'/descubre-monterrey')},
-      {id:'buy',group:t.g2,label:t.i6,sub:t.s6,href:'https://store.cucoarts.com',ext:true},
+      {id:'buy',group:t.g2,label:t.i6,sub:t.s6,href:'/tienda/index.html'},
       {id:'order',label:t.i7,sub:t.s7,href:lp(en,'/murales')}
     ].map(it=>Object.assign(it,{current:it.id===(map&&curId==='today'?'map':curId),prev:Object.assign({},IMG[it.id],t.v[it.id])}));
   }
@@ -13091,5 +13073,19 @@ document.addEventListener('click',e=>{
 })();
 
 </script>
+<script>/* tienda y artistas en el idioma activo (/en/…) */
+(function(){function f(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=/^(\/en)?(\/(tienda|artistas)(?=[\/#?]|$).*)$/.exec(a.getAttribute('href'));if(!m)return;var n=(document.documentElement.lang.slice(0,2)==='en'?'/en':'')+m[2];if(n!==a.getAttribute('href'))a.setAttribute('href',n)}
+['pointerover','pointerdown','focusin','click','auxclick','contextmenu'].forEach(function(v){document.addEventListener(v,f,true)})})();
+</script>
+<script>/* «arte de la zona»: si la obra mostrada ya se vendió o no existe, se enseña otra disponible del mismo artista.
+   Lee el catálogo vivo de la tienda; si no carga o no hay otra, se queda la foto actual. */
+(function(){if(typeof ZART==='undefined')return;
+function vivo(){var obras=window.CUCO&&CUCO.obras;if(!obras)return;Object.keys(ZART).forEach(function(n){var z=ZART[n],o=obras.filter(function(x){return x.h===z.h})[0];if(o&&o.disp)return;
+  var r=obras.filter(function(x){return x.a===z.c&&x.disp&&x.imgs&&x.imgs.length})[0];if(!r)return;var vieja=z.i;z.h=r.h;z.t=r.t;z.i=r.imgs[0].u;if(r.tecnica){z.tec=r.tecnica;z.tec_en=r.tecnica}
+  [].forEach.call(document.querySelectorAll('img[src="'+vieja+'"]'),function(im){im.src=z.i})})}
+function pide(){var s=document.createElement('script');s.src='/fotos/catalogo/datos.js';s.onload=vivo;document.head.appendChild(s)}
+if(document.readyState==='complete')setTimeout(pide,1200);else addEventListener('load',function(){setTimeout(pide,1200)})})();
+</script>
+<script src="/sitio/pie.js" data-origen="mty" data-en="footer.cf"></script>
 </body>
 </html>
