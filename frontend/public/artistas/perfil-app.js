@@ -38,7 +38,7 @@ async function boot(){
  const antes=history.state&&history.state.perfil;
  if(antes)ver=antes.ver;
  render();
- if(antes){antes.abiertas.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});fija(()=>scrollTo({top:antes.y,behavior:"instant"}))}
+ if(antes){const ev=$("#eventos");if(ev)ev.open=false;antes.abiertas.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});fija(()=>scrollTo({top:antes.y,behavior:"instant"}))}
  else abreHash();
  /* si lo apartado o vendido llega tarde, solo cambia la rejilla */
  if(!d)disp.then(d=>{if(!d)return;const antes=JSON.stringify(O.map(o=>[o.existencia,o.apartada]));CUCO_VIVA.aplica(O,d);if(antes!==JSON.stringify(O.map(o=>[o.existencia,o.apartada])))pintaGrid()});
@@ -110,20 +110,33 @@ function encargo(){
    <button type="submit">${tx("Enviar por WhatsApp")}</button>
   </form>`;
 }
-/* eventos, murales, episodios y HUSKY (lo que mostraba la sala de la tienda) más los proyectos de la ficha */
+/* eventos de la agenda /mty (datos/donde-verlo.json): en curso, próximos y pasados; se ven 6 y «Ver más» */
+const enCurso=e=>e.inicio<=HOY&&HOY<=(e.fin||e.inicio);
+const eventosDe=()=>((DV&&DV.eventos)||[]).slice().sort((a,b)=>{
+ const r=e=>enCurso(e)?0:e.inicio>HOY?1:2;
+ return r(a)-r(b)||(r(a)===1?1:-1)*String(a.inicio).localeCompare(String(b.inicio))});
+let verEv=false;
+function eventos(){return eventosDe().length?'<ul class="evs" id="evs"></ul><button type="button" class="vermas" id="masEv" hidden></button>':""}
+function pintaEventos(){
+ const g=$("#evs");if(!g)return;
+ const L=eventosDe(), total=L.length, n=verEv?total:tope(6,total);
+ g.innerHTML=L.slice(0,n).map(e=>{
+  const titulo=(PI.en&&e.titulo_en)||e.titulo, estado=enCurso(e)?tx("En curso"):e.inicio>HOY?tx("Próximo"):"";
+  return `<li><a href="/mty/e/${esc(e.id)}.html?ref=perfil">${e.img?`<span class="cartel"><img src="${esc(e.img)}" alt="" width="400" height="500" loading="lazy"></span>`:""}
+   <small>${estado?`<em>${esc(estado)}</em> `:""}${esc(fecha(e.inicio)+(e.fin&&e.fin!==e.inicio?" – "+fecha(e.fin):""))}</small>
+   <span class="t">${esc(titulo)}</span>${e.lugar?`<small>${esc(e.lugar)}</small>`:""}</a></li>`}).join("");
+ const b=$("#masEv");b.hidden=total<=tope(6,total);
+ b.textContent=n<total?tx("Ver más ({n})",{n:total-n}):tx("Ver menos");
+ b.onclick=()=>{verEv=!verEv;pintaEventos()};
+}
+/* murales, episodios y HUSKY (lo que mostraba la sala de la tienda) más los proyectos de la ficha */
 function ciudad(){
- const T=(CAT&&CAT.artistas[slug])||{}, vistos=new Set();
- const una=t=>{const k=String(t||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");if(vistos.has(k))return false;vistos.add(k);return true};
- const ev=[...(T.eventos||[]),...((DV&&DV.eventos)||[]).map(e=>({...e,url:"/mty/e/"+e.id+".html?ref=perfil"}))].filter(e=>una(e.titulo));
- const vivo=e=>e.inicio>HOY||!!(e.fin&&e.fin>=HOY);
- ev.sort((a,b)=>vivo(b)-vivo(a)||String(b.inicio).localeCompare(String(a.inicio)));
- const cuando=e=>(e.inicio>HOY?tx("Próximo")+" · ":vivo(e)?tx("En curso")+" · ":"")+fecha(e.inicio)+(e.fin&&e.fin!==e.inicio?" – "+fecha(e.fin):"");
+ const T=(CAT&&CAT.artistas[slug])||{};
  const link=(url,titulo,sub)=>`<li><a href="${esc(url.replace(/^https:\/\/cucoarts\.com/,""))}">${esc(titulo)}</a><small class="src">${esc(sub)}</small></li>`;
  const mur=(T.murales&&T.murales.length?T.murales:(DV&&DV.murales)||[]);
  const husky=CAT&&CAT.husky&&CAT.husky.artistas.includes(slug);
  return (A.ciudad||[]).map(c=>h3(c.anio,c.titulo)+(c.img?`<img class="logo" src="${esc(c.img)}" alt="${esc(c.titulo)}" loading="lazy">`:"")+p(c.texto)+p(c.nota)+src(c)).join("")
-  +lista([...ev.map(e=>link(e.url,e.titulo,[e.lugar,cuando(e)].filter(Boolean).join(" · "))),
-   ...mur.map(m=>link(m.url||"/mty/arte-urbano?ref=perfil",m.titulo||tx("Mural en la calle"),dato(m.donde||""))),
+  +lista([...mur.map(m=>link(m.url||"/mty/arte-urbano?ref=perfil",m.titulo||tx("Mural en la calle"),dato(m.donde||""))),
    husky?link(PI.en?"/en/husky":"/husky",tx("Expuso en HUSKY Coffee Shop, Santiago, N.L."),"HUSKY × CUCO ARTS"):"",
    ...(RS||A.mini?[]:(T.episodios||[]).map(e=>`<li>${ext(e.url,e.titulo)}<small class="src">${esc(tx("Podcast Resis77e · {e}",{e:e.etiqueta}))}</small></li>`))]);
 }
@@ -179,6 +192,7 @@ function render(){
   ${certs.length?`<ul class="certs">${certs.map(c=>`<li><a class="cert" href="/certificado/${esc(c.id)}">${tx("Con certificado")}: ${esc(c.titulo)} ›</a></li>`).join("")}</ul>`:""}
  </section>`:""}
  <section class="mas">
+  ${fold("eventos",tx("Eventos"),eventos())}
   ${fold("historia",tx("Su historia"),historia())}
   ${clases?fold("clases",tx("Clases"),espacio()):""}
   ${!clases&&A.taller_info&&!mini?fold("taller",A.taller_info.kicker||A.taller_info.nombre,espacio()):""}
@@ -192,6 +206,8 @@ function render(){
  </section>
  <p class="pie-artista">${A.ig?ext("https://www.instagram.com/"+A.ig+"/","@"+A.ig):""}${A.retrato_credito===""?"":`<small>${esc(A.retrato_credito||tx("Foto: CUCO ARTS"))}</small>`}</p>`;
  pintaGrid();
+ pintaEventos();
+ const ev=$("#eventos");if(ev)ev.open=eventosDe().some(e=>enCurso(e)||e.inicio>HOY);
  if(O.length){$("#verMas").onclick=masObra;if(window.CUCO_MONEDA)CUCO_MONEDA.mount($("#cur"))}
  const f=$("#form");if(f)f.onsubmit=enviar;
 }
@@ -221,7 +237,7 @@ function masObra(){
 if(window.CUCO_MONEDA)CUCO_MONEDA.onChange(()=>{if(O&&$("#grid"))pintaGrid()});
 
 /* los enlaces ya compartidos (#historia, #encargo, #clases...) abren su sección */
-const OTRO={taller:["clases","historia"],reconocimiento:["historia"],"donde-verlo":["ciudad"],certificados:["obra"],conoce:["videos"]};
+const OTRO={taller:["clases","historia"],reconocimiento:["historia"],"donde-verlo":["eventos","ciudad"],certificados:["obra"],conoce:["videos"]};
 /* la cabecera y el pie llegan después: se vuelve a colocar mientras la página crece, hasta que la persona se mueva */
 let suelta=()=>{};
 function fija(mueve){

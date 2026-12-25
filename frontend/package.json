@@ -35,7 +35,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "postbuild": "node scripts/prerender.js && node scripts/tienda-config.js",
+    "postbuild": "node scripts/prerender.js && node scripts/tienda-config.js && node scripts/donde-verlo.js build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

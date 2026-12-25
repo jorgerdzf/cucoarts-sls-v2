@@ -28,7 +28,7 @@
     'Medida aproximada': 'Approximate size', 'Ej. 80 × 100 cm': 'E.g. 80 × 100 cm', '¿Para cuándo?': 'By when?', 'Ej. diciembre': 'E.g. December', 'Presupuesto aproximado': 'Approximate budget',
     'Prefiero que me recomienden': 'I’d like a recommendation', 'Menos de $10,000': 'Under $10,000 MXN', '$10,000 – $25,000': '$10,000 – $25,000 MXN', '$25,000 – $50,000': '$25,000 – $50,000 MXN', 'Más de $50,000': 'Over $50,000 MXN',
     'Tu nombre *': 'Your name *', 'Enviar solicitud': 'Send request',
-    'En la ciudad': 'In the city', 'Su obra, en Monterrey': 'Their work, in Monterrey', 'Proyectos públicos, colaboraciones y exposiciones.': 'Public projects, collaborations and exhibitions.',
+    'En la ciudad': 'In the city', 'Eventos': 'Events', 'Su obra, en Monterrey': 'Their work, in Monterrey', 'Proyectos públicos, colaboraciones y exposiciones.': 'Public projects, collaborations and exhibitions.',
     'Taller y exposiciones': 'Studio and exhibitions', 'Cinco lenguajes, un mismo color': 'Five languages, one color', 'Roberto y {n} en el taller, frente a una pintura y la cámara de la entrevista': 'Roberto and {n} in the studio, in front of a painting and the interview camera',
     'Tel.': 'Phone', 'Cómo llegar ↗': 'Get directions ↗', 'Hola, quiero informes de las clases en Arte AHEDO con {n}.': 'Hi, I’d like information about the classes at Arte AHEDO with {n}.', 'Pedir informes de clases': 'Ask about classes',
     'Ver la obra completa: {t}': 'View the full work: {t}', 'Ver la pieza completa: {t}': 'View the full piece: {t}', 'zoom': 'zoom',

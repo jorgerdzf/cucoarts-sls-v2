@@ -45,6 +45,14 @@ h2 small{font:400 13px "Courier Prime",monospace;color:var(--mut);margin-left:8p
 .p em{font-style:normal;color:var(--mut)}
 .cert{display:inline-flex;align-items:center;min-height:44px;font:700 13px "Courier Prime",monospace}
 .mas{margin:48px auto 24px;max-width:720px}
+.evs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+.evs a{display:flex;flex-direction:column;gap:4px;text-decoration:none}
+.evs .cartel{display:block;aspect-ratio:4/5;background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:4px}
+.evs .cartel img{display:block;width:100%;height:100%;object-fit:contain}
+.evs small{color:var(--mut);font-size:13px}
+.evs em{display:block;font-style:normal;font-weight:700;color:var(--ink)}
+.evs .t{font-weight:700;line-height:1.25}
+.evs a:hover .t{text-decoration:underline}
 details{border-top:1px solid var(--linea);scroll-margin-top:8px}
 details:last-child{border-bottom:1px solid var(--linea)}
 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
