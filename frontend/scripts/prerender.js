@@ -126,6 +126,8 @@ entries.push(`  <url>
   ].join('\n    ');
   entries.push(`  <url>\n    <loc>${url(lang === 'es' ? '/mty/arte-urbano' : '/en/mty/arte-urbano')}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${lang === 'es' ? '0.7' : '0.6'}</priority>\n    ${alts}\n  </url>`);
 });
+/* /nosotros: página estática (frontend/public/nosotros), bilingüe dentro de la misma página */
+entries.push(`  <url>\n    <loc>${url('/nosotros')}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
 /* directorio de artistas: /artistas (generado con PERFILES_ARTISTAS/herramientas/build_directorio_publico.js) */
 /* /artistas y cada perfil, en español e inglés (scripts/perfiles.js) */
 const artista = (ruta, freq, prio) => {
