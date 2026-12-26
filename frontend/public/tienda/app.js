@@ -215,6 +215,15 @@ function cedula(o){
    <p class="mono mut">${tr("El código abre la ficha en {s}",{s:o.url.includes("#")?"cucoarts.com/tienda":"store.cucoarts.com"})}</p><form method="dialog"><button class="pill">${tr("Cerrar")}</button></form>`;
   dlg.showModal();
 }
+/* cada obra tiene su página con vista previa (/tienda/obra/…): es la que se comparte y la canónica mientras se ve la ficha */
+const paginaObra=h=>"https://cucoarts.com"+(I18N.en?"/en":"")+"/tienda/obra/"+encodeURIComponent(h)+".html";
+const canonica=document.querySelector("link[rel=canonical]"), canonicaBase=canonica?.href;
+function marcaCanonica(){const [,v,id=""]=location.hash.split("/"),h=decodeURIComponent(id);if(canonica&&(!v||location.hash.startsWith("#/")))canonica.href=v==="obra"&&porId.has(h)?paginaObra(h):canonicaBase}
+addEventListener("hashchange",marcaCanonica);marcaCanonica();
+main.addEventListener("click",async ev=>{const b=ev.target.closest("[data-compartir]");if(!b)return;
+  const o=porId.get(b.dataset.compartir),url=paginaObra(o.h);
+  try{if(navigator.share){await navigator.share({title:o.t+" · CUCO ARTS",url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(url);b.textContent=tr("Enlace copiado");setTimeout(()=>b.textContent=tr("Compartir"),2000)}catch(e){prompt(tr("Copia este enlace"),url)}});
 main.addEventListener("click",ev=>{const b=ev.target.closest("[data-cedula]");if(b)cedula(porId.get(b.dataset.cedula))});
 
 /* ---------- 2. ficha ---------- */
@@ -288,7 +297,7 @@ function ficha(h){
    ${deLaPieza.length?`<div><h3>${tr("Esta pieza")}</h3><ul class="visto">${deLaPieza.join("")}</ul></div>`:""}
    ${deQuien.length?`<div><h3>${tr("Dónde ver a {a}",{a:esc(a.nombre)})}</h3><ul class="visto">${deQuien.slice(0,4).join("")}</ul></div>`:""}
    </div>
-   <div class="acciones centro">${o.tallas?"":o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">${tr("Cédula de sala con QR")}</button>`:pideAlgo(a)}${mural(a)}</div>
+   <div class="acciones centro"><button type="button" class="pill" data-compartir="${esc(o.h)}">${tr("Compartir")}</button>${o.tallas?"":o.disp?`<button type="button" class="pill" data-cedula="${esc(o.h)}">${tr("Cédula de sala con QR")}</button>`:pideAlgo(a)}${mural(a)}</div>
   </section>
   ${o.disp?`<div class="compra-fija" id="fija"><b>${mxn(o.precio)}</b>${o.ubic?cotiza(o):C.activo?C.botonFijo(o):`<a class="comprar" href="${esc(o.url)}">${tr("Comprar")}</a>`}</div>`:""}`;
   document.body.classList.toggle("con-compra",o.disp);

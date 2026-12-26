@@ -1119,9 +1119,11 @@ function sheet(html){closeShare();navSnap();const d=$('#dlg');d.className='sheet
 const dd=(k,v,unk)=>v&&!unk?`<dt>${k}</dt><dd${unk?' class="unk-t"':''}>${v}</dd>`:'';
 const sndBtn=()=>`<button class="sh-snd" data-snd aria-pressed="${RFX.on}">${RFX.on?'🔊':'🔇'} ${T(RFX.on?'sndOn':'sndOff')}</button>`;
 function shNav(){const sq=seq(),ix=seqIx(sq);if(sq.length<2||ix<0)return '';return '<button type="button" class="sh-nv p" data-nav="-1" aria-label="'+T('shPrev')+'">‹</button><button type="button" class="sh-nv n" data-nav="1" aria-label="'+T('shNext')+'">›</button><span class="sh-cnt mono">'+(ix+1)+' / '+sq.length+'</span>'}
+/* de la ficha a cotizar; el perfil del autor ya va en la etiqueta de arriba */
+function ctaMural(keys){return '<div style="display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center"><a class="btn alt" style="display:flex;justify-content:center;align-items:center;min-height:48px" href="'+(lang==='en'?'/en/murals':'/murales')+'">'+(lang==='en'?'I want a mural like this':'Quiero un mural así')+'</a>'+'</div>'}
 function sheetHtml(o){
  return `<div class="sh-grab" aria-hidden="true"></div><figure class="sh-photo"><img src="${o.img}" alt="${esc(o.alt)}">${o.zone||''}<button class="sh-x" id="dx" aria-label="${T('close')}">✕</button>${shNav()}</figure>
- <div class="sh-body"><div class="sh-title"><div class="sh-th"><div class="sh-tt"><h2 id="dlg-t">${o.title}</h2><p class="mono">${o.sub}</p></div>${o.icons?`<div class="sh-ic">${o.icons}</div>`:''}</div></div>${o.tags?`<div class="sh-tags">${o.tags}</div>`:''}${o.main||''}${o.bar?`<div class="sh-bar" role="group">${o.bar}</div>`:''}${o.dets||''}${sndBtn()}</div>`}
+ <div class="sh-body"><div class="sh-title"><div class="sh-th"><div class="sh-tt"><h2 id="dlg-t">${o.title}</h2><p class="mono">${o.sub}</p></div>${o.icons?`<div class="sh-ic">${o.icons}</div>`:''}</div></div>${o.tags?`<div class="sh-tags">${o.tags}</div>`:''}${o.main||''}${o.cta||''}${o.bar?`<div class="sh-bar" role="group">${o.bar}</div>`:''}${o.dets||''}${sndBtn()}</div>`}
 const barBtn=(ic,l,attr,tag,href)=>tag==='a'?`<a class="sh-a" href="${href}" target="_blank" rel="noopener"><i aria-hidden="true">${ic}</i>${l}</a>`:`<button class="sh-a" ${attr}><i aria-hidden="true">${ic}</i>${l}</button>`;
 
 /* estado de «encontrado» y su verificación (línea de tiempo en 3 pasos) */
@@ -1192,12 +1194,12 @@ function ficha(id){mode='m';CUR={k:'m',id};const m=M.find(x=>x.id===id),isF=foun
  const dets=det(T('sheetDir'),dd(T('dDir'),m.dir?esc(m.dir):'')+dd(T('dZona'),m.zc==='confirmada'?zn(m.zona):'')+dd(T('dAliado'),m.aliado?`<a class="chip" href="https://instagram.com/${m.aliado}" target="_blank" rel="noopener">@${m.aliado} ↗</a>`:'')+dd(T('dRetr'),m.retr?esc(m.retr)+(m.retrFull?` <span class="unk-t">(${esc(m.retrFull)})</span>`:''):''))+
   det(T('sheetData'),dd(T('fTipo'),m.pub?T(m.pub==='pub'?'publico':'privado'):'')+dd(T('dFecha'),m.fe?esc(lang==='en'?m.fen:m.fe):'')+dd(T('dFoto'),esc(m.credito)))+
   ((m.desc||m.src.length)?`<details class="sh-d"><summary>${T('sheetHist')}</summary>${m.desc?`<p>${esc(lang==='en'?m.descEn:m.desc)}</p>`:''}${m.src.length?`<p class="note">${T('fuente')}: ${m.src.map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`).join(' · ')}</p>`:''}</details>`:'');
- sheet(sheetHtml({img:m.foto,alt:lang==='en'&&m.alt_en?m.alt_en:m.alt,zone,title:esc(ti(m)),sub:hasT(m)?`${T('por')} ${art}`:(multi?art:`<a href="#" data-a="${m.artistas[0]}">${T('murArt')} →</a>`),tags,icons:artIcons(m.artistas),
+ sheet(sheetHtml({cta:ctaMural(m.artistas),img:m.foto,alt:lang==='en'&&m.alt_en?m.alt_en:m.alt,zone,title:esc(ti(m)),sub:hasT(m)?`${T('por')} ${art}`:(multi?art:`<a href="#" data-a="${m.artistas[0]}">${T('murArt')} →</a>`),tags,icons:artIcons(m.artistas),
   main:`<button class="sh-main${isF?' done':''}" data-found="${id}"><span class="sh-pin" aria-hidden="true">📍</span><span class="sh-t">${T(isF?'iFoundOn':'iFound')}</span></button>${vfHtml(id)}<div id="vs-wrap">${vsHtml(id)}</div>`,
   bar:(m.maps?barBtn('🧭',T('aRoute'),'','a',m.maps):'')+barBtn('📷',T('aPhoto'),`data-aporte="b" data-id="${id}"`)+barBtn('↗',T('aShare'),'data-share')+barBtn('✏️',T('aFix'),`data-aporte="m" data-id="${id}"`),dets:bitHtml(m)+dets+ctxHtml(m)+agHtml(m)+claimHtml(m.artistas.map(k=>ARTISTS[k].n).join(' + '))}))}
 function fichaLib(i){mode='m';CUR={k:'l',i};ZL=['/mty/img/murales/lib/'+LIB[i][0]];const l=LIB[i],a=ARTISTS[l[2]],zo=zoneOf(i);
  const evA=artEvHtml(l[2],1);const dets=det(T('sheetData'),dd(T('dZona'),zo?zn(zo):'')+dd(T('dFoto'),T('credUnk')))+(evA?agBox(evA,(evA.match(/class="agr"/g)||[]).length,zo):'')+claimHtml(a.n);
- sheet(sheetHtml({img:'/mty/img/murales/lib/'+l[0],alt:T('muralDe')+' '+a.n,zone:zo?`<span class="chip z" style="--c:var(--z-${zo});--o:var(--on-${zo})">${zn(zo)}</span>`:'',title:esc(a.n),sub:`<a href="#" data-a="${l[2]}">${T('murArt')} →</a>`,tags:artBadges(l[2]),icons:artIcons([l[2]]),
+ sheet(sheetHtml({cta:ctaMural([l[2]]),img:'/mty/img/murales/lib/'+l[0],alt:T('muralDe')+' '+a.n,zone:zo?`<span class="chip z" style="--c:var(--z-${zo});--o:var(--on-${zo})">${zn(zo)}</span>`:'',title:esc(a.n),sub:`<a href="#" data-a="${l[2]}">${T('murArt')} →</a>`,tags:artBadges(l[2]),icons:artIcons([l[2]]),
   main:`<button class="sh-main" data-aporte="l" data-l="${i}"><span class="sh-pin" aria-hidden="true">📍</span><span class="sh-t">${T('know')}</span></button>`,
   bar:barBtn('📷',T('aPhoto'),`data-aporte="l" data-l="${i}"`)+barBtn('↗',T('aShare'),'data-share'),dets}))}
 function fichaArtista(k){mode='m';CUR=null;const a=ARTISTS[k],ms=M.filter(m=>m.artistas.includes(k)),ls=LIB.map((l,i)=>l[2]===k&&vis(i)?i:-1).filter(i=>i>=0);
@@ -1343,10 +1345,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,.card,.
  else if(d.sel!==undefined){const f=LIB[+d.li][0];SELED[f]=!SELED[f];try{localStorage.setItem('rpl_sel',JSON.stringify(SELED))}catch(_){}t.classList.toggle('on',!!SELED[f]);$('#eds').textContent=Object.keys(SELED).filter(k=>SELED[k]).length;RFX.play('click')}
  else if('edcopy' in d){const j=JSON.stringify({zonas:ZED,seleccion:Object.keys(SELED).filter(k=>SELED[k])},null,1);try{navigator.clipboard.writeText(j)}catch(_){}toast(T('edCopied'))}
  else if(d.l!==undefined&&!d.aporte){
-  if(matchMedia('(hover:none)').matches&&t.matches('.tile')&&!t.closest('.libgrid')&&!t.classList.contains('on')){document.querySelectorAll('.tile.on').forEach(x=>x.classList.remove('on'));t.classList.add('on');return}
   PUSH=true;fichaLib(+d.l)}
  else if('more' in d){shown+=24;const ls=LIBO.filter(matchL),mas=$('#mas'),from=mas.querySelectorAll('.tile').length;mas.insertAdjacentHTML('beforeend',ls.slice(from,shown).map((i,n)=>tile(i,n)).join(''));mosaic(mas.parentNode);reveal(mas);const left=ls.length-shown;$('#more').innerHTML=left>0?'<button class="btn alt" data-more>'+T('more')+' ('+left+')</button>':''}
- else if(t.matches('.card,.pc,.tile[data-id]')){if(matchMedia('(hover:none)').matches&&t.matches('.pc')&&!t.classList.contains('on')){document.querySelectorAll('.pc.on,.tile.on').forEach(x=>x.classList.remove('on'));t.classList.add('on');return}PUSH=true;ficha(d.id)}
+ else if(t.matches('.card,.pc,.tile[data-id]')){PUSH=true;ficha(d.id)}
  else if('shd' in d){const mm=t.nextElementSibling,op=mm.hidden;document.querySelectorAll('.shm').forEach(x=>x.hidden=true);document.querySelectorAll('[data-shd]').forEach(x=>x.setAttribute('aria-expanded','false'));mm.hidden=!op;t.setAttribute('aria-expanded',String(op))}
  else if(d.a){e.preventDefault();PUSH=true;fichaArtista(d.a)}
  else if(d.f){st[d.f]=d.v;shown=24;render()}

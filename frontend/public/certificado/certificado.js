@@ -140,7 +140,7 @@ async function verificar(){
 }
 
 async function compartir(){
- const url=location.href.split("#")[0],data={title:`Certificado ${C.id} · ${C.titulo}`,text:`Certificado de autenticidad de «${C.titulo}», de ${C.artista.nombre}`,url};
+ const url=C.url_compartir?location.origin+C.url_compartir:location.href.split("#")[0],data={title:`Certificado ${C.id} · ${C.titulo}`,text:`Certificado de autenticidad de «${C.titulo}», de ${C.artista.nombre}`,url};
  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(url);toast("Enlace copiado")}catch(e){prompt("Copia este enlace:",url)}
 }
